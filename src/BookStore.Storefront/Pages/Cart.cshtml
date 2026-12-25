@@ -1,0 +1,72 @@
+@page "/cart"
+@model CartModel
+@{
+    ViewData["Title"] = L["Cart"];
+}
+
+<h1>@L["Cart"]</h1>
+
+@if (Model.Quote is not { } quote)
+{
+    <div class="empty">
+        <p>@L["CartIsEmpty"]</p>
+        <a class="btn btn-primary" asp-page="/Index">@L["BackToBooks"]</a>
+    </div>
+}
+else
+{
+    <div class="with-summary">
+        <ul class="lines">
+            @foreach (var line in quote.Lines)
+            {
+                <li>
+                    <div class="line-title">
+                        @if (line.Title is null)
+                        {
+                            <span>@L["UnknownBook"]</span>
+                        }
+                        else
+                        {
+                            <a asp-page="/Books/Details" asp-route-id="@line.BookId"><bdi>@line.Title</bdi></a>
+                        }
+                        @if (line.UnitPrice is { } unitPrice)
+                        {
+                            <span class="text-secondary small ltr">@Display.Money(unitPrice, quote.Currency)</span>
+                        }
+                        @if (line.AvailableQuantity is > 0 and var available)
+                        {
+                            <strong class="text-danger small">@L["OnlySomeAvailable", available]</strong>
+                        }
+                        else if (line.Problem is not null)
+                        {
+                            <strong class="text-danger small">@L[$"CartProblem_{line.Problem}"]</strong>
+                        }
+                    </div>
+                    <form method="post" asp-page-handler="Update" class="line-quantity">
+                        <input type="hidden" name="bookId" value="@line.BookId" />
+                        <input class="form-control quantity" type="number" inputmode="numeric" name="quantity" value="@line.Quantity" min="0" max="@Cart.MaxQuantity" required
+                               aria-label="@L["Quantity"]: @line.Title" data-submit-on-change />
+                        <button class="btn btn-sm btn-outline-primary" data-hide-with-script>@L["Update"]</button>
+                    </form>
+                    <span class="line-total ltr">@(line.Total is { } total ? Display.Money(total, quote.Currency) : "")</span>
+                    <form method="post" asp-page-handler="Update">
+                        <input type="hidden" name="bookId" value="@line.BookId" />
+                        <input type="hidden" name="quantity" value="0" />
+                        <button class="btn btn-sm btn-link text-danger" aria-label="@L["Remove"]: @line.Title">@L["Remove"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        <aside class="summary">
+            <partial name="_Totals" model="(quote.DiscountPercent, quote.Subtotal, quote.ShippingFee, quote.Total, quote.Currency)" />
+            @if (quote.CanBeOrdered)
+            {
+                <a class="btn btn-primary w-100" asp-page="/Checkout">@L["Checkout"]</a>
+            }
+            else
+            {
+                <p class="text-danger mb-0">@L["FixCartFirst"]</p>
+            }
+        </aside>
+    </div>
+}

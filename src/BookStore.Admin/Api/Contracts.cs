@@ -22,9 +22,9 @@ public record ExchangeRate(string Currency, int DecimalPlaces, decimal? RateToBa
 public record OrderSummary(int Id, string Number, int CustomerId, string CustomerName, string Status,
   DateTime CreatedAtUtc, string Currency, decimal Total);
 
-public record Order(int Id, string Number, int CustomerId, string CustomerName, string Status, DateTime CreatedAtUtc,
-  string Currency, decimal ExchangeRate, decimal DiscountPercent, decimal Subtotal, decimal ShippingFee, decimal Total,
-  string ShippingAddress, string? Notes, int? InvoiceId, IReadOnlyList<OrderLine> Lines,
+public record Order(int Id, string Number, int CustomerId, string CustomerName, string? CustomerPhone, string Status,
+  DateTime CreatedAtUtc, string Currency, decimal ExchangeRate, decimal DiscountPercent, decimal Subtotal,
+  decimal ShippingFee, decimal Total, string ShippingAddress, string? Notes, int? InvoiceId, IReadOnlyList<OrderLine> Lines,
   IReadOnlyList<Shipment> Shipments);
 
 public record OrderLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,

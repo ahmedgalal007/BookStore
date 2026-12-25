@@ -1,4 +1,29 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+// The pages work without this script. It saves people a tap and guards against double taps.
 
-// Write your JavaScript code.
+for (const button of document.querySelectorAll('[data-hide-with-script]')) {
+  button.hidden = true;
+}
+
+for (const field of document.querySelectorAll('[data-submit-on-change]')) {
+  field.addEventListener('change', () => field.form.requestSubmit());
+}
+
+document.addEventListener('submit', event => {
+  const form = event.target;
+  if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+    event.preventDefault();
+    return;
+  }
+
+  for (const button of form.querySelectorAll('button')) {
+    button.disabled = true;
+  }
+});
+
+// The browser can bring back a page as it was left, with its buttons off.
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  for (const button of document.querySelectorAll('button:disabled')) {
+    button.disabled = false;
+  }
+});

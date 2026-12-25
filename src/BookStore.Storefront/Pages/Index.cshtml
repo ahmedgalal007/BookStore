@@ -1,10 +1,55 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = L["Home"];
+    ViewData["Title"] = L["Books"];
+    ViewData["Description"] = L["WelcomeText"];
 }
 
-<div class="text-center">
-    <h1 class="display-4">@L["Welcome"]</h1>
-    <p class="lead">@L["WelcomeText"]</p>
-</div>
+<h1>@(Model.FilterName ?? L["Welcome"])</h1>
+@if (Model.FilterName is null)
+{
+    <p class="text-secondary">@L["WelcomeText"]</p>
+}
+
+<form method="get" role="search" class="search">
+    <input type="hidden" name="publisherId" value="@Model.PublisherId" />
+    <input type="hidden" name="seriesId" value="@Model.SeriesId" />
+    <input class="form-control" type="search" name="search" value="@Model.Search" maxlength="100"
+           placeholder="@L["SearchPlaceholder"]" aria-label="@L["SearchPlaceholder"]" />
+    <button class="btn btn-primary">@L["Search"]</button>
+</form>
+@if (Model.IsFiltered)
+{
+    <p><a asp-page="/Index" asp-route-search="" asp-route-publisherId="" asp-route-seriesId="">@L["ShowAllBooks"]</a></p>
+}
+
+@if (Model.Books.Items.Count == 0)
+{
+    <p class="empty">@L["NoBooksFound"]</p>
+}
+else
+{
+    <ul class="books">
+        @foreach (var book in Model.Books.Items)
+        {
+            <li class="book">
+                <a class="book-link" asp-page="/Books/Details" asp-route-id="@book.Id">
+                    <span class="cover" aria-hidden="true"><bdi>@book.Title</bdi></span>
+                    <bdi class="book-title">@book.Title</bdi>
+                </a>
+                @if (book.Author is not null)
+                {
+                    <bdi class="text-secondary small">@book.Author</bdi>
+                }
+                <div class="book-buy">
+                    @if (book.Price is { } price)
+                    {
+                        <span class="price">@Display.Money(price, book.Currency)</span>
+                    }
+                    <partial name="_AddToCart" model="book" />
+                </div>
+            </li>
+        }
+    </ul>
+    <partial name="_Pager" model="(Model.Books.Page, Model.Books.TotalPages)" />
+}

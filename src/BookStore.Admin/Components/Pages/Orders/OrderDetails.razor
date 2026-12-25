@@ -85,6 +85,10 @@ else
             <MudPaper Class="pa-4">
                 <dl class="details">
                     <dt>@L["Customer"]</dt><dd><bdi>@_order.CustomerName</bdi></dd>
+                    @if (_order.CustomerPhone is not null)
+                    {
+                        <dt>@L["Phone"]</dt><dd><span class="ltr">@_order.CustomerPhone</span></dd>
+                    }
                     <dt>@L["Date"]</dt><dd><span class="ltr">@Display.Time(_order.CreatedAtUtc)</span></dd>
                     <dt>@L["ShippingAddress"]</dt><dd><bdi>@_order.ShippingAddress</bdi></dd>
                     @if (_order.Notes is not null)

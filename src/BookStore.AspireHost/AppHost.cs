@@ -56,10 +56,13 @@ builder.AddProject<Projects.BookStore_Admin>("admin")
   .WaitFor(web);
 
 // The customer site (Razor Pages)
-builder.AddProject<Projects.BookStore_Storefront>("storefront")
+var storefront = builder.AddProject<Projects.BookStore_Storefront>("storefront")
   .WithReference(web)
   .WithHttpHealthCheck("/health")
   .WaitFor(web);
+
+// The API puts links to the storefront in its emails to customers.
+web.WithEnvironment("Shop__StorefrontUrl", storefront.GetEndpoint("https"));
 
 builder
   .Build()

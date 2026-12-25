@@ -1,0 +1,77 @@
+@page "/orders/{id:int:min(1)}"
+@model BookStore.Storefront.Pages.Orders.DetailsModel
+@{
+    var order = Model.Order;
+    ViewData["Title"] = $"{L["Order"]} {order.Number}";
+}
+
+<h1>@L["Order"] <span class="ltr">@order.Number</span></h1>
+<p>
+    <span class="status status-@order.Status">@L[$"OrderStatus_{order.Status}"]</span>
+    <span class="text-secondary ltr">@Display.Date(order.CreatedAtUtc)</span>
+</p>
+<p>@L[$"OrderNext_{order.Status}"]</p>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="with-summary">
+    <div>
+        <h2>@L["Books"]</h2>
+        <ul class="summary-lines form-card">
+            @foreach (var line in order.Lines)
+            {
+                <li><span><bdi>@line.Title</bdi> × @line.Quantity</span> <span class="ltr">@Display.Money(line.Total, order.Currency)</span></li>
+            }
+        </ul>
+
+        @foreach (var shipment in order.Shipments.Where(s => s.Status is "Shipped" or "Delivered"))
+        {
+            <h2>@L["Shipment"] <span class="ltr">@shipment.Number</span></h2>
+            <div class="form-card">
+                <dl class="details">
+                    <dt>@L["Status"]</dt><dd>@L[$"OrderStatus_{shipment.Status}"]</dd>
+                    <dt>@L["Carrier"]</dt><dd><bdi>@shipment.Carrier</bdi></dd>
+                    @if (shipment.TrackingNumber is not null)
+                    {
+                        <dt>@L["TrackingNumber"]</dt><dd><span class="ltr">@shipment.TrackingNumber</span></dd>
+                    }
+                    @if (shipment.ShippedAtUtc is { } shippedAt)
+                    {
+                        <dt>@L["ShippedOn"]</dt><dd><span class="ltr">@Display.Date(shippedAt)</span></dd>
+                    }
+                    @if (shipment.DeliveredAtUtc is { } deliveredAt)
+                    {
+                        <dt>@L["DeliveredOn"]</dt><dd><span class="ltr">@Display.Date(deliveredAt)</span></dd>
+                    }
+                </dl>
+                @if (order.Shipments.Count > 1)
+                {
+                    <ul class="mb-0">
+                        @foreach (var line in shipment.Lines)
+                        {
+                            <li><bdi>@line.Title</bdi> × @line.Quantity</li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    </div>
+    <aside class="summary">
+        <partial name="_Totals" model="(order.DiscountPercent, order.Subtotal, order.ShippingFee, order.Total, order.Currency)" />
+        @if (order.InvoiceNumber is not null && order.Status != "Cancelled")
+        {
+            <dl class="totals">
+                <dt>@L["Invoice"]</dt><dd class="ltr">@order.InvoiceNumber</dd>
+                <dt>@L["Paid"]</dt><dd class="ltr">@Display.Money(order.PaidAmount ?? 0, order.Currency)</dd>
+                <dt class="total">@L["ToPay"]</dt><dd class="total ltr">@Display.Money(order.Balance ?? 0, order.Currency)</dd>
+            </dl>
+        }
+        <h2>@L["Address"]</h2>
+        <p class="address"><bdi>@order.ShippingAddress</bdi></p>
+        @if (order.Status == "Pending")
+        {
+            <form method="post" asp-page-handler="Cancel" data-confirm="@L["CancelOrderQuestion"]">
+                <button class="btn btn-outline-danger w-100">@L["CancelOrder"]</button>
+            </form>
+        }
+    </aside>
+</div>

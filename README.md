@@ -57,6 +57,30 @@ The API answers a broken business rule with a 400 problem that has a `code`, suc
 
 In Development, the database starts with a few made-up publishers, books and customers.
 
+## Ordering on the storefront
+
+Visitors browse the books and fill a cart without an account. To order, they register with an email and password, then give a phone and an address. The order arrives in Admin as Pending, and staff confirm it like any other.
+
+- Customers see their orders, shipments with tracking numbers, and what is still to be paid. They can cancel an order until staff confirm it.
+- **Nothing is paid online.** Staff record the payment on the invoice, as for other orders.
+- A new customer has no discount. To give one, edit the customer in Admin. Registering never takes over a customer that staff entered, even with the same email.
+- Prices can be shown in EGP and every currency with an exchange rate.
+- Customers never see the size of the stock, except when they ask for more copies than there are. The stock is taken when staff confirm the order, so two customers can both order the last copy.
+- Customer sessions end after 30 days without use. Five wrong passwords lock the account for 15 minutes. "Forgot your password?" emails a link that works for an hour. In Development it arrives in the test mailbox.
+
+The storefront uses the API's `/Shop` endpoints. A customer's token doesn't open the staff endpoints, and a staff token doesn't open the customers' ones.
+
+Settings of the API:
+
+| Setting | Purpose |
+| --- | --- |
+| `Shop:ShippingFee` | Shipping for each storefront order, in EGP. It is 0 until you change it, and customers then see "Free" |
+| `Shop:StorefrontUrl` | The storefront's public address, for links in emails. Aspire sets it |
+| `Shop:EmailFrom` | The sender of emails to customers |
+| `Mailserver:Hostname`, `Mailserver:Port` | The mail server. Signing in to it is not supported yet, so use a local relay |
+
+Serve the storefront over HTTPS, because its cookies need it, and [keep its data protection keys](https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview) as for Admin. Limit the number of requests per visitor to the sign-in and registration pages at your proxy.
+
 ## Staff accounts and roles
 
 Admin and the API need a staff account. In Development, sign in to Admin as `admin@bookstore.local` with the password `first-sign-in`, and choose your own password. Then add the others on the Staff page. Each gets a temporary password that they must replace when they first sign in.
@@ -73,7 +97,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 | Accountant | See invoices and the sales report, record payments and refunds, set exchange rates |
 
 - To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.
-- Every API endpoint needs an account, except `POST /Auth/SignIn`. It returns a token to send as `Authorization: Bearer <token>`.
+- Every API endpoint needs a staff account, except `POST /Auth/SignIn` and those under `/Shop`. Signing in returns a token to send as `Authorization: Bearer <token>`.
 - Sessions are kept in the database and end after 12 hours without use, or after 7 days. Turning an account off or changing its roles works at once.
 - Five wrong passwords lock an account for 15 minutes. There is no reset by email: an administrator gives a new temporary password, so have at least two administrators.
 

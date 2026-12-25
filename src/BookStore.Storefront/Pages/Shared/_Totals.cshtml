@@ -1,0 +1,21 @@
+@model (decimal DiscountPercent, decimal Subtotal, decimal ShippingFee, decimal Total, string Currency)
+<dl class="totals">
+    @if (Model.DiscountPercent > 0)
+    {
+        <dt>@L["YourDiscount"]</dt><dd class="ltr">@Display.Number(Model.DiscountPercent)%</dd>
+    }
+    <dt>@(Model.DiscountPercent > 0 ? L["BooksAfterDiscount"] : L["Books"])</dt>
+    <dd class="ltr">@Display.Money(Model.Subtotal, Model.Currency)</dd>
+    <dt>@L["Shipping"]</dt>
+    <dd>
+        @if (Model.ShippingFee == 0)
+        {
+            @L["Free"]
+        }
+        else
+        {
+            <span class="ltr">@Display.Money(Model.ShippingFee, Model.Currency)</span>
+        }
+    </dd>
+    <dt class="total">@L["Total"]</dt><dd class="total ltr">@Display.Money(Model.Total, Model.Currency)</dd>
+</dl>
