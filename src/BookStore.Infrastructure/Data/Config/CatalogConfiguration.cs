@@ -1,6 +1,7 @@
 using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.PublisherAggregate;
+using BookStore.Core.TaxAggregate;
 
 namespace BookStore.Infrastructure.Data.Config;
 
@@ -44,6 +45,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
     builder.Property(book => book.Title).HasMaxLength(Book.TitleMaxLength);
     builder.Property(book => book.Author).HasMaxLength(Book.AuthorMaxLength);
     builder.Property(book => book.Isbn).HasMaxLength(Book.IsbnMaxLength);
+    builder.Property(book => book.ItemCode).HasMaxLength(ItemCode.MaxLength);
 
     // Two orders confirmed at the same moment can't both take the last copies.
     builder.Property(book => book.StockQuantity).IsConcurrencyToken();

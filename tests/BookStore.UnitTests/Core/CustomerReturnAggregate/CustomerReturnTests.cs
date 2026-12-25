@@ -1,7 +1,10 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerReturnAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.PublisherAggregate;
+using BookStore.Core.TaxAggregate;
 using BookStore.UnitTests.Core.OrderAggregate;
 
 namespace BookStore.UnitTests.Core.CustomerReturnAggregate;
@@ -12,9 +15,16 @@ public class CustomerReturnTests
   private static readonly BookId _secondId = BookId.From(2);
 
   /// <summary>A delivered order for three copies of the first book and one of the second, with its invoice.</summary>
-  private static (Order Order, Invoice Invoice) Deliver(decimal unitPrice = 100, decimal shippingFee = 0)
+  private static (Order Order, Invoice Invoice) Deliver(decimal unitPrice = 100, decimal shippingFee = 0, VatRules? vat = null)
   {
     var order = OrderTests.CreateOrder(unitPrice: unitPrice, shippingFee: shippingFee);
+    if (vat is not null)
+    {
+      var book = new Book("Pens", PublisherId.From(1), unitPrice, Currency.EGP) { Id = _firstId };
+      book.SetTax(isVatable: true, null);
+      order.ApplyVat(vat, [book]).IsSuccess.ShouldBeTrue();
+    }
+
     order.Confirm();
     var invoice = new Invoice(order, DateTime.UtcNow) { Id = InvoiceId.From(1) };
     BookQuantity[] all = [new(_firstId, 3), new(_secondId, 1)];
@@ -66,19 +76,21 @@ public class CustomerReturnTests
   }
 
   [Fact]
-  public void ReturningALineInPartsCreditsExactlyItsTotal()
+  public void ReturningALineInPartsCreditsExactlyItsTotalAndVat()
   {
-    // 3 copies at 33.335, so the line is 100.01 and a copy is not a round amount.
-    var (order, invoice) = Deliver(unitPrice: 33.335m);
+    // 3 copies at 33.335, so the line is 100.01, its VAT is 14.00, and neither is a round amount for a copy.
+    var (order, invoice) = Deliver(unitPrice: 33.335m, vat: new VatRules(true, 14, false, IsExport: false));
     var credits = Enumerable.Range(0, 3).Select(_ =>
     {
       var customerReturn = Open(order, invoice, new BookQuantity(_firstId, 1));
       customerReturn.Receive([new(_firstId, 1, 0)], invoice, DateTime.UtcNow).IsSuccess.ShouldBeTrue();
-      return customerReturn.Credit;
+      return (customerReturn.Credit, customerReturn.CreditVat);
     }).ToList();
 
-    credits.Sum().ShouldBe(invoice.Lines[0].Total);
-    credits.ShouldAllBe(credit => credit == decimal.Round(credit, 2));
+    credits.Sum(c => c.CreditVat).ShouldBe(14);
+    credits.Sum(c => c.Credit).ShouldBe(114.01m);
+    invoice.CreditedAmount.ShouldBe(114.01m);
+    credits.ShouldAllBe(c => c.Credit == decimal.Round(c.Credit, 2) && c.CreditVat == decimal.Round(c.CreditVat, 2));
   }
 
   [Fact]

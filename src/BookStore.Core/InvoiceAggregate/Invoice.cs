@@ -2,6 +2,7 @@ using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.TaxAggregate;
 
 namespace BookStore.Core.InvoiceAggregate;
 
@@ -19,10 +20,16 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
   public decimal ExchangeRate { get; private set; }
   public decimal DiscountPercent { get; private set; }
   public decimal ShippingFee { get; private set; }
+  public VatTreatment ShippingVatTreatment { get; private set; } = VatTreatment.NotCharged;
+  public decimal ShippingVatRate { get; private set; }
+  public decimal ShippingVat { get; private set; }
+
+  /// <summary>On the books and the shipping. The total includes it.</summary>
+  public decimal Vat { get; private set; }
   public decimal Total { get; private set; }
   public decimal PaidAmount { get; private set; }
 
-  /// <summary>The value of returned books. The total stays as it was issued.</summary>
+  /// <summary>The value of returned books, with VAT. The total stays as it was issued.</summary>
   public decimal CreditedAmount { get; private set; }
 
   /// <summary>See <see cref="Order.Version"/>.</summary>
@@ -52,6 +59,10 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
     ExchangeRate = order.ExchangeRate;
     DiscountPercent = order.DiscountPercent;
     ShippingFee = order.ShippingFee;
+    ShippingVatTreatment = order.ShippingVatTreatment;
+    ShippingVatRate = order.ShippingVatRate;
+    ShippingVat = order.ShippingVat;
+    Vat = order.Vat;
     Total = order.Total;
     _lines.AddRange(order.Lines.Select(line => new InvoiceLine(line)));
     UpdateStatus();
@@ -99,14 +110,28 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
     return Result.Success();
   }
 
-  /// <summary>Credits returned copies and returns their value. See <c>CustomerReturn.Receive</c>.</summary>
-  internal decimal CreditReturn(BookId bookId, int quantity)
+  /// <summary>
+  /// Checks that the invoice may go to the tax authority. It also changes the version, so the invoice can't
+  /// become void at the same moment.
+  /// </summary>
+  public Result StartSendingToTaxAuthority()
   {
-    var credit = _lines.Single(line => line.BookId == bookId).Credit(quantity, Currency);
-    CreditedAmount += credit;
+    if (Status == InvoiceStatus.Void) return IsVoid();
+
+    Version++;
+    return Result.Success();
+  }
+
+  /// <summary>
+  /// Credits returned copies with their VAT, and returns both amounts. See <c>CustomerReturn.Receive</c>.
+  /// </summary>
+  internal (decimal Credit, decimal Vat) CreditReturn(BookId bookId, int quantity)
+  {
+    var credited = _lines.Single(line => line.BookId == bookId).Credit(quantity, Currency);
+    CreditedAmount += credited.Credit + credited.Vat;
     UpdateStatus();
     Version++;
-    return credit;
+    return credited;
   }
 
   private void AddPayment(decimal amount, PaymentMethod method, string? reference, DateTime nowUtc)

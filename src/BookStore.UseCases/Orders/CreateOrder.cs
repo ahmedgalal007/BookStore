@@ -3,6 +3,8 @@ using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.TaxAggregate;
+using BookStore.UseCases.Tax;
 
 namespace BookStore.UseCases.Orders;
 
@@ -27,6 +29,7 @@ public class CreateOrderHandler(
   IReadRepository<Customer> customers,
   IReadRepository<Book> books,
   IReadRepository<ExchangeRate> rates,
+  IReadRepository<TaxProfile> taxProfiles,
   TimeProvider clock) : ICommandHandler<CreateOrderCommand, Result<OrderId>>
 {
   public async ValueTask<Result<OrderId>> Handle(CreateOrderCommand command, CancellationToken ct)
@@ -66,6 +69,10 @@ public class CreateOrderHandler(
       var added = order.AddLine(book, unitPrice.Value, item.Quantity);
       if (!added.IsSuccess) return added;
     }
+
+    var taxProfile = await taxProfiles.GetOrDefaultAsync(ct);
+    var taxed = order.ApplyVat(taxProfile.RulesFor(customer), booksById.Values);
+    if (!taxed.IsSuccess) return taxed;
 
     await orders.AddAsync(order, ct);
     return order.Id;

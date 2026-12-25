@@ -2,10 +2,12 @@ using BookStore.Core.Interfaces;
 using BookStore.Core.Services;
 using BookStore.Infrastructure.Data;
 using BookStore.Infrastructure.Data.Queries;
+using BookStore.Infrastructure.Eta;
 using BookStore.Infrastructure.Staff;
 using BookStore.UseCases.Books;
 using BookStore.UseCases.Contributors.List;
 using BookStore.UseCases.Customers;
+using BookStore.UseCases.ElectronicInvoices;
 using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
 using BookStore.UseCases.Payouts;
@@ -14,6 +16,7 @@ using BookStore.UseCases.Returns;
 using BookStore.UseCases.Sales;
 using BookStore.UseCases.Shipments;
 using BookStore.UseCases.Staff;
+using BookStore.UseCases.Tax;
 using Microsoft.AspNetCore.Identity;
 
 namespace BookStore.Infrastructure;
@@ -49,9 +52,16 @@ public static class InfrastructureServiceExtensions
            .AddScoped<IReturnQueryService, ReturnQueryService>()
            .AddScoped<IInvoiceQueryService, InvoiceQueryService>()
            .AddScoped<ISalesReportQueryService, SalesReportQueryService>()
+           .AddScoped<IVatReportQueryService, VatReportQueryService>()
            .AddScoped<IPayoutQueryService, PayoutQueryService>()
            .AddSingleton(TimeProvider.System)
            .AddScoped<IDeleteContributorService, DeleteContributorService>();
+
+    services.Configure<EtaOptions>(config.GetSection(EtaOptions.SectionName));
+    services.AddHttpClient(EtaClient.HttpClientName);
+    services.AddSingleton<EtaClient>()
+            .AddSingleton<ITaxAuthority, EtaTaxAuthority>()
+            .AddHostedService<ElectronicInvoiceStatusChecker>();
 
     services.AddIdentityCore<StaffUser>(options =>
       {

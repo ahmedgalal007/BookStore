@@ -39,6 +39,9 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
   public Task UpdateCustomerAsync(int id, CustomerInput customer) =>
     SendAsync(HttpMethod.Put, $"/Customers/{id}", customer);
 
+  public Task SetCustomerTaxDetailsAsync(int id, CustomerTaxInput details) =>
+    SendAsync(HttpMethod.Put, $"/Customers/{id}/TaxDetails", details);
+
   public Task<IReadOnlyList<ExchangeRate>> ListExchangeRatesAsync(CancellationToken ct = default) =>
     GetAsync<IReadOnlyList<ExchangeRate>>("/ExchangeRates", ct);
 
@@ -92,6 +95,22 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
 
   public Task RefundAsync(int invoiceId, PaymentInput refund) =>
     SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/Refunds", refund);
+
+  public Task SendElectronicInvoiceAsync(int invoiceId) =>
+    SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicInvoice");
+
+  public Task RefreshElectronicInvoiceAsync(int invoiceId) =>
+    SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicInvoice/Refresh");
+
+  public Task CancelElectronicInvoiceAsync(int invoiceId, string reason) =>
+    SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicInvoice/Cancel", new { reason });
+
+  public Task<TaxProfile> GetTaxProfileAsync(CancellationToken ct = default) => GetAsync<TaxProfile>("/Tax/Profile", ct);
+
+  public Task UpdateTaxProfileAsync(TaxProfile profile) => SendAsync(HttpMethod.Put, "/Tax/Profile", profile);
+
+  public Task<VatReport> GetVatReportAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
+    GetAsync<VatReport>(Url("/Tax/VatReport", from, to), ct);
 
   public Task<SalesReport> GetSalesReportAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
     GetAsync<SalesReport>(Url("/Sales/Report", from, to), ct);

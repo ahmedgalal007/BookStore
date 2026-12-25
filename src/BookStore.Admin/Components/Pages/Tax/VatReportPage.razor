@@ -1,0 +1,57 @@
+@page "/vat-report"
+@attribute [Authorize(Policy = Permission.SalesView)]
+@inherits StorePage
+
+<PageTitle>@L["VatReport"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["VatReport"]</MudText>
+    <MudDateRangePicker DateRange="_range" DateRangeChanged="SetRangeAsync" Label="@L["Period"]" DateFormat="yyyy-MM-dd" AutoClose="true"
+                        Class="flex-grow-0" Style="min-width: 17rem" />
+</div>
+
+@if (_report is not null)
+{
+    <MudGrid Spacing="3">
+        <MudItem xs="12" sm="4"><StatCard Label="@L["SalesBeforeVat"]" Value="@Display.Money(_report.Sales, _report.Currency)" /></MudItem>
+        <MudItem xs="6" sm="4"><StatCard Label="@L["Vat"]" Value="@Display.Money(_report.Vat, _report.Currency)" /></MudItem>
+        <MudItem xs="6" sm="4"><StatCard Label="@L["Invoices"]" Value="@Display.Number(_report.InvoiceCount)" /></MudItem>
+    </MudGrid>
+    <MudTable Items="_report.Rows" Breakpoint="Breakpoint.Sm" Class="mt-4">
+        <HeaderContent>
+            <MudTh>@L["VatTreatment"]</MudTh>
+            <MudTh>@L["StandardRate"]</MudTh>
+            <MudTh>@L["SalesBeforeVat"]</MudTh>
+            <MudTh>@L["Vat"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["VatTreatment"]">@L[$"VatTreatment_{context.Treatment}"]</MudTd>
+            <MudTd DataLabel="@L["StandardRate"]">@Display.Number(context.Rate)</MudTd>
+            <MudTd DataLabel="@L["SalesBeforeVat"]"><span class="ltr">@Display.Money(context.Sales, _report.Currency)</span></MudTd>
+            <MudTd DataLabel="@L["Vat"]"><span class="ltr">@Display.Money(context.Vat, _report.Currency)</span></MudTd>
+        </RowTemplate>
+        <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    </MudTable>
+    <MudText Typo="Typo.body2" Class="mt-4">@L["VatReportNote"]</MudText>
+}
+
+@code {
+    // VAT is declared by the month, so the page opens with the last complete one.
+    private DateRange _range = new(FirstOfThisMonth.AddMonths(-1), FirstOfThisMonth.AddDays(-1));
+    private VatReport? _report;
+
+    private static DateTime FirstOfThisMonth => new(Display.Today.Year, Display.Today.Month, 1);
+
+    protected override Task OnInitializedAsync() => ReloadAsync();
+
+    private async Task SetRangeAsync(DateRange? range)
+    {
+        if (range is not { Start: not null, End: not null }) return;
+
+        _range = range;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync() => _report = await LoadAsync(() =>
+        Api.GetVatReportAsync(DateOnly.FromDateTime(_range.Start!.Value), DateOnly.FromDateTime(_range.End!.Value)));
+}

@@ -46,10 +46,17 @@ public class SalesReportQueryService(AppDbContext db) : ISalesReportQueryService
       {
         l.BookId,
         Quantity = l.RestockedQuantity + l.DamagedQuantity,
-        Amount = l.Credit * r.ExchangeRate
+        Amount = l.Credit * r.ExchangeRate,
+        Vat = l.CreditVat * r.ExchangeRate
       })
       .GroupBy(l => l.BookId)
-      .Select(g => new { BookId = g.Key, Copies = g.Sum(l => l.Quantity), Amount = g.Sum(l => l.Amount) })
+      .Select(g => new
+      {
+        BookId = g.Key,
+        Copies = g.Sum(l => l.Quantity),
+        Amount = g.Sum(l => l.Amount),
+        Vat = g.Sum(l => l.Vat)
+      })
       .ToListAsync(ct);
 
     var netByBook = sold.Concat(returned.Select(r => new { r.BookId, Copies = -r.Copies, Amount = -r.Amount }))
@@ -82,7 +89,7 @@ public class SalesReportQueryService(AppDbContext db) : ISalesReportQueryService
 
     return new SalesReportDto(from, to, Currency.Base.Name, invoiceCount, sold.Sum(s => s.Copies),
       Currency.Base.Round(invoiced), Currency.Base.Round(collected), Currency.Base.Round(outstanding),
-      returned.Sum(r => r.Copies), Currency.Base.Round(returned.Sum(r => r.Amount)), Currency.Base.Round(refundsDue),
+      returned.Sum(r => r.Copies), Currency.Base.Round(returned.Sum(r => r.Amount + r.Vat)), Currency.Base.Round(refundsDue),
       byPublisher, topBooks);
   }
 }

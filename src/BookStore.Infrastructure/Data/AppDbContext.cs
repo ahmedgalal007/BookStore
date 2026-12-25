@@ -3,11 +3,13 @@ using BookStore.Core.ContributorAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.CustomerReturnAggregate;
+using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.Core.PayoutAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.ShipmentAggregate;
+using BookStore.Core.TaxAggregate;
 using BookStore.Infrastructure.Data.Config;
 using BookStore.Infrastructure.Staff;
 using Microsoft.AspNetCore.Identity;
@@ -26,6 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<Order> Orders => Set<Order>();
   public DbSet<Invoice> Invoices => Set<Invoice>();
   public DbSet<Shipment> Shipments => Set<Shipment>();
+  public DbSet<TaxProfile> TaxProfiles => Set<TaxProfile>();
+  public DbSet<ElectronicInvoice> ElectronicInvoices => Set<ElectronicInvoice>();
   public DbSet<CustomerReturn> CustomerReturns => Set<CustomerReturn>();
   public DbSet<PublisherEarning> PublisherEarnings => Set<PublisherEarning>();
   public DbSet<Payout> Payouts => Set<Payout>();
@@ -41,6 +45,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     configurationBuilder.Properties<PaymentMethod>().HaveConversion<SmartEnumConverter<PaymentMethod>>();
     configurationBuilder.Properties<ShareBasis>().HaveConversion<SmartEnumConverter<ShareBasis>>();
     configurationBuilder.Properties<ShipmentStatus>().HaveConversion<SmartEnumConverter<ShipmentStatus>>();
+    configurationBuilder.Properties<TaxpayerType>().HaveConversion<SmartEnumConverter<TaxpayerType>>();
+    configurationBuilder.Properties<VatTreatment>().HaveConversion<SmartEnumConverter<VatTreatment>>();
+    configurationBuilder.Properties<ElectronicInvoiceStatus>()
+      .HaveConversion<SmartEnumConverter<ElectronicInvoiceStatus>>();
     configurationBuilder.Properties<ReturnStatus>().HaveConversion<SmartEnumConverter<ReturnStatus>>();
     configurationBuilder.Properties<ReturnReason>().HaveConversion<SmartEnumConverter<ReturnReason>>();
     configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();

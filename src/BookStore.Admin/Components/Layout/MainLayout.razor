@@ -39,6 +39,10 @@
                 </Can>
                 <Can Do="@Permission.SalesView">
                     <MudNavLink Href="/sales" Icon="@Icons.Material.Filled.BarChart">@L["Sales"]</MudNavLink>
+                    <MudNavLink Href="/vat-report" Icon="@Icons.Material.Filled.Summarize">@L["VatReport"]</MudNavLink>
+                </Can>
+                <Can Do="@Permission.TaxManage">
+                    <MudNavLink Href="/tax" Icon="@Icons.Material.Filled.AccountBalance">@L["TaxSettings"]</MudNavLink>
                 </Can>
                 <Can Do="@Permission.PayoutsManage">
                     <MudNavLink Href="/payouts" Icon="@Icons.Material.Filled.Payments">@L["Payouts"]</MudNavLink>

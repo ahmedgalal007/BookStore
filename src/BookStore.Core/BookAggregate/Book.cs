@@ -1,5 +1,6 @@
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.PublisherAggregate;
+using BookStore.Core.TaxAggregate;
 
 namespace BookStore.Core.BookAggregate;
 
@@ -24,6 +25,12 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
   /// <summary>Books that are no longer sold are hidden from new orders, never deleted.</summary>
   public bool IsActive { get; private set; } = true;
 
+  /// <summary>The law exempts books from VAT. True for what is sold beside them, such as stationery or toys.</summary>
+  public bool IsVatable { get; private set; }
+
+  /// <summary>See <see cref="TaxAggregate.ItemCode"/>. The company's code for books is used when this is empty.</summary>
+  public string? ItemCode { get; private set; }
+
   private Book() { }
 
   public Book(string title, PublisherId publisherId, decimal price, Currency currency)
@@ -46,6 +53,16 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
   {
     Price = currency.Round(Guard.Against.Negative(price));
     Currency = currency;
+  }
+
+  public Result SetTax(bool isVatable, string? itemCode)
+  {
+    var code = string.IsNullOrWhiteSpace(itemCode) ? null : itemCode.Trim();
+    if (code is not null && !TaxAggregate.ItemCode.IsValid(code)) return TaxErrors.WrongItemCode();
+
+    IsVatable = isVatable;
+    ItemCode = code;
+    return Result.Success();
   }
 
   public void SetActive(bool isActive) => IsActive = isActive;

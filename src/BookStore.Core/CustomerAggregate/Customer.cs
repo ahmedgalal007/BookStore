@@ -17,6 +17,9 @@ public class Customer : EntityBase<Customer, CustomerId>, IAggregateRoot
   /// <summary>The trade discount that new orders of this customer start with.</summary>
   public decimal DiscountPercent { get; private set; }
 
+  /// <summary>Null until someone fills them in. E-invoices to companies and foreign buyers need them.</summary>
+  public CustomerTaxDetails? TaxDetails { get; private set; }
+
   private Customer() { }
 
   public Customer(string name, CustomerType type) => Update(name, type, null, null, null, 0);
@@ -31,6 +34,8 @@ public class Customer : EntityBase<Customer, CustomerId>, IAggregateRoot
     Address = Clean(address, AddressMaxLength);
     DiscountPercent = Guard.Against.OutOfRange(discountPercent, nameof(discountPercent), 0, 100);
   }
+
+  public void SetTaxDetails(CustomerTaxDetails? details) => TaxDetails = details;
 
   private static string? Clean(string? text, int maxLength) =>
     string.IsNullOrWhiteSpace(text) ? null : Guard.Against.StringTooLong(text.Trim(), maxLength);

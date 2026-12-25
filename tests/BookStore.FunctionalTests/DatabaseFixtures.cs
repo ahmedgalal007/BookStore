@@ -44,6 +44,7 @@ public abstract class DatabaseFixture : IAsyncLifetime
     if (_factory is not null)
     {
       await _factory.DisposeAsync();
+      _factory.TaxAuthority.DeleteCertificate();
     }
 
     await StopDatabaseAsync();
@@ -54,6 +55,9 @@ public abstract class DatabaseFixture : IAsyncLifetime
 public abstract class ContainerFixture<TContainer> : DatabaseFixture
   where TContainer : IDatabaseContainer
 {
+  // One at a time: SQL Server can crash when several containers start on the same machine at once.
+  private static readonly SemaphoreSlim _start = new(1, 1);
+
   private TContainer? _container;
 
   protected abstract TContainer Build();
@@ -62,7 +66,16 @@ public abstract class ContainerFixture<TContainer> : DatabaseFixture
   {
     await DockerEnvironment.EnsureLinuxContainersAvailableAsync();
     _container = Build();
-    await _container.StartAsync();
+    await _start.WaitAsync();
+    try
+    {
+      await _container.StartAsync();
+    }
+    finally
+    {
+      _start.Release();
+    }
+
     return _container.GetConnectionString();
   }
 
