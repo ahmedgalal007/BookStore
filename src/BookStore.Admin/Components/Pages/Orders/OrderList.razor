@@ -1,0 +1,45 @@
+@page "/orders"
+@inherits StorePage
+
+<PageTitle>@L["Orders"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Orders"]</MudText>
+    <StatusFilter Kind="Order" Statuses="Names.OrderStatuses" Value="@Status" ValueChanged="FilterAsync" />
+    <MudButton Href="/orders/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">@L["NewOrder"]</MudButton>
+</div>
+
+<MudTable @ref="_table" T="OrderSummary" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Number"]</MudTh>
+        <MudTh>@L["Customer"]</MudTh>
+        <MudTh>@L["Date"]</MudTh>
+        <MudTh>@L["Status"]</MudTh>
+        <MudTh>@L["Total"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Number"]"><MudLink Href="@($"/orders/{context.Id}")" Class="ltr">@context.Number</MudLink></MudTd>
+        <MudTd DataLabel="@L["Customer"]"><bdi>@context.CustomerName</bdi></MudTd>
+        <MudTd DataLabel="@L["Date"]"><span class="ltr">@Display.Time(context.CreatedAtUtc)</span></MudTd>
+        <MudTd DataLabel="@L["Status"]"><StatusChip Kind="Order" Status="@context.Status" /></MudTd>
+        <MudTd DataLabel="@L["Total"]"><span class="ltr">@Display.Money(context.Total, context.Currency)</span></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<OrderSummary> _table = null!;
+
+    [SupplyParameterFromQuery] private string? Status { get; set; }
+
+    private Task<TableData<OrderSummary>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListOrdersAsync(Status, page, perPage, ct));
+
+    private async Task FilterAsync(string? status)
+    {
+        Status = status;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+}

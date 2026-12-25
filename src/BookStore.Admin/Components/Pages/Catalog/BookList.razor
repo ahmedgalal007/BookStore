@@ -1,0 +1,108 @@
+@page "/books"
+@inherits StorePage
+
+<PageTitle>@L["Books"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Books"]</MudText>
+    <SearchField OnSearch="SearchAsync" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" StartIcon="@Icons.Material.Filled.Add" OnClick="AddAsync">@L["NewBook"]</MudButton>
+</div>
+
+<MudTable @ref="_table" T="Book" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Title"]</MudTh>
+        <MudTh>@L["Publisher"]</MudTh>
+        <MudTh>@L["Series"]</MudTh>
+        <MudTh>@L["Price"]</MudTh>
+        <MudTh>@L["Stock"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Title"]">
+            <div>
+                <bdi>@context.Title</bdi>
+                @if (!context.IsActive)
+                {
+                    <MudChip T="string" Size="Size.Small">@L["NotSold"]</MudChip>
+                }
+                <MudText Typo="Typo.caption" Class="d-block"><bdi>@context.Author</bdi></MudText>
+            </div>
+        </MudTd>
+        <MudTd DataLabel="@L["Publisher"]"><bdi>@context.PublisherName</bdi></MudTd>
+        <MudTd DataLabel="@L["Series"]"><bdi>@context.SeriesName</bdi> @(context.NumberInSeries is { } number ? $"({number})" : "")</MudTd>
+        <MudTd DataLabel="@L["Price"]"><span class="ltr">@Display.Money(context.Price, context.Currency)</span></MudTd>
+        <MudTd DataLabel="@L["Stock"]">@Display.Number(context.StockQuantity)</MudTd>
+        <MudTd>
+            <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditAsync(context)">@L["Edit"]</MudButton>
+            <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => AdjustStockAsync(context)">@L["AdjustStock"]</MudButton>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<Book> _table = null!;
+    private string? _search;
+
+    private Task<TableData<Book>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListBooksAsync(_search, false, page, perPage, ct));
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+
+    private async Task AddAsync()
+    {
+        var input = await AskAsync<BookDialog, BookInput>(L["NewBook"]);
+        if (input is null) return;
+
+        await RunAsync(() => Api.CreateBookAsync(input), "Saved");
+        await _table.ReloadServerData();
+    }
+
+    private async Task EditAsync(Book book)
+    {
+        var input = await AskAsync<BookDialog, BookInput>(L["Edit"], new()
+        {
+            { d => d.IsNew, false },
+            {
+                d => d.Input, new BookInput
+                {
+                    Title = book.Title,
+                    Author = book.Author,
+                    Isbn = book.Isbn,
+                    PublisherId = book.PublisherId,
+                    SeriesId = book.SeriesId,
+                    NumberInSeries = book.NumberInSeries,
+                    Price = book.Price,
+                    Currency = book.Currency,
+                    IsActive = book.IsActive
+                }
+            }
+        });
+        if (input is null) return;
+
+        await RunAsync(() => Api.UpdateBookAsync(book.Id, input), "Saved");
+        await _table.ReloadServerData();
+    }
+
+    private async Task AdjustStockAsync(Book book)
+    {
+        var change = await AskAsync<NumberDialog<int>, int>($"{L["AdjustStock"]}: {book.Title}", new()
+        {
+            { d => d.Label, L["StockChange"].Value },
+            { d => d.HelperText, L["StockChangeHelp"].Value },
+            { d => d.Min, -book.StockQuantity },
+            { d => d.Max, 1_000_000 }
+        });
+        if (change == 0) return;
+
+        await RunAsync(() => Api.AdjustStockAsync(book.Id, change), "Saved");
+        await _table.ReloadServerData();
+    }
+}

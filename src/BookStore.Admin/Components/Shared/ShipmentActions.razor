@@ -1,0 +1,43 @@
+@inherits StorePage
+
+@if (Shipment.Status == "Preparing")
+{
+    <MudButton Size="Size.Small" Color="Color.Primary" Disabled="Busy" OnClick="ShipAsync">@L["MarkShipped"]</MudButton>
+    <MudButton Size="Size.Small" Disabled="Busy" OnClick="CancelAsync">@L["CancelShipment"]</MudButton>
+}
+else if (Shipment.Status == "Shipped")
+{
+    <MudButton Size="Size.Small" Color="Color.Primary" Disabled="Busy" OnClick="DeliverAsync">@L["MarkDelivered"]</MudButton>
+}
+
+@code {
+    [Parameter, EditorRequired] public Shipment Shipment { get; set; } = null!;
+
+    /// <summary>Raised after an action, also a failed one, because then the shown status may be old.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private async Task ShipAsync()
+    {
+        var dispatch = await AskAsync<DispatchDialog, ShipmentDispatch>($"{L["MarkShipped"]} {Shipment.Number}");
+        if (dispatch is null) return;
+
+        await RunAsync(() => Api.ShipAsync(Shipment.Id, dispatch), "ShipmentShipped");
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task DeliverAsync()
+    {
+        if (!await ConfirmAsync("DeliverQuestion", "MarkDelivered")) return;
+
+        await RunAsync(() => Api.DeliverAsync(Shipment.Id), "ShipmentDelivered");
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        if (!await ConfirmAsync("CancelShipmentQuestion", "CancelShipment")) return;
+
+        await RunAsync(() => Api.CancelShipmentAsync(Shipment.Id), "ShipmentCancelled");
+        await OnChanged.InvokeAsync();
+    }
+}

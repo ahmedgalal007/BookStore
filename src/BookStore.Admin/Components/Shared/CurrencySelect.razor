@@ -1,0 +1,20 @@
+@inherits StorePage
+
+<MudSelect T="string" Value="Value" ValueChanged="ValueChanged" Label="@L["Currency"]">
+    @foreach (var currency in _currencies)
+    {
+        <MudSelectItem Value="@currency">@currency</MudSelectItem>
+    }
+</MudSelect>
+
+@code {
+    private string[] _currencies = [Names.BaseCurrency];
+
+    [Parameter] public string Value { get; set; } = Names.BaseCurrency;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    // A currency without an exchange rate can't be used in orders, so it isn't offered.
+    protected override async Task OnInitializedAsync() =>
+        _currencies = (await LoadAsync(() => Api.ListExchangeRatesAsync()))?
+            .Where(rate => rate.RateToBase is not null).Select(rate => rate.Currency).ToArray() ?? _currencies;
+}

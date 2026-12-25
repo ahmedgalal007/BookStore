@@ -1,0 +1,52 @@
+@page "/exchange-rates"
+@inherits StorePage
+
+<PageTitle>@L["ExchangeRates"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["ExchangeRates"]</MudText>
+</div>
+<MudText Class="mb-4">@L["ExchangeRatesText"]</MudText>
+
+<MudTable Items="_rates" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Currency"]</MudTh>
+        <MudTh>@L["RateToEgp"]</MudTh>
+        <MudTh>@L["Updated"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Currency"]">@context.Currency</MudTd>
+        <MudTd DataLabel="@L["RateToEgp"]">@(context.RateToBase is { } rate ? Display.Number(rate) : L["NoRate"])</MudTd>
+        <MudTd DataLabel="@L["Updated"]"><span class="ltr">@(context.UpdatedAtUtc is { } time ? Display.Time(time) : "")</span></MudTd>
+        <MudTd>
+            @if (context.Currency != Names.BaseCurrency)
+            {
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => SetAsync(context)">@L["SetRate"]</MudButton>
+            }
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    private IReadOnlyList<ExchangeRate> _rates = [];
+
+    protected override Task OnInitializedAsync() => ReloadAsync();
+
+    private async Task ReloadAsync() => _rates = await LoadAsync(() => Api.ListExchangeRatesAsync()) ?? _rates;
+
+    private async Task SetAsync(ExchangeRate rate)
+    {
+        var value = await AskAsync<NumberDialog<decimal>, decimal>($"{L["SetRate"]}: {rate.Currency}", new()
+        {
+            { d => d.Value, rate.RateToBase },
+            { d => d.Label, L["RateToEgp"].Value },
+            { d => d.Min, 0.000001m },
+            { d => d.Max, 1_000_000m }
+        });
+        if (value == 0) return;
+
+        await RunAsync(() => Api.SetExchangeRateAsync(rate.Currency, value), "Saved");
+        await ReloadAsync();
+    }
+}

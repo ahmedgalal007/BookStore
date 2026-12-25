@@ -57,4 +57,487 @@
   <data name="SwitchLanguageCulture" xml:space="preserve">
     <value>ar-EG</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Orders" xml:space="preserve">
+    <value>Orders</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="NewOrder" xml:space="preserve">
+    <value>New order</value>
+  </data>
+  <data name="CreateOrder" xml:space="preserve">
+    <value>Create order</value>
+  </data>
+  <data name="ConfirmOrder" xml:space="preserve">
+    <value>Confirm order</value>
+  </data>
+  <data name="CancelOrder" xml:space="preserve">
+    <value>Cancel order</value>
+  </data>
+  <data name="Shipments" xml:space="preserve">
+    <value>Shipments</value>
+  </data>
+  <data name="PrepareShipment" xml:space="preserve">
+    <value>Prepare shipment</value>
+  </data>
+  <data name="MarkShipped" xml:space="preserve">
+    <value>Mark as shipped</value>
+  </data>
+  <data name="MarkDelivered" xml:space="preserve">
+    <value>Mark as delivered</value>
+  </data>
+  <data name="CancelShipment" xml:space="preserve">
+    <value>Cancel shipment</value>
+  </data>
+  <data name="Invoices" xml:space="preserve">
+    <value>Invoices</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="Books" xml:space="preserve">
+    <value>Books</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="NewBook" xml:space="preserve">
+    <value>New book</value>
+  </data>
+  <data name="AddBook" xml:space="preserve">
+    <value>Add a book</value>
+  </data>
+  <data name="Publishers" xml:space="preserve">
+    <value>Publishers</value>
+  </data>
+  <data name="Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="NewPublisher" xml:space="preserve">
+    <value>New publisher</value>
+  </data>
+  <data name="Series" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="NewSeries" xml:space="preserve">
+    <value>New series</value>
+  </data>
+  <data name="Customers" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="NewCustomer" xml:space="preserve">
+    <value>New customer</value>
+  </data>
+  <data name="ExchangeRates" xml:space="preserve">
+    <value>Exchange rates</value>
+  </data>
+  <data name="ExchangeRate" xml:space="preserve">
+    <value>Exchange rate</value>
+  </data>
+  <data name="ExchangeRatesText" xml:space="preserve">
+    <value>New orders use these rates. Existing orders keep the rate they were created with.</value>
+  </data>
+  <data name="RateToEgp" xml:space="preserve">
+    <value>EGP per unit</value>
+  </data>
+  <data name="NoRate" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="SetRate" xml:space="preserve">
+    <value>Set rate</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Subtotal" xml:space="preserve">
+    <value>Books</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Copies" xml:space="preserve">
+    <value>Copies</value>
+  </data>
+  <data name="Shipped" xml:space="preserve">
+    <value>Shipped</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="AdjustStock" xml:space="preserve">
+    <value>Adjust stock</value>
+  </data>
+  <data name="StockChange" xml:space="preserve">
+    <value>Copies to add</value>
+  </data>
+  <data name="StockChangeHelp" xml:space="preserve">
+    <value>Use a negative number to remove copies.</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="Isbn" xml:space="preserve">
+    <value>ISBN</value>
+  </data>
+  <data name="NumberInSeries" xml:space="preserve">
+    <value>Number in series</value>
+  </data>
+  <data name="BookIsSold" xml:space="preserve">
+    <value>Available for new orders</value>
+  </data>
+  <data name="NotSold" xml:space="preserve">
+    <value>Not sold</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="CustomerType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="CustomerType_Bookstore" xml:space="preserve">
+    <value>Bookstore</value>
+  </data>
+  <data name="CustomerType_Library" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="CustomerType_Individual" xml:space="preserve">
+    <value>Individual</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>Enter a valid email address.</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="ShippingAddress" xml:space="preserve">
+    <value>Shipping address</value>
+  </data>
+  <data name="DiscountPercent" xml:space="preserve">
+    <value>Discount %</value>
+  </data>
+  <data name="ShippingFee" xml:space="preserve">
+    <value>Shipping fee</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="EstimatedTotal" xml:space="preserve">
+    <value>Estimated total</value>
+  </data>
+  <data name="NoBooksYet" xml:space="preserve">
+    <value>Search for a book above to add it.</value>
+  </data>
+  <data name="Carrier" xml:space="preserve">
+    <value>Carrier</value>
+  </data>
+  <data name="TrackingNumber" xml:space="preserve">
+    <value>Tracking number</value>
+  </data>
+  <data name="CopiesLeft" xml:space="preserve">
+    <value>Up to {0} copies left to ship</value>
+  </data>
+  <data name="Payments" xml:space="preserve">
+    <value>Payments</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>Method</value>
+  </data>
+  <data name="PaymentMethod_Cash" xml:space="preserve">
+    <value>Cash</value>
+  </data>
+  <data name="PaymentMethod_BankTransfer" xml:space="preserve">
+    <value>Bank transfer</value>
+  </data>
+  <data name="PaymentMethod_Card" xml:space="preserve">
+    <value>Card</value>
+  </data>
+  <data name="PaymentMethod_Cheque" xml:space="preserve">
+    <value>Cheque</value>
+  </data>
+  <data name="PaymentMethod_MobileWallet" xml:space="preserve">
+    <value>Mobile wallet</value>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="RecordPayment" xml:space="preserve">
+    <value>Record payment</value>
+  </data>
+  <data name="Refund" xml:space="preserve">
+    <value>Refund</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Invoiced" xml:space="preserve">
+    <value>Invoiced</value>
+  </data>
+  <data name="Collected" xml:space="preserve">
+    <value>Collected</value>
+  </data>
+  <data name="Outstanding" xml:space="preserve">
+    <value>Owed by customers</value>
+  </data>
+  <data name="CopiesSold" xml:space="preserve">
+    <value>Copies sold</value>
+  </data>
+  <data name="SalesByPublisher" xml:space="preserve">
+    <value>Sales by publisher</value>
+  </data>
+  <data name="TopBooks" xml:space="preserve">
+    <value>Top books</value>
+  </data>
+  <data name="SalesNote" xml:space="preserve">
+    <value>Amounts are in EGP at each order's exchange rate. The tables leave out shipping fees. The amount owed covers all invoices, not only this period.</value>
+  </data>
+  <data name="PendingOrders" xml:space="preserve">
+    <value>Orders to confirm</value>
+  </data>
+  <data name="ShipmentsToSend" xml:space="preserve">
+    <value>Shipments to send</value>
+  </data>
+  <data name="SalesThisMonth" xml:space="preserve">
+    <value>Sales this month</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="PleaseConfirm" xml:space="preserve">
+    <value>Please confirm</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Nothing found</value>
+  </data>
+  <data name="RowsPerPage" xml:space="preserve">
+    <value>Rows per page:</value>
+  </data>
+  <data name="PageInfo" xml:space="preserve">
+    <value>{first_item}-{last_item} of {all_items}</value>
+  </data>
+  <data name="ConfirmOrderQuestion" xml:space="preserve">
+    <value>Confirming takes the copies out of the stock and issues the invoice.</value>
+  </data>
+  <data name="CancelOrderQuestion" xml:space="preserve">
+    <value>The copies go back to the stock and the invoice becomes void. This can't be undone.</value>
+  </data>
+  <data name="CancelShipmentQuestion" xml:space="preserve">
+    <value>The books stay reserved for the order, and you can prepare another shipment.</value>
+  </data>
+  <data name="DeliverQuestion" xml:space="preserve">
+    <value>Did the customer receive this shipment?</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="OrderCreated" xml:space="preserve">
+    <value>Order created</value>
+  </data>
+  <data name="OrderConfirmed" xml:space="preserve">
+    <value>Order confirmed and invoice issued</value>
+  </data>
+  <data name="OrderCancelled" xml:space="preserve">
+    <value>Order cancelled</value>
+  </data>
+  <data name="ShipmentPrepared" xml:space="preserve">
+    <value>Shipment prepared</value>
+  </data>
+  <data name="ShipmentShipped" xml:space="preserve">
+    <value>Shipment marked as shipped</value>
+  </data>
+  <data name="ShipmentDelivered" xml:space="preserve">
+    <value>Shipment marked as delivered</value>
+  </data>
+  <data name="ShipmentCancelled" xml:space="preserve">
+    <value>Shipment cancelled</value>
+  </data>
+  <data name="PaymentRecorded" xml:space="preserve">
+    <value>Payment recorded</value>
+  </data>
+  <data name="RefundRecorded" xml:space="preserve">
+    <value>Refund recorded</value>
+  </data>
+  <data name="OrderStatus_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="OrderStatus_Confirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="OrderStatus_PartiallyShipped" xml:space="preserve">
+    <value>Partly shipped</value>
+  </data>
+  <data name="OrderStatus_Shipped" xml:space="preserve">
+    <value>Shipped</value>
+  </data>
+  <data name="OrderStatus_Delivered" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="OrderStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="ShipmentStatus_Preparing" xml:space="preserve">
+    <value>Preparing</value>
+  </data>
+  <data name="ShipmentStatus_Shipped" xml:space="preserve">
+    <value>Shipped</value>
+  </data>
+  <data name="ShipmentStatus_Delivered" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="ShipmentStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="InvoiceStatus_Unpaid" xml:space="preserve">
+    <value>Unpaid</value>
+  </data>
+  <data name="InvoiceStatus_PartiallyPaid" xml:space="preserve">
+    <value>Partly paid</value>
+  </data>
+  <data name="InvoiceStatus_Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="InvoiceStatus_Void" xml:space="preserve">
+    <value>Void</value>
+  </data>
+  <data name="Error_unavailable" xml:space="preserve">
+    <value>The server couldn't do this. Check that the API is running and try again.</value>
+  </data>
+  <data name="Error_not_found" xml:space="preserve">
+    <value>This record doesn't exist.</value>
+  </data>
+  <data name="Error_invalid_input" xml:space="preserve">
+    <value>Some of the values aren't valid. Check them and try again.</value>
+  </data>
+  <data name="Error_concurrency" xml:space="preserve">
+    <value>Someone else changed this at the same time. Check it and try again.</value>
+  </data>
+  <data name="Error_currency.no_rate" xml:space="preserve">
+    <value>Set an exchange rate for this currency first.</value>
+  </data>
+  <data name="Error_currency.base_rate_is_fixed" xml:space="preserve">
+    <value>The Egyptian pound's rate is always 1.</value>
+  </data>
+  <data name="Error_publisher.not_found" xml:space="preserve">
+    <value>The publisher doesn't exist.</value>
+  </data>
+  <data name="Error_series.not_found" xml:space="preserve">
+    <value>The series doesn't exist.</value>
+  </data>
+  <data name="Error_customer.not_found" xml:space="preserve">
+    <value>The customer doesn't exist.</value>
+  </data>
+  <data name="Error_book.not_found" xml:space="preserve">
+    <value>One of the books doesn't exist.</value>
+  </data>
+  <data name="Error_book.series_of_other_publisher" xml:space="preserve">
+    <value>The series belongs to another publisher.</value>
+  </data>
+  <data name="Error_book.insufficient_stock" xml:space="preserve">
+    <value>There aren't enough copies in stock.</value>
+  </data>
+  <data name="Error_book.stock_too_large" xml:space="preserve">
+    <value>The stock quantity is too large.</value>
+  </data>
+  <data name="Error_order.no_address" xml:space="preserve">
+    <value>The order needs a shipping address.</value>
+  </data>
+  <data name="Error_order.empty" xml:space="preserve">
+    <value>Add at least one book.</value>
+  </data>
+  <data name="Error_order.book_not_sold" xml:space="preserve">
+    <value>One of the books is no longer sold.</value>
+  </data>
+  <data name="Error_order.duplicate_book" xml:space="preserve">
+    <value>A book is in the order twice.</value>
+  </data>
+  <data name="Error_order.wrong_status" xml:space="preserve">
+    <value>The order's status doesn't allow this any more.</value>
+  </data>
+  <data name="Error_order.has_shipments" xml:space="preserve">
+    <value>Cancel the order's shipments first.</value>
+  </data>
+  <data name="Error_shipment.empty" xml:space="preserve">
+    <value>Choose at least one copy to ship.</value>
+  </data>
+  <data name="Error_shipment.too_many_copies" xml:space="preserve">
+    <value>These are more copies than the order still needs.</value>
+  </data>
+  <data name="Error_shipment.wrong_status" xml:space="preserve">
+    <value>The shipment's status doesn't allow this any more.</value>
+  </data>
+  <data name="Error_invoice.overpaid" xml:space="preserve">
+    <value>The amount is more than what is owed.</value>
+  </data>
+  <data name="Error_invoice.refund_too_large" xml:space="preserve">
+    <value>The amount is more than what was paid.</value>
+  </data>
+  <data name="Error_invoice.too_many_decimals" xml:space="preserve">
+    <value>The amount has too many decimals for this currency.</value>
+  </data>
+  <data name="Error_invoice.has_payments" xml:space="preserve">
+    <value>Refund the invoice's payments first.</value>
+  </data>
+  <data name="Error_invoice.void" xml:space="preserve">
+    <value>The invoice is void.</value>
+  </data>
 </root>

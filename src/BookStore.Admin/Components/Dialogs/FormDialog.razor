@@ -1,0 +1,29 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* A form with Save and Cancel. It closes with the result only when every field is valid. *@
+<MudDialog>
+    <DialogContent>
+        <MudForm @ref="_form" Spacing="2">
+            @ChildContent
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Back"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveAsync">@(SaveText ?? L["Save"])</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private MudForm _form = null!;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? SaveText { get; set; }
+    [Parameter, EditorRequired] public Func<object> GetResult { get; set; } = null!;
+
+    private async Task SaveAsync()
+    {
+        await _form.ValidateAsync();
+        if (_form.IsValid) Dialog.Close(DialogResult.Ok(GetResult()));
+    }
+}

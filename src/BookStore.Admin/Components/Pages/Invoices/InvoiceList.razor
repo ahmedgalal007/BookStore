@@ -1,0 +1,48 @@
+@page "/invoices"
+@inherits StorePage
+
+<PageTitle>@L["Invoices"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Invoices"]</MudText>
+    <StatusFilter Kind="Invoice" Statuses="Names.InvoiceStatuses" Value="@Status" ValueChanged="FilterAsync" />
+</div>
+
+<MudTable @ref="_table" T="InvoiceSummary" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Number"]</MudTh>
+        <MudTh>@L["Order"]</MudTh>
+        <MudTh>@L["Customer"]</MudTh>
+        <MudTh>@L["Date"]</MudTh>
+        <MudTh>@L["Status"]</MudTh>
+        <MudTh>@L["Total"]</MudTh>
+        <MudTh>@L["Balance"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Number"]"><MudLink Href="@($"/invoices/{context.Id}")" Class="ltr">@context.Number</MudLink></MudTd>
+        <MudTd DataLabel="@L["Order"]"><MudLink Href="@($"/orders/{context.OrderId}")" Class="ltr">@context.OrderNumber</MudLink></MudTd>
+        <MudTd DataLabel="@L["Customer"]"><bdi>@context.CustomerName</bdi></MudTd>
+        <MudTd DataLabel="@L["Date"]"><span class="ltr">@Display.Time(context.IssuedAtUtc)</span></MudTd>
+        <MudTd DataLabel="@L["Status"]"><StatusChip Kind="Invoice" Status="@context.Status" /></MudTd>
+        <MudTd DataLabel="@L["Total"]"><span class="ltr">@Display.Money(context.Total, context.Currency)</span></MudTd>
+        <MudTd DataLabel="@L["Balance"]"><span class="ltr">@Display.Money(context.Balance, context.Currency)</span></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<InvoiceSummary> _table = null!;
+
+    [SupplyParameterFromQuery] private string? Status { get; set; }
+
+    private Task<TableData<InvoiceSummary>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListInvoicesAsync(Status, page, perPage, ct));
+
+    private async Task FilterAsync(string? status)
+    {
+        Status = status;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+}

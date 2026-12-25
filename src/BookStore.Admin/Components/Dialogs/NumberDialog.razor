@@ -1,0 +1,16 @@
+@using System.Globalization
+@typeparam T where T : struct
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => Value!.Value">
+    <MudNumericField T="T?" @bind-Value="Value" Label="@Label" HelperText="@HelperText" Min="Min" Max="Max" Required="true"
+                     RequiredError="@L["Required"]" HideSpinButtons="true" Culture="CultureInfo.InvariantCulture" AutoFocus="true" />
+</FormDialog>
+
+@code {
+    [Parameter] public T? Value { get; set; }
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string? HelperText { get; set; }
+    [Parameter] public T? Min { get; set; }
+    [Parameter] public T? Max { get; set; }
+}

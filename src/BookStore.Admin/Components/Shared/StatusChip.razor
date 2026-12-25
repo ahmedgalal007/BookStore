@@ -1,0 +1,17 @@
+@inject IStringLocalizer<SharedResource> L
+
+<MudChip T="string" Size="Size.Small" Color="ChipColor" Variant="Variant.Outlined" Class="ma-0">@L[$"{Kind}Status_{Status}"]</MudChip>
+
+@code {
+    /// <summary>Order, Shipment or Invoice.</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+    [Parameter, EditorRequired] public string Status { get; set; } = "";
+
+    private Color ChipColor => Status switch
+    {
+        "Pending" or "Unpaid" or "Preparing" => Color.Warning,
+        "Delivered" or "Paid" => Color.Success,
+        "Cancelled" or "Void" => Color.Default,
+        _ => Color.Info
+    };
+}

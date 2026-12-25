@@ -1,0 +1,41 @@
+@page "/sales"
+@inherits StorePage
+
+<PageTitle>@L["Sales"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Sales"]</MudText>
+    <MudDateRangePicker DateRange="_range" DateRangeChanged="SetRangeAsync" Label="@L["Period"]" DateFormat="yyyy-MM-dd" AutoClose="true"
+                        Class="flex-grow-0" Style="min-width: 17rem" />
+</div>
+
+@if (_report is not null)
+{
+    <MudGrid Spacing="3">
+        <MudItem xs="6" md="3"><StatCard Label="@L["Invoiced"]" Value="@Display.Money(_report.Invoiced, _report.Currency)" /></MudItem>
+        <MudItem xs="6" md="3"><StatCard Label="@L["Collected"]" Value="@Display.Money(_report.Collected, _report.Currency)" /></MudItem>
+        <MudItem xs="6" md="3"><StatCard Label="@L["Outstanding"]" Value="@Display.Money(_report.Outstanding, _report.Currency)" /></MudItem>
+        <MudItem xs="6" md="3"><StatCard Label="@L["CopiesSold"]" Value="@Display.Number(_report.CopiesSold)" /></MudItem>
+        <MudItem xs="12" md="6"><SalesTable Title="@L["SalesByPublisher"]" NameLabel="@L["Publisher"]" Rows="_report.ByPublisher" Currency="@_report.Currency" /></MudItem>
+        <MudItem xs="12" md="6"><SalesTable Title="@L["TopBooks"]" NameLabel="@L["Book"]" Rows="_report.TopBooks" Currency="@_report.Currency" /></MudItem>
+    </MudGrid>
+    <MudText Typo="Typo.body2" Class="mt-4">@L["SalesNote"]</MudText>
+}
+
+@code {
+    private DateRange _range = new(new DateTime(Display.Today.Year, Display.Today.Month, 1), Display.Today);
+    private SalesReport? _report;
+
+    protected override Task OnInitializedAsync() => ReloadAsync();
+
+    private async Task SetRangeAsync(DateRange? range)
+    {
+        if (range is not { Start: not null, End: not null }) return;
+
+        _range = range;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync() => _report = await LoadAsync(() =>
+        Api.GetSalesReportAsync(DateOnly.FromDateTime(_range.Start!.Value), DateOnly.FromDateTime(_range.End!.Value)));
+}

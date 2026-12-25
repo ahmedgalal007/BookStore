@@ -1,0 +1,66 @@
+@using System.Globalization
+@inherits StorePage
+
+<FormDialog GetResult="() => Input">
+    <MudTextField @bind-Value="Input.Title" Label="@L["Title"]" Required="true" RequiredError="@L["Required"]" MaxLength="300" />
+    <MudTextField @bind-Value="Input.Author" Label="@L["Author"]" MaxLength="200" />
+    <MudTextField @bind-Value="Input.Isbn" Label="@L["Isbn"]" MaxLength="20" />
+    @if (IsNew)
+    {
+        <MudAutocomplete T="Publisher" Value="_publisher" ValueChanged="SetPublisherAsync" Label="@L["Publisher"]" ResetValueOnEmptyText="true"
+                         SearchFunc="SearchPublishersAsync" ToStringFunc="@(p => p?.Name ?? "")" Required="true" RequiredError="@L["Required"]" />
+    }
+    <MudSelect T="int?" @bind-Value="Input.SeriesId" Label="@L["Series"]" Clearable="true" Disabled="_series.Count == 0"
+               ToStringFunc="@(id => _series.FirstOrDefault(s => s.Id == id)?.Name ?? "")">
+        @foreach (var series in _series)
+        {
+            <MudSelectItem T="int?" Value="series.Id">@series.Name</MudSelectItem>
+        }
+    </MudSelect>
+    @if (Input.SeriesId is not null)
+    {
+        <MudNumericField @bind-Value="Input.NumberInSeries" Label="@L["NumberInSeries"]" Min="1" HideSpinButtons="true" />
+    }
+    <MudStack Row="true">
+        <MudNumericField @bind-Value="Input.Price" Label="@L["Price"]" Format="0.###" Min="0" Max="1_000_000_000" HideSpinButtons="true"
+                         Culture="CultureInfo.InvariantCulture" />
+        <CurrencySelect @bind-Value="Input.Currency" />
+    </MudStack>
+    @if (IsNew)
+    {
+        <MudNumericField @bind-Value="Input.StockQuantity" Label="@L["Stock"]" Min="0" Max="1_000_000" HideSpinButtons="true" />
+    }
+    else
+    {
+        <MudSwitch @bind-Value="Input.IsActive" Label="@L["BookIsSold"]" Color="Color.Primary" />
+    }
+</FormDialog>
+
+@code {
+    private Publisher? _publisher;
+    private IReadOnlyList<BookSeries> _series = [];
+
+    [Parameter] public BookInput Input { get; set; } = new();
+    [Parameter] public bool IsNew { get; set; } = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!IsNew) await LoadSeriesAsync();
+    }
+
+    private async Task<IEnumerable<Publisher>> SearchPublishersAsync(string? text, CancellationToken ct) =>
+        (await LoadAsync(() => Api.ListPublishersAsync(text, 1, 20, ct)))?.Items ?? [];
+
+    private async Task SetPublisherAsync(Publisher? publisher)
+    {
+        _publisher = publisher;
+        Input.PublisherId = publisher?.Id ?? 0;
+        Input.SeriesId = null;
+        await LoadSeriesAsync();
+    }
+
+    private async Task LoadSeriesAsync() =>
+        _series = Input.PublisherId == 0
+            ? []
+            : (await LoadAsync(() => Api.ListSeriesAsync(Input.PublisherId, 1, 100)))?.Items ?? [];
+}

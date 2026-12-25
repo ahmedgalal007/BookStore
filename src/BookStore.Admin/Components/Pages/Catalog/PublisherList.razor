@@ -1,0 +1,86 @@
+@page "/publishers"
+@inherits StorePage
+
+<PageTitle>@L["Publishers"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Publishers"]</MudText>
+    <SearchField OnSearch="SearchAsync" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" StartIcon="@Icons.Material.Filled.Add" OnClick="AddAsync">@L["NewPublisher"]</MudButton>
+</div>
+
+<MudTable @ref="_publishers" T="Publisher" ServerData="LoadPublishersAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Name"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Name"]"><bdi>@context.Name</bdi></MudTd>
+        <MudTd>
+            <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => RenameAsync(context)">@L["Edit"]</MudButton>
+            <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => AddSeriesAsync(context)">@L["NewSeries"]</MudButton>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+<MudText Typo="Typo.h6" HtmlTag="h2" Class="mt-6 mb-2">@L["Series"]</MudText>
+<MudTable @ref="_series" T="BookSeries" ServerData="LoadSeriesAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Name"]</MudTh>
+        <MudTh>@L["Publisher"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Name"]"><bdi>@context.Name</bdi></MudTd>
+        <MudTd DataLabel="@L["Publisher"]"><bdi>@context.PublisherName</bdi></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<Publisher> _publishers = null!;
+    private MudTable<BookSeries> _series = null!;
+    private string? _search;
+
+    private Task<TableData<Publisher>> LoadPublishersAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListPublishersAsync(_search, page, perPage, ct));
+
+    private Task<TableData<BookSeries>> LoadSeriesAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListSeriesAsync(null, page, perPage, ct));
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        _publishers.NavigateTo(0);
+        await _publishers.ReloadServerData();
+    }
+
+    private async Task AddAsync()
+    {
+        var name = await AskAsync<NameDialog, string>(L["NewPublisher"]);
+        if (name is null) return;
+
+        await RunAsync(() => Api.CreatePublisherAsync(name), "Saved");
+        await _publishers.ReloadServerData();
+    }
+
+    private async Task RenameAsync(Publisher publisher)
+    {
+        var name = await AskAsync<NameDialog, string>(L["Edit"], new() { { d => d.Name, publisher.Name } });
+        if (name is null) return;
+
+        await RunAsync(() => Api.RenamePublisherAsync(publisher.Id, name), "Saved");
+        await Task.WhenAll(_publishers.ReloadServerData(), _series.ReloadServerData());
+    }
+
+    private async Task AddSeriesAsync(Publisher publisher)
+    {
+        var name = await AskAsync<NameDialog, string>($"{L["NewSeries"]}: {publisher.Name}");
+        if (name is null) return;
+
+        await RunAsync(() => Api.CreateSeriesAsync(publisher.Id, name), "Saved");
+        await _series.ReloadServerData();
+    }
+}

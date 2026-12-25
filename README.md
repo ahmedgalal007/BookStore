@@ -37,11 +37,29 @@ Without Docker, `dotnet run --project src/BookStore.Web` runs the API alone on a
 | `BookStore.Infrastructure` | EF Core, email and other external services |
 | `BookStore.Migrations.Postgres`, `BookStore.Migrations.SqlServer` | Database migrations, one project per database |
 | `BookStore.Web` | HTTP API (FastEndpoints), with docs at `/scalar` in Development |
-| `BookStore.Admin` | Back office for the distributor (Blazor) |
+| `BookStore.Admin` | Back office for the distributor (Blazor with MudBlazor) |
 | `BookStore.Storefront` | Customer site (Razor Pages) |
 | `BookStore.AspireHost`, `BookStore.ServiceDefaults` | Aspire orchestration, telemetry, health checks and shared localization |
 
 Admin and Storefront call the API over HTTP and never use the database directly.
+
+## Orders, sales and shipping
+
+1. An **order** starts as Pending. It copies the book prices, the customer's discount and the exchange rate, so later changes don't affect it.
+2. **Confirming** it takes the copies out of the stock and issues the **invoice**, in one transaction.
+3. **Shipments** carry all or part of the order: Preparing, Shipped, Delivered. The order's status follows them.
+4. **Payments** and refunds are recorded on the invoice, in its currency.
+5. An order can be **cancelled** until something is in a shipment. The stock is returned and the invoice becomes void.
+
+Amounts are in EGP by default. To sell in another currency, set its rate under Exchange rates first. The sales report converts everything to EGP at each order's own rate.
+
+The API answers a broken business rule with a 400 problem that has a `code`, such as `book.insufficient_stock`, and answers 409 with the code `concurrency` when two people change the same record at once. Admin translates the codes with the `Error_` texts in its resources.
+
+In Development, the database starts with a few made-up publishers, books and customers.
+
+**There is no sign-in yet, so anyone who can reach the API or Admin can use them. Don't expose them to the internet.**
+
+## The template's sample
 
 The `Contributor` entity and everything named after it is the template's sample. It shows one feature through every layer; delete it once the first real feature is in place.
 

@@ -1,0 +1,26 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => Input">
+    <MudTextField @bind-Value="Input.Name" Label="@L["Name"]" Required="true" RequiredError="@L["Required"]" MaxLength="200" />
+    <MudSelect @bind-Value="Input.Type" Label="@L["CustomerType"]" ToStringFunc="@(type => L[$"CustomerType_{type}"])">
+        @foreach (var type in Names.CustomerTypes)
+        {
+            <MudSelectItem Value="@type">@L[$"CustomerType_{type}"]</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField @bind-Value="Input.Phone" Label="@L["Phone"]" InputType="InputType.Telephone" MaxLength="30" />
+    <MudTextField @bind-Value="Input.Email" Label="@L["Email"]" InputType="InputType.Email" MaxLength="254" Validation="@((Func<string?, string?>)ValidateEmail)" />
+    <MudTextField @bind-Value="Input.Address" Label="@L["Address"]" Lines="2" MaxLength="500" />
+    <MudNumericField @bind-Value="Input.DiscountPercent" Label="@L["DiscountPercent"]" Min="0" Max="100" HideSpinButtons="true"
+                     Format="0.##" Culture="CultureInfo.InvariantCulture" />
+</FormDialog>
+
+@code {
+    [Parameter] public CustomerInput Input { get; set; } = new();
+
+    private string? ValidateEmail(string? email) =>
+        string.IsNullOrWhiteSpace(email) || email.IndexOf('@') is > 0 and var at && at < email.Length - 1
+            ? null
+            : L["InvalidEmail"].Value;
+}

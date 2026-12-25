@@ -1,0 +1,11 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => new ShipmentDispatch(_carrier, _trackingNumber)">
+    <MudTextField @bind-Value="_carrier" Label="@L["Carrier"]" Required="true" RequiredError="@L["Required"]" MaxLength="100" AutoFocus="true" />
+    <MudTextField @bind-Value="_trackingNumber" Label="@L["TrackingNumber"]" MaxLength="100" />
+</FormDialog>
+
+@code {
+    private string _carrier = "";
+    private string? _trackingNumber;
+}
