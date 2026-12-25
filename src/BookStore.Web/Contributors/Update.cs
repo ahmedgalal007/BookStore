@@ -2,6 +2,7 @@
 using BookStore.UseCases.Contributors;
 using BookStore.UseCases.Contributors.GetById;
 using BookStore.UseCases.Contributors.Update;
+using BookStore.UseCases.Staff;
 using BookStore.Web.Extensions;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -18,7 +19,7 @@ public class Update(IMediator mediator)
   public override void Configure()
   {
     Put(UpdateContributorRequest.Route);
-    AllowAnonymous();
+    Permissions(StaffPermissions.CatalogManage);
 
     // Optional but nice: enumerate for Swagger
     Summary(s =>

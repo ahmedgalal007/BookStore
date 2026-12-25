@@ -1,0 +1,92 @@
+@page "/staff"
+@attribute [Authorize(Policy = Permission.StaffManage)]
+@inherits StorePage
+
+<PageTitle>@L["Staff"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Staff"]</MudText>
+    <SearchField OnSearch="SearchAsync" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" StartIcon="@Icons.Material.Filled.Add" OnClick="AddAsync">@L["NewStaffMember"]</MudButton>
+</div>
+
+<MudTable @ref="_table" T="StaffMember" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Name"]</MudTh>
+        <MudTh>@L["Email"]</MudTh>
+        <MudTh>@L["Roles"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Name"]">
+            <div>
+                <bdi>@context.Name</bdi>
+                @if (!context.IsActive)
+                {
+                    <MudChip T="string" Size="Size.Small">@L["AccountIsOff"]</MudChip>
+                }
+            </div>
+        </MudTd>
+        <MudTd DataLabel="@L["Email"]"><span class="ltr">@context.Email</span></MudTd>
+        <MudTd DataLabel="@L["Roles"]">@string.Join(L["ListSeparator"], context.Roles.Select(role => L[$"StaffRole_{role}"].Value))</MudTd>
+        <MudTd>
+            <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditAsync(context)">@L["Edit"]</MudButton>
+            <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => ResetPasswordAsync(context)">@L["ResetPassword"]</MudButton>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<StaffMember> _table = null!;
+    private string? _search;
+
+    private Task<TableData<StaffMember>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListStaffAsync(_search, page, perPage, ct));
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+
+    private async Task AddAsync()
+    {
+        var input = await AskAsync<StaffDialog, StaffInput>(L["NewStaffMember"]);
+        if (input is null) return;
+
+        await RunAsync(() => Api.CreateStaffAsync(input), "Saved");
+        await _table.ReloadServerData();
+    }
+
+    private async Task EditAsync(StaffMember person)
+    {
+        var input = await AskAsync<StaffDialog, StaffInput>(L["Edit"], new()
+        {
+            { d => d.IsNew, false },
+            {
+                d => d.Input, new StaffInput
+                {
+                    Name = person.Name,
+                    Email = person.Email,
+                    Roles = person.Roles.ToHashSet(),
+                    IsActive = person.IsActive
+                }
+            }
+        });
+        if (input is null) return;
+
+        await RunAsync(() => Api.UpdateStaffAsync(person.Id, input), "Saved");
+        await _table.ReloadServerData();
+    }
+
+    private async Task ResetPasswordAsync(StaffMember person)
+    {
+        var password = await AskAsync<ResetPasswordDialog, string>($"{L["ResetPassword"]}: {person.Name}");
+        if (password is null) return;
+
+        await RunAsync(() => Api.ResetStaffPasswordAsync(person.Id, password), "PasswordReset");
+    }
+}

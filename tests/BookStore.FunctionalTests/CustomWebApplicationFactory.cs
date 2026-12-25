@@ -1,4 +1,6 @@
+using System.Net.Http.Json;
 using BookStore.Infrastructure.Data;
+using BookStore.Web.Auth;
 
 namespace BookStore.FunctionalTests;
 
@@ -9,11 +11,52 @@ namespace BookStore.FunctionalTests;
 public class CustomWebApplicationFactory(DatabaseProvider provider, string connectionString)
   : WebApplicationFactory<Program>
 {
+  public const string AdministratorEmail = "admin@example.com";
+  public const string AdministratorPassword = "administrator-password";
+  private const string FirstPassword = "first-administrator-password";
+
+  private readonly SemaphoreSlim _firstSignIn = new(1, 1);
+  private bool _hasOwnPassword;
+
+  /// <summary>A client with every permission.</summary>
+  public async Task<HttpClient> CreateAdministratorClientAsync(CancellationToken ct)
+  {
+    await _firstSignIn.WaitAsync(ct);
+    try
+    {
+      if (!_hasOwnPassword)
+      {
+        using var first = await SignInAsync(AdministratorEmail, FirstPassword, ct);
+        (await first.PostAsJsonAsync("/Auth/ChangePassword",
+          new { currentPassword = FirstPassword, newPassword = AdministratorPassword }, ct)).EnsureSuccessStatusCode();
+        _hasOwnPassword = true;
+      }
+    }
+    finally
+    {
+      _firstSignIn.Release();
+    }
+
+    return await SignInAsync(AdministratorEmail, AdministratorPassword, ct);
+  }
+
+  public async Task<HttpClient> SignInAsync(string email, string password, CancellationToken ct)
+  {
+    var client = CreateClient();
+    var response = await client.PostAsJsonAsync("/Auth/SignIn", new { email, password }, ct);
+    response.EnsureSuccessStatusCode();
+    var signedIn = await response.Content.ReadFromJsonAsync<SignInResponse>(ct);
+    client.DefaultRequestHeaders.Authorization = new("Bearer", signedIn!.Token);
+    return client;
+  }
+
   protected override void ConfigureWebHost(IWebHostBuilder builder)
   {
     builder.UseEnvironment("Testing");
     builder.UseSetting("Database:Provider", provider.ToString());
     builder.UseSetting("Database:ApplyMigrationsOnStartup", "true");
     builder.UseSetting("ConnectionStrings:bookstore", connectionString);
+    builder.UseSetting("FirstAdministrator:Email", AdministratorEmail);
+    builder.UseSetting("FirstAdministrator:Password", FirstPassword);
   }
 }

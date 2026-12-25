@@ -1,6 +1,7 @@
 ﻿using BookStore.Core.ContributorAggregate;
 using BookStore.UseCases.Contributors;
 using BookStore.UseCases.Contributors.List;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 
 namespace BookStore.Web.Contributors;
@@ -12,7 +13,7 @@ public class List(IMediator mediator) : Endpoint<ListContributorsRequest, Contri
   public override void Configure()
   {
     Get("/Contributors");
-    AllowAnonymous();
+    Permissions(StaffPermissions.StoreView);
 
     Summary(s =>
     {

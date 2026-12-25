@@ -540,4 +540,142 @@
   <data name="Error_invoice.void" xml:space="preserve">
     <value>The invoice is void.</value>
   </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="ForgotPasswordText" xml:space="preserve">
+    <value>Forgot your password? Ask an administrator for a new one.</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="ChangePasswordText" xml:space="preserve">
+    <value>You will be signed out on your other devices.</value>
+  </data>
+  <data name="MustChangePasswordText" xml:space="preserve">
+    <value>Your password is temporary. Choose your own to continue.</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="RepeatPassword" xml:space="preserve">
+    <value>New password again</value>
+  </data>
+  <data name="PasswordHelp" xml:space="preserve">
+    <value>At least 10 characters. A few words together work well.</value>
+  </data>
+  <data name="AccessDenied" xml:space="preserve">
+    <value>No access</value>
+  </data>
+  <data name="AccessDeniedText" xml:space="preserve">
+    <value>Your roles don't include this page. An administrator can change them.</value>
+  </data>
+  <data name="Staff" xml:space="preserve">
+    <value>Staff</value>
+  </data>
+  <data name="NewStaffMember" xml:space="preserve">
+    <value>New staff member</value>
+  </data>
+  <data name="Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="AccountIsOn" xml:space="preserve">
+    <value>The account is on</value>
+  </data>
+  <data name="AccountIsOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="TemporaryPassword" xml:space="preserve">
+    <value>Temporary password</value>
+  </data>
+  <data name="TemporaryPasswordHelp" xml:space="preserve">
+    <value>Give it to the person. They choose their own when they sign in.</value>
+  </data>
+  <data name="ResetPassword" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="ResetPasswordText" xml:space="preserve">
+    <value>The person will be signed out everywhere.</value>
+  </data>
+  <data name="PasswordReset" xml:space="preserve">
+    <value>The password was reset.</value>
+  </data>
+  <data name="StaffRole_Administrator" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="StaffRole_Manager" xml:space="preserve">
+    <value>Manager</value>
+  </data>
+  <data name="StaffRole_CatalogEditor" xml:space="preserve">
+    <value>Catalogue editor</value>
+  </data>
+  <data name="StaffRole_Sales" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="StaffRole_Warehouse" xml:space="preserve">
+    <value>Warehouse</value>
+  </data>
+  <data name="StaffRole_Accountant" xml:space="preserve">
+    <value>Accountant</value>
+  </data>
+  <data name="StaffRoleHelp_Administrator" xml:space="preserve">
+    <value>Everything, and staff accounts</value>
+  </data>
+  <data name="StaffRoleHelp_Manager" xml:space="preserve">
+    <value>Everything except staff accounts</value>
+  </data>
+  <data name="StaffRoleHelp_CatalogEditor" xml:space="preserve">
+    <value>Books, publishers and series</value>
+  </data>
+  <data name="StaffRoleHelp_Sales" xml:space="preserve">
+    <value>Customers and orders, and sees invoices</value>
+  </data>
+  <data name="StaffRoleHelp_Warehouse" xml:space="preserve">
+    <value>Stock and shipments</value>
+  </data>
+  <data name="StaffRoleHelp_Accountant" xml:space="preserve">
+    <value>Payments, exchange rates and the sales report</value>
+  </data>
+  <data name="Error_signed_out" xml:space="preserve">
+    <value>Your session has ended. Sign in again.</value>
+  </data>
+  <data name="Error_forbidden" xml:space="preserve">
+    <value>Your roles don't allow this.</value>
+  </data>
+  <data name="Error_auth.wrong_credentials" xml:space="preserve">
+    <value>The email or password is wrong. After five wrong passwords, wait 15 minutes.</value>
+  </data>
+  <data name="Error_passwords_differ" xml:space="preserve">
+    <value>The two new passwords are not the same.</value>
+  </data>
+  <data name="Error_staff.weak_password" xml:space="preserve">
+    <value>Choose a password of at least 10 characters, with at least 5 different ones.</value>
+  </data>
+  <data name="Error_staff.wrong_password" xml:space="preserve">
+    <value>The current password is wrong.</value>
+  </data>
+  <data name="Error_staff.same_password" xml:space="preserve">
+    <value>The new password must be different from the current one.</value>
+  </data>
+  <data name="Error_staff.email_taken" xml:space="preserve">
+    <value>Another account already uses this email.</value>
+  </data>
+  <data name="Error_staff.invalid_email" xml:space="preserve">
+    <value>The email address is not valid.</value>
+  </data>
+  <data name="Error_staff.own_access" xml:space="preserve">
+    <value>You can't turn off your own account or administrator role.</value>
+  </data>
 </root>

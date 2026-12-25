@@ -17,10 +17,18 @@ public class OrderFlowOnSqlServer(SqlServerFixture fixture) : OrderFlow(fixture)
 public class OrderFlowOnSqlite(SqliteFixture fixture) : OrderFlow(fixture), IClassFixture<SqliteFixture>;
 
 /// <summary>Takes orders from creation to payment and delivery through the API.</summary>
-public abstract class OrderFlow(DatabaseFixture fixture)
+public abstract class OrderFlow(DatabaseFixture fixture) : IAsyncLifetime
 {
-  private readonly HttpClient _client = fixture.Factory.CreateClient();
+  private HttpClient _client = null!;
   private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
+  public async ValueTask InitializeAsync() => _client = await fixture.Factory.CreateAdministratorClientAsync(_ct);
+
+  public ValueTask DisposeAsync()
+  {
+    _client?.Dispose();
+    return ValueTask.CompletedTask;
+  }
 
   [Fact]
   public async Task AnOrderIsConfirmedShippedInPartsDeliveredAndPaid()

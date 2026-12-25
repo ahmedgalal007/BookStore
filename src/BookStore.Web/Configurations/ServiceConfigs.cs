@@ -1,6 +1,8 @@
 ﻿using BookStore.Core.Interfaces;
 using BookStore.Infrastructure;
 using BookStore.Infrastructure.Email;
+using BookStore.Web.Staff;
+using Microsoft.AspNetCore.Authentication;
 
 namespace BookStore.Web.Configurations;
 
@@ -10,6 +12,10 @@ public static class ServiceConfigs
   {
     services.AddInfrastructureServices(builder.Configuration, logger)
             .AddMediatorSourceGen(logger);
+
+    services.AddAuthentication(StaffSessionAuthentication.SchemeName)
+      .AddScheme<AuthenticationSchemeOptions, StaffSessionAuthentication>(StaffSessionAuthentication.SchemeName, null);
+    services.AddAuthorization();
 
     if (builder.Environment.IsDevelopment())
     {

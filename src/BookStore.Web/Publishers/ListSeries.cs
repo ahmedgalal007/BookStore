@@ -1,5 +1,6 @@
 using BookStore.Core.PublisherAggregate;
 using BookStore.UseCases.Publishers;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -12,7 +13,7 @@ public class ListSeries(IMediator mediator)
   public override void Configure()
   {
     Get("/Series");
-    AllowAnonymous();
+    Permissions(StaffPermissions.StoreView);
     Tags("Publishers");
     Summary(s =>
     {

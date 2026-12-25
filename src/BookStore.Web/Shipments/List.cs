@@ -1,5 +1,6 @@
 using BookStore.Core.ShipmentAggregate;
 using BookStore.UseCases.Shipments;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -12,7 +13,7 @@ public class List(IMediator mediator)
   public override void Configure()
   {
     Get("/Shipments");
-    AllowAnonymous();
+    Permissions(StaffPermissions.StoreView);
     Tags("Shipments");
     Summary(s =>
     {

@@ -53,6 +53,6 @@ public static class LocalizationExtensions
   }
 
   // "//host" and "/\\host" start with a slash but lead to another site.
-  private static bool IsLocalUrl(string? url) =>
+  public static bool IsLocalUrl(string? url) =>
     url is ['/', ..] and not ['/', '/' or '\\', ..];
 }

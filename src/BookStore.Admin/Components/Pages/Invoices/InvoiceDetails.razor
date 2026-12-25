@@ -1,4 +1,5 @@
 @page "/invoices/{Id:int}"
+@attribute [Authorize(Policy = Permission.InvoicesView)]
 @inherits StorePage
 @inject IJSRuntime JS
 
@@ -16,11 +17,15 @@ else
         <div class="no-print d-flex flex-wrap gap-2">
             @if (_invoice.Balance > 0)
             {
-                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="RecordPaymentAsync">@L["RecordPayment"]</MudButton>
+                <Can Do="@Permission.PaymentsManage">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="RecordPaymentAsync">@L["RecordPayment"]</MudButton>
+                </Can>
             }
             @if (_invoice.PaidAmount > 0)
             {
-                <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="RefundAsync">@L["Refund"]</MudButton>
+                <Can Do="@Permission.PaymentsManage">
+                    <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="RefundAsync">@L["Refund"]</MudButton>
+                </Can>
             }
             <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print" OnClick="PrintAsync">@L["Print"]</MudButton>
         </div>

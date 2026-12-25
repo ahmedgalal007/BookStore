@@ -1,5 +1,6 @@
 using BookStore.Core.ShipmentAggregate;
 using BookStore.UseCases.Shipments;
+using BookStore.UseCases.Staff;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BookStore.Web.Shipments;
@@ -11,7 +12,7 @@ public class Deliver(IMediator mediator)
   public override void Configure()
   {
     Post("/Shipments/{Id:int:min(1)}/Deliver");
-    AllowAnonymous();
+    Permissions(StaffPermissions.ShipmentsManage);
     Tags("Shipments");
     Description(builder => builder.ClearDefaultAccepts());
     Summary(s =>

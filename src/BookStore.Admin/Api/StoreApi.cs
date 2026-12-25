@@ -1,11 +1,11 @@
-using System.Net;
-using System.Text.Json;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace BookStore.Admin.Api;
 
-/// <summary>Calls the BookStore API. Every failure is an <see cref="ApiException"/>.</summary>
-public class StoreApi(HttpClient http)
+/// <summary>The store's work and its staff, as the signed-in person.</summary>
+public class StoreApi(HttpClient http, AuthenticationStateProvider authentication)
+  : StaffApiClient(http, authentication)
 {
   public Task<PagedList<Publisher>> ListPublishersAsync(string? search, int page, int perPage, CancellationToken ct = default) =>
     GetAsync<PagedList<Publisher>>(Url("/Publishers", page, perPage, ("search", search)), ct);
@@ -87,6 +87,17 @@ public class StoreApi(HttpClient http)
       ["to"] = to.ToString("O")
     }), ct);
 
+  public Task<PagedList<StaffMember>> ListStaffAsync(string? search, int page, int perPage, CancellationToken ct = default) =>
+    GetAsync<PagedList<StaffMember>>(Url("/Staff", page, perPage, ("search", search)), ct);
+
+  public Task CreateStaffAsync(StaffInput staff) => CreateAsync("/Staff", staff);
+
+  public Task UpdateStaffAsync(int id, StaffInput staff) =>
+    SendAsync(HttpMethod.Put, $"/Staff/{id}", new { staff.Name, staff.Email, staff.Roles, staff.IsActive });
+
+  public Task ResetStaffPasswordAsync(int id, string temporaryPassword) =>
+    SendAsync(HttpMethod.Post, $"/Staff/{id}/ResetPassword", new { temporaryPassword });
+
   private static string Url(string path, int page, int perPage, params (string Name, string? Value)[] filters)
   {
     var query = filters.Where(f => !string.IsNullOrWhiteSpace(f.Value)).ToDictionary(f => f.Name, f => f.Value);
@@ -94,71 +105,4 @@ public class StoreApi(HttpClient http)
     query["per_page"] = perPage.ToString();
     return QueryHelpers.AddQueryString(path, query);
   }
-
-  private Task<T> GetAsync<T>(string url, CancellationToken ct) => SendAsync<T>(HttpMethod.Get, url, null, ct);
-
-  private async Task<int> CreateAsync(string url, object body) =>
-    (await SendAsync<CreatedItem>(HttpMethod.Post, url, body)).Id;
-
-  private async Task<T> SendAsync<T>(HttpMethod method, string url, object? body, CancellationToken ct = default)
-  {
-    using var response = await SendRequestAsync(method, url, body, ct);
-    return await response.Content.ReadFromJsonAsync<T>(ct) ?? throw new ApiException(ApiException.Unavailable);
-  }
-
-  private async Task SendAsync(HttpMethod method, string url, object? body = null)
-  {
-    using var response = await SendRequestAsync(method, url, body, CancellationToken.None);
-  }
-
-  private async Task<HttpResponseMessage> SendRequestAsync(HttpMethod method, string url, object? body, CancellationToken ct)
-  {
-    using var request = new HttpRequestMessage(method, url);
-    if (body is not null) request.Content = JsonContent.Create(body, body.GetType());
-
-    HttpResponseMessage response;
-    try
-    {
-      response = await http.SendAsync(request, ct);
-    }
-    catch (Exception ex) when (!ct.IsCancellationRequested)
-    {
-      throw new ApiException(ApiException.Unavailable, ex);
-    }
-
-    if (response.IsSuccessStatusCode) return response;
-
-    using (response)
-    {
-      throw new ApiException(await ReadErrorCodeAsync(response, ct));
-    }
-  }
-
-  private static async Task<string> ReadErrorCodeAsync(HttpResponseMessage response, CancellationToken ct)
-  {
-    if (response.StatusCode == HttpStatusCode.NotFound) return ApiException.NotFound;
-    if ((int)response.StatusCode >= 500) return ApiException.Unavailable;
-
-    try
-    {
-      var problem = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
-      if (problem.TryGetProperty("code", out var code)) return code.GetString() ?? ApiException.InvalidInput;
-    }
-    catch (JsonException)
-    {
-      // Not a problem document, so there is no code to translate.
-    }
-
-    return ApiException.InvalidInput;
-  }
-}
-
-/// <summary>The code has a translation in the resources, as "Error_" and the code.</summary>
-public class ApiException(string code, Exception? inner = null) : Exception($"The API call failed: {code}", inner)
-{
-  public const string Unavailable = "unavailable";
-  public const string NotFound = "not_found";
-  public const string InvalidInput = "invalid_input";
-
-  public string Code { get; } = code;
 }

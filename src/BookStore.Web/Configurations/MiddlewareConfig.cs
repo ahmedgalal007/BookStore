@@ -1,5 +1,6 @@
 ﻿using Ardalis.ListStartupServices;
 using BookStore.Infrastructure.Data;
+using BookStore.Infrastructure.Staff;
 using Scalar.AspNetCore;
 
 namespace BookStore.Web.Configurations;
@@ -20,6 +21,8 @@ public static class MiddlewareConfig
     }
 
     app.UseMiddleware<ConcurrencyConflictMiddleware>();
+    app.UseAuthentication();
+    app.UseAuthorization();
     app.UseFastEndpoints();
 
     if (app.Environment.IsDevelopment())
@@ -53,6 +56,8 @@ public static class MiddlewareConfig
       await SeedDatabaseAsync(app);
     }
 
+    await CreateFirstAdministratorAsync(app);
+
     return app;
   }
 
@@ -85,6 +90,14 @@ public static class MiddlewareConfig
       logger.LogError(ex, "An error occurred migrating the DB. {exceptionMessage}", ex.Message);
       throw; // Re-throw to make startup fail if migrations fail
     }
+  }
+
+  // Unlike the sample data, a failure here stops the startup: without this account nobody could sign in.
+  static async Task CreateFirstAdministratorAsync(WebApplication app)
+  {
+    using var scope = app.Services.CreateScope();
+    await FirstAdministrator.CreateIfNoStaffAsync(scope.ServiceProvider, app.Configuration,
+      scope.ServiceProvider.GetRequiredService<ILogger<Program>>());
   }
 
   static async Task SeedDatabaseAsync(WebApplication app)

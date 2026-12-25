@@ -1,5 +1,6 @@
 using BookStore.Core.BookAggregate;
 using BookStore.UseCases.Books;
+using BookStore.UseCases.Staff;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BookStore.Web.Books;
@@ -11,7 +12,7 @@ public class GetById(IMediator mediator)
   public override void Configure()
   {
     Get("/Books/{Id:int:min(1)}");
-    AllowAnonymous();
+    Permissions(StaffPermissions.StoreView);
     Tags("Books");
     Summary(s =>
     {

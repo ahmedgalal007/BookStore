@@ -57,7 +57,27 @@ The API answers a broken business rule with a 400 problem that has a `code`, suc
 
 In Development, the database starts with a few made-up publishers, books and customers.
 
-**There is no sign-in yet, so anyone who can reach the API or Admin can use them. Don't expose them to the internet.**
+## Staff accounts and roles
+
+Admin and the API need a staff account. In Development, sign in to Admin as `admin@bookstore.local` with the password `first-sign-in`, and choose your own password. Then add the others on the Staff page. Each gets a temporary password that they must replace when they first sign in.
+
+A person can have several roles. Everyone can read the catalogue, customers, orders, shipments and exchange rates.
+
+| Role | Can also |
+| --- | --- |
+| Administrator | Do everything, and manage staff accounts |
+| Manager | Do everything except manage staff accounts |
+| CatalogEditor | Change books, publishers and series |
+| Sales | Change customers and orders, see invoices |
+| Warehouse | Adjust stock, prepare and send shipments |
+| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates |
+
+- To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.
+- Every API endpoint needs an account, except `POST /Auth/SignIn`. It returns a token to send as `Authorization: Bearer <token>`.
+- Sessions are kept in the database and end after 12 hours without use, or after 7 days. Turning an account off or changing its roles works at once.
+- Five wrong passwords lock an account for 15 minutes. There is no reset by email: an administrator gives a new temporary password, so have at least two administrators.
+
+**Outside Development**, set `FirstAdministrator:Email` and `FirstAdministrator:Password` as secrets for the first start. They are used only while no account exists. Serve Admin over HTTPS, because its cookie needs it. If Admin runs in a container or on several servers, also [keep its data protection keys](https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview), or a restart signs everyone out.
 
 ## The template's sample
 

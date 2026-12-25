@@ -588,4 +588,142 @@
   <data name="Mud_MudTablePager_PreviousPage" xml:space="preserve">
     <value>الصفحة السابقة</value>
   </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="ForgotPasswordText" xml:space="preserve">
+    <value>نسيت كلمة المرور؟ اطلب كلمة جديدة من مدير النظام.</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="ChangePasswordText" xml:space="preserve">
+    <value>سيتم تسجيل خروجك من أجهزتك الأخرى.</value>
+  </data>
+  <data name="MustChangePasswordText" xml:space="preserve">
+    <value>كلمة المرور الحالية مؤقتة. اختر كلمة مرور خاصة بك للمتابعة.</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>كلمة المرور الجديدة</value>
+  </data>
+  <data name="RepeatPassword" xml:space="preserve">
+    <value>تأكيد كلمة المرور الجديدة</value>
+  </data>
+  <data name="PasswordHelp" xml:space="preserve">
+    <value>10 أحرف على الأقل. يمكنك استخدام عدة كلمات معًا.</value>
+  </data>
+  <data name="AccessDenied" xml:space="preserve">
+    <value>لا توجد صلاحية</value>
+  </data>
+  <data name="AccessDeniedText" xml:space="preserve">
+    <value>أدوارك لا تشمل هذه الصفحة. يمكن لمدير النظام تعديلها.</value>
+  </data>
+  <data name="Staff" xml:space="preserve">
+    <value>الموظفون</value>
+  </data>
+  <data name="NewStaffMember" xml:space="preserve">
+    <value>موظف جديد</value>
+  </data>
+  <data name="Roles" xml:space="preserve">
+    <value>الأدوار</value>
+  </data>
+  <data name="ListSeparator" xml:space="preserve">
+    <value>، </value>
+  </data>
+  <data name="AccountIsOn" xml:space="preserve">
+    <value>الحساب مفعّل</value>
+  </data>
+  <data name="AccountIsOff" xml:space="preserve">
+    <value>موقوف</value>
+  </data>
+  <data name="TemporaryPassword" xml:space="preserve">
+    <value>كلمة مرور مؤقتة</value>
+  </data>
+  <data name="TemporaryPasswordHelp" xml:space="preserve">
+    <value>سلّمها للموظف، وسيختار كلمة مرور خاصة به عند تسجيل الدخول.</value>
+  </data>
+  <data name="ResetPassword" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="ResetPasswordText" xml:space="preserve">
+    <value>سيتم تسجيل خروج الموظف من كل الأجهزة.</value>
+  </data>
+  <data name="PasswordReset" xml:space="preserve">
+    <value>تمت إعادة تعيين كلمة المرور.</value>
+  </data>
+  <data name="StaffRole_Administrator" xml:space="preserve">
+    <value>مدير النظام</value>
+  </data>
+  <data name="StaffRole_Manager" xml:space="preserve">
+    <value>مدير</value>
+  </data>
+  <data name="StaffRole_CatalogEditor" xml:space="preserve">
+    <value>محرر الكتب</value>
+  </data>
+  <data name="StaffRole_Sales" xml:space="preserve">
+    <value>المبيعات</value>
+  </data>
+  <data name="StaffRole_Warehouse" xml:space="preserve">
+    <value>المخزن</value>
+  </data>
+  <data name="StaffRole_Accountant" xml:space="preserve">
+    <value>المحاسب</value>
+  </data>
+  <data name="StaffRoleHelp_Administrator" xml:space="preserve">
+    <value>كل شيء، بما في ذلك حسابات الموظفين</value>
+  </data>
+  <data name="StaffRoleHelp_Manager" xml:space="preserve">
+    <value>كل شيء ما عدا حسابات الموظفين</value>
+  </data>
+  <data name="StaffRoleHelp_CatalogEditor" xml:space="preserve">
+    <value>الكتب والناشرون والسلاسل</value>
+  </data>
+  <data name="StaffRoleHelp_Sales" xml:space="preserve">
+    <value>العملاء والطلبات، مع عرض الفواتير</value>
+  </data>
+  <data name="StaffRoleHelp_Warehouse" xml:space="preserve">
+    <value>المخزون والشحنات</value>
+  </data>
+  <data name="StaffRoleHelp_Accountant" xml:space="preserve">
+    <value>المدفوعات وأسعار الصرف وتقرير المبيعات</value>
+  </data>
+  <data name="Error_signed_out" xml:space="preserve">
+    <value>انتهت جلستك. سجّل الدخول مرة أخرى.</value>
+  </data>
+  <data name="Error_forbidden" xml:space="preserve">
+    <value>أدوارك لا تسمح بذلك.</value>
+  </data>
+  <data name="Error_auth.wrong_credentials" xml:space="preserve">
+    <value>البريد الإلكتروني أو كلمة المرور غير صحيحة. بعد خمس محاولات خاطئة، انتظر 15 دقيقة.</value>
+  </data>
+  <data name="Error_passwords_differ" xml:space="preserve">
+    <value>كلمتا المرور الجديدتان غير متطابقتين.</value>
+  </data>
+  <data name="Error_staff.weak_password" xml:space="preserve">
+    <value>اختر كلمة مرور من 10 أحرف على الأقل، منها 5 أحرف مختلفة على الأقل.</value>
+  </data>
+  <data name="Error_staff.wrong_password" xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="Error_staff.same_password" xml:space="preserve">
+    <value>يجب أن تختلف كلمة المرور الجديدة عن الحالية.</value>
+  </data>
+  <data name="Error_staff.email_taken" xml:space="preserve">
+    <value>يوجد حساب آخر بهذا البريد الإلكتروني.</value>
+  </data>
+  <data name="Error_staff.invalid_email" xml:space="preserve">
+    <value>عنوان البريد الإلكتروني غير صالح.</value>
+  </data>
+  <data name="Error_staff.own_access" xml:space="preserve">
+    <value>لا يمكنك إيقاف حسابك أو إزالة دور مدير النظام عن نفسك.</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using BookStore.UseCases.Sales;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -11,7 +12,7 @@ public class GetReport(IMediator mediator)
   public override void Configure()
   {
     Get("/Sales/Report");
-    AllowAnonymous();
+    Permissions(StaffPermissions.SalesView);
     Tags("Sales");
     Summary(s =>
     {

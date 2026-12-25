@@ -2,6 +2,7 @@ using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.UseCases.Books;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -14,7 +15,7 @@ public class Update(IMediator mediator)
   public override void Configure()
   {
     Put("/Books/{Id:int:min(1)}");
-    AllowAnonymous();
+    Permissions(StaffPermissions.CatalogManage);
     Tags("Books");
     Summary(s =>
     {

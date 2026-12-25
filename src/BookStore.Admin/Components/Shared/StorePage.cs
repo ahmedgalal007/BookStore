@@ -1,5 +1,8 @@
 using BookStore.Admin.Api;
+using BookStore.Admin.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.Localization;
 using MudBlazor;
 
@@ -13,10 +16,15 @@ public abstract class StorePage : ComponentBase
   [Inject] protected ISnackbar Snackbar { get; set; } = null!;
   [Inject] protected IDialogService Dialogs { get; set; } = null!;
   [Inject] protected NavigationManager Navigation { get; set; } = null!;
+  [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = null!;
+  [Inject] private IAuthorizationService Authorization { get; set; } = null!;
   [Inject] private ILoggerFactory LoggerFactory { get; set; } = null!;
 
   /// <summary>True while an action runs. Buttons are disabled then, so nothing is sent twice.</summary>
   protected bool Busy { get; private set; }
+
+  protected async Task<bool> CanAsync(string permission) =>
+    (await Authorization.AuthorizeAsync((await Authentication).User, permission)).Succeeded;
 
   /// <summary>Runs an action that changes something, and tells the user how it went.</summary>
   protected async Task<bool> RunAsync(Func<Task> action, string successText)
@@ -77,6 +85,13 @@ public abstract class StorePage : ComponentBase
   private void ShowError(ApiException ex)
   {
     LoggerFactory.CreateLogger(GetType()).LogWarning(ex, "An API call failed with {Code}", ex.Code);
+    if (ex.Code == ApiException.SignedOut)
+    {
+      var page = Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri));
+      Navigation.NavigateTo($"{StaffSignIn.SignInPath}?returnUrl={page}", forceLoad: true);
+      return;
+    }
+
     var text = L[$"Error_{ex.Code}"];
     Snackbar.Add(text.ResourceNotFound ? L[$"Error_{ApiException.InvalidInput}"] : text, Severity.Error);
   }

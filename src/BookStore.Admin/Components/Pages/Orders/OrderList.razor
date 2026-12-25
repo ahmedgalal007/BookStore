@@ -1,4 +1,5 @@
 @page "/orders"
+@attribute [Authorize(Policy = Permission.StoreView)]
 @inherits StorePage
 
 <PageTitle>@L["Orders"]</PageTitle>
@@ -6,7 +7,9 @@
 <div class="page-header">
     <MudText Typo="Typo.h5" HtmlTag="h1">@L["Orders"]</MudText>
     <StatusFilter Kind="Order" Statuses="Names.OrderStatuses" Value="@Status" ValueChanged="FilterAsync" />
-    <MudButton Href="/orders/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">@L["NewOrder"]</MudButton>
+    <Can Do="@Permission.OrdersManage">
+        <MudButton Href="/orders/new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add">@L["NewOrder"]</MudButton>
+    </Can>
 </div>
 
 <MudTable @ref="_table" T="OrderSummary" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">

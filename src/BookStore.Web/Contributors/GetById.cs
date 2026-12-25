@@ -1,6 +1,7 @@
 ﻿using BookStore.Core.ContributorAggregate;
 using BookStore.UseCases.Contributors;
 using BookStore.UseCases.Contributors.GetById;
+using BookStore.UseCases.Staff;
 using BookStore.Web.Extensions;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -16,7 +17,7 @@ public class GetById(IMediator mediator)
   public override void Configure()
   {
     Get(GetContributorByIdRequest.Route);
-    AllowAnonymous();
+    Permissions(StaffPermissions.StoreView);
 
     // Optional: document statuses for Swagger
     Summary(s =>

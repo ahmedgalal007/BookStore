@@ -1,0 +1,19 @@
+@* For the pages around signing in. They are plain forms without a live connection, because only a normal
+   response can set the sign-in cookie. *@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="AdminTheme.Theme" />
+<main class="account">
+    <MudText Typo="Typo.h6" Align="Align.Center" Class="mb-4">@L["AppName"]</MudText>
+    <MudPaper Class="pa-6" Elevation="2">
+        @Body
+    </MudPaper>
+    <a class="account-language" href="@SwitchLanguageUrl">@L["SwitchLanguage"]</a>
+</main>
+
+@code {
+    private string SwitchLanguageUrl =>
+        $"/culture/{L["SwitchLanguageCulture"]}?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+}

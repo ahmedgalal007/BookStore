@@ -1,5 +1,6 @@
 ﻿using BookStore.Admin;
 using BookStore.Admin.Api;
+using BookStore.Admin.Auth;
 using BookStore.Admin.Components;
 using MudBlazor;
 using MudBlazor.Services;
@@ -11,7 +12,10 @@ builder.Services.AddBookStoreLocalization();
 
 // "web" is the API's name in the Aspire host, resolved by service discovery.
 builder.Services.AddHttpClient<ContributorsClient>(client => client.BaseAddress = new Uri("https+http://web"));
+builder.Services.AddHttpClient<AuthApi>(client => client.BaseAddress = new Uri("https+http://web"));
 builder.Services.AddHttpClient<StoreApi>(client => client.BaseAddress = new Uri("https+http://web"));
+
+builder.Services.AddStaffSignIn();
 
 builder.Services.AddMudServices(options =>
     options.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.BottomCenter);
@@ -32,12 +36,16 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 app.UseRequestLocalization();
+app.UseAuthentication();
+app.UsePasswordChange();
+app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+app.MapSignOut();
 app.MapCultureSwitch();
 app.MapDefaultEndpoints();
 

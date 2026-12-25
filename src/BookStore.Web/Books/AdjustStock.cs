@@ -1,5 +1,6 @@
 using BookStore.Core.BookAggregate;
 using BookStore.UseCases.Books;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -12,7 +13,7 @@ public class AdjustStock(IMediator mediator)
   public override void Configure()
   {
     Post("/Books/{Id:int:min(1)}/StockAdjustments");
-    AllowAnonymous();
+    Permissions(StaffPermissions.StockAdjust);
     Tags("Books");
     Summary(s =>
     {
