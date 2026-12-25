@@ -26,6 +26,7 @@ namespace BookStore.Infrastructure.Data.Config;
 [EfCoreConverter<ShipmentId>]
 [EfCoreConverter<TaxProfileId>]
 [EfCoreConverter<ElectronicInvoiceId>]
+[EfCoreConverter<ElectronicCreditNoteId>]
 [EfCoreConverter<CustomerReturnId>]
 [EfCoreConverter<PublisherEarningId>]
 [EfCoreConverter<PayoutId>]

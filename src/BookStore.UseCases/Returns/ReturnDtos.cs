@@ -1,7 +1,13 @@
+using BookStore.UseCases.ElectronicInvoices;
+
 namespace BookStore.UseCases.Returns;
 
 /// <param name="Credit">What the customer gets back with VAT, in the invoice's currency. Zero until the books are received.</param>
 /// <param name="CreditVat">The part of it that is VAT.</param>
+/// <param name="NeedsCreditNote">
+/// The tax authority has the invoice, but no credit note for the books that came back.
+/// </param>
+/// <param name="CreditNote">The credit note at the tax authority, if it was ever sent.</param>
 public record ReturnDto(
   int Id,
   string Number,
@@ -17,6 +23,8 @@ public record ReturnDto(
   string Currency,
   decimal Credit,
   decimal CreditVat,
+  bool NeedsCreditNote,
+  ElectronicDocumentDto? CreditNote,
   IReadOnlyList<ReturnLineDto> Lines);
 
 /// <param name="BookId">The book.</param>

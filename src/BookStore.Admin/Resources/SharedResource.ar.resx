@@ -898,7 +898,7 @@
     <value>إرسال</value>
   </data>
   <data name="SendToTaxAuthorityQuestion" xml:space="preserve">
-    <value>سيتم توقيع الفاتورة وإرسالها إلى مصلحة الضرائب. هل تريد المتابعة؟</value>
+    <value>سيتم التوقيع والإرسال إلى مصلحة الضرائب. هل تريد المتابعة؟</value>
   </data>
   <data name="CheckStatus" xml:space="preserve">
     <value>تحديث الحالة</value>
@@ -910,13 +910,13 @@
     <value>يرى المشتري السبب. تسمح المصلحة بالإلغاء لأيام محدودة بعد الإرسال.</value>
   </data>
   <data name="ElectronicInvoiceSent" xml:space="preserve">
-    <value>أُرسلت الفاتورة، وتراجعها المصلحة الآن.</value>
+    <value>تم الإرسال، والمصلحة تراجعه الآن.</value>
   </data>
   <data name="StatusChecked" xml:space="preserve">
     <value>تم تحديث الحالة.</value>
   </data>
   <data name="ElectronicInvoiceCancelRequested" xml:space="preserve">
-    <value>طُلب إلغاء الفاتورة لدى المصلحة.</value>
+    <value>طُلب الإلغاء لدى المصلحة.</value>
   </data>
   <data name="ElectronicInvoiceStatus_Sending" xml:space="preserve">
     <value>لم يصل رد</value>
@@ -1045,13 +1045,13 @@
     <value>أضف أكواد الكتب والشحن في صفحة الضرائب والفاتورة الإلكترونية أولًا.</value>
   </data>
   <data name="Error_einvoice.already_sent" xml:space="preserve">
-    <value>أُرسلت الفاتورة من قبل. حدّث حالتها.</value>
+    <value>تم الإرسال من قبل. حدّث الحالة.</value>
   </data>
   <data name="Error_einvoice.no_answer" xml:space="preserve">
-    <value>لم ترد مصلحة الضرائب. حدّث الحالة لمعرفة هل وصلت الفاتورة.</value>
+    <value>لم ترد مصلحة الضرائب. حدّث الحالة لمعرفة هل وصل المستند.</value>
   </data>
   <data name="Error_einvoice.refused" xml:space="preserve">
-    <value>لم تقبل مصلحة الضرائب الفاتورة. السبب مذكور في بطاقة الفاتورة الإلكترونية.</value>
+    <value>لم تقبل مصلحة الضرائب المستند. السبب مذكور مع حالته.</value>
   </data>
   <data name="Error_einvoice.signing_failed" xml:space="preserve">
     <value>تعذر التوقيع. تأكد من توصيل الختم الإلكتروني وصلاحيته.</value>
@@ -1060,10 +1060,10 @@
     <value>لم ترد مصلحة الضرائب بشكل صحيح. حاول مرة أخرى بعد قليل.</value>
   </data>
   <data name="Error_einvoice.wrong_status" xml:space="preserve">
-    <value>حالة الفاتورة الإلكترونية لا تسمح بهذا الإجراء.</value>
+    <value>الحالة لدى المصلحة لا تسمح بهذا الإجراء.</value>
   </data>
   <data name="Error_einvoice.cancel_too_late" xml:space="preserve">
-    <value>انتهت مدة الإلغاء لدى المصلحة. يلزم إشعار خصم.</value>
+    <value>انتهت مدة الإلغاء لدى المصلحة. الكتب المرتجعة يلزم لها مرتجع وإشعار خصم.</value>
   </data>
   <data name="Error_einvoice.cancel_refused" xml:space="preserve">
     <value>رفضت مصلحة الضرائب الإلغاء.</value>
@@ -1166,5 +1166,17 @@
   </data>
   <data name="Error_return.wrong_status" xml:space="preserve">
     <value>حالة المرتجع لم تعد تسمح بهذا الإجراء.</value>
+  </data>
+  <data name="CreditNote" xml:space="preserve">
+    <value>إشعار الخصم</value>
+  </data>
+  <data name="CreditNoteNeeded" xml:space="preserve">
+    <value>لم يُرسل بعد</value>
+  </data>
+  <data name="Error_einvoice.invoice_not_valid" xml:space="preserve">
+    <value>يجب أن تقبل المصلحة الفاتورة قبل إرسال إشعار الخصم.</value>
+  </data>
+  <data name="Error_einvoice.has_credit_note" xml:space="preserve">
+    <value>ألغِ إشعارات الخصم الخاصة بهذه الفاتورة لدى المصلحة أولًا.</value>
   </data>
 </root>

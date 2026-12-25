@@ -4,6 +4,7 @@ using System.Text.Json;
 using BookStore.UseCases.Customers;
 using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
+using BookStore.UseCases.Returns;
 using BookStore.UseCases.Tax;
 using BookStore.Web.Extensions;
 
@@ -79,22 +80,7 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
     var before = await GetVatReportAsync();
     var orderId = await CreateOrderAsync(await CreateBusinessAsync(), shippingFee: 20);
     var invoiceId = await ConfirmAsync(orderId);
-    var shipmentId = await CreateAsync($"/Orders/{orderId}/Shipments", new { });
-    await PostAsync($"/Shipments/{shipmentId}/Ship", new { carrier = "البريد المصري" });
-    await PostAsync($"/Shipments/{shipmentId}/Deliver");
-
-    var order = await GetAsync<OrderDto>($"/Orders/{orderId}");
-    var bookId = order.Lines.Single(l => l.Vat == 0).BookId;
-    var pensId = order.Lines.Single(l => l.Vat > 0).BookId;
-    var returnId = await CreateAsync($"/Orders/{orderId}/Returns", new
-    {
-      reason = "Unsold",
-      items = new[] { new { bookId, quantity = 1 }, new { bookId = pensId, quantity = 1 } }
-    });
-    await PostAsync($"/Returns/{returnId}/Receive", new
-    {
-      items = new[] { new { bookId, restocked = 1, damaged = 0 }, new { bookId = pensId, restocked = 0, damaged = 1 } }
-    });
+    await ReturnOneOfEachAsync(orderId);
 
     var customerReturn = (await GetAsync<OrderDto>($"/Orders/{orderId}")).Returns.Single();
     customerReturn.Credit.ShouldBe(157);
@@ -228,10 +214,60 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
     await PostAsync($"/Invoices/{invoiceId}/ElectronicInvoice");
     var document = TaxAuthority.DocumentOf(NumberOf(invoiceId));
     document.GetProperty("documentType").GetString().ShouldBe("ei");
+    document.GetProperty("serviceDeliveryDate").GetString()!.ShouldMatch(@"^\d{4}-\d\d-\d\d$");
     document.GetProperty("totalAmount").GetDecimal().ShouldBe(250);
     var value = document.GetProperty("invoiceLines")[0].GetProperty("unitValue");
     value.GetProperty("currencySold").GetString().ShouldBe("USD");
     value.GetProperty("currencyExchangeRate").GetDecimal().ShouldBe(50);
+  }
+
+  [Fact]
+  public async Task AReturnSendsACreditNoteForTheAcceptedInvoice()
+  {
+    var customerId = await CreateBusinessAsync();
+    var orderId = await CreateOrderAsync(customerId, shippingFee: 20);
+    var invoiceUrl = $"/Invoices/{await ConfirmAsync(orderId)}/ElectronicInvoice";
+    var returnId = await ReturnOneOfEachAsync(orderId);
+    var url = $"/Returns/{returnId}/ElectronicCreditNote";
+    var number = $"RET-{returnId:D6}";
+
+    (await GetReturnAsync(orderId)).NeedsCreditNote.ShouldBeFalse();
+    (await ErrorOfAsync(await _client.PostAsync(url, null, _ct))).ShouldBe("einvoice.invoice_not_valid");
+    await PostAsync(invoiceUrl);
+    await PostAsync($"{invoiceUrl}/Refresh");
+    (await GetReturnAsync(orderId)).NeedsCreditNote.ShouldBeTrue();
+
+    // The note must agree with the invoice, so newer details of the customer don't matter.
+    await PutAsync($"/Customers/{customerId}/TaxDetails", Address("Business", "111111111", "EG"));
+    TaxAuthority.Behaviours[number] = FakeTaxAuthority.Behaviour.LoseAnswer;
+    (await ErrorOfAsync(await _client.PostAsync(url, null, _ct))).ShouldBe("einvoice.no_answer");
+    (await ErrorOfAsync(await _client.PostAsync(url, null, _ct))).ShouldBe("einvoice.already_sent");
+    TaxAuthority.Behaviours.TryRemove(number, out _);
+    await PostAsync($"{url}/Refresh");
+    await PostAsync($"{url}/Refresh");
+    var sent = await GetReturnAsync(orderId);
+    sent.CreditNote!.Status.ShouldBe("Valid");
+    sent.NeedsCreditNote.ShouldBeFalse();
+    TaxAuthority.CountOf(number).ShouldBe(1);
+
+    var invoice = TaxAuthority.DocumentOf(NumberOf(sent.InvoiceId));
+    var note = TaxAuthority.DocumentOf(number);
+    note.GetProperty("documentType").GetString().ShouldBe("c");
+    note.GetProperty("references").EnumerateArray().Single().GetString()
+      .ShouldBe((await GetInvoiceAsync(sent.InvoiceId)).ElectronicInvoice!.Uuid);
+    note.GetProperty("receiver").GetRawText().ShouldBe(invoice.GetProperty("receiver").GetRawText());
+    note.GetProperty("invoiceLines").GetArrayLength().ShouldBe(2);
+    note.GetProperty("totalAmount").GetDecimal().ShouldBe(157);
+    note.GetProperty("taxTotals")[0].GetProperty("amount").GetDecimal().ShouldBe(7);
+
+    (await ErrorOfAsync(await _client.PostAsJsonAsync($"{invoiceUrl}/Cancel", new { reason = "x" }, _ct)))
+      .ShouldBe("einvoice.has_credit_note");
+    await PostAsync($"{url}/Cancel", new { reason = "خطأ" });
+    await PostAsync($"{url}/Refresh");
+    (await GetReturnAsync(orderId)).CreditNote!.Status.ShouldBe("Cancelled");
+    (await GetAsync<BookStore.UseCases.PagedResult<ReturnDto>>("/Returns")).Items
+      .Single(r => r.Id == returnId).NeedsCreditNote.ShouldBeTrue();
+    await PostAsync($"{invoiceUrl}/Cancel", new { reason = "x" });
   }
 
   private static object Profile(string registrationNumber = "123456789") => new
@@ -301,6 +337,31 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
       shippingFee,
       items = new[] { new { bookId, quantity = copies }, new { bookId = pensId, quantity = 1 } }
     });
+  }
+
+  private async Task<ReturnDto> GetReturnAsync(int orderId) =>
+    (await GetAsync<OrderDto>($"/Orders/{orderId}")).Returns.Single();
+
+  /// <summary>Delivers the confirmed order, and takes back one book and the pens.</summary>
+  private async Task<int> ReturnOneOfEachAsync(int orderId)
+  {
+    var shipmentId = await CreateAsync($"/Orders/{orderId}/Shipments", new { });
+    await PostAsync($"/Shipments/{shipmentId}/Ship", new { carrier = "البريد المصري" });
+    await PostAsync($"/Shipments/{shipmentId}/Deliver");
+
+    var order = await GetAsync<OrderDto>($"/Orders/{orderId}");
+    var bookId = order.Lines.Single(l => l.Vat == 0).BookId;
+    var pensId = order.Lines.Single(l => l.Vat > 0).BookId;
+    var returnId = await CreateAsync($"/Orders/{orderId}/Returns", new
+    {
+      reason = "Unsold",
+      items = new[] { new { bookId, quantity = 1 }, new { bookId = pensId, quantity = 1 } }
+    });
+    await PostAsync($"/Returns/{returnId}/Receive", new
+    {
+      items = new[] { new { bookId, restocked = 1, damaged = 0 }, new { bookId = pensId, restocked = 0, damaged = 1 } }
+    });
+    return returnId;
   }
 
   private Task<int> ConfirmAsync(int orderId) => CreateAsync($"/Orders/{orderId}/Confirm");

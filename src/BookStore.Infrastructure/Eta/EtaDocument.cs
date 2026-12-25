@@ -2,17 +2,36 @@ using System.Text.Json.Serialization;
 
 namespace BookStore.Infrastructure.Eta;
 
-// The tax authority's Invoice v1.0 and Export Invoice v1.0, without the optional parts that we don't use.
+// The tax authority's Invoice v1.0, Credit Note v1.0 and their Export versions, without the optional parts that we don't use.
 // https://sdk.invoicing.eta.gov.eg/documents/invoice-v1-0/
 
+/// <param name="Issuer">The seller.</param>
+/// <param name="Receiver">The buyer.</param>
+/// <param name="DocumentType">i for an invoice, c for a credit note, ei and ec for exports.</param>
+/// <param name="DocumentTypeVersion">1.0, or 0.9 without a signature.</param>
+/// <param name="DateTimeIssued">In UTC.</param>
+/// <param name="ServiceDeliveryDate">Only for exports, which must have it.</param>
+/// <param name="TaxpayerActivityCode">What the seller does.</param>
+/// <param name="InternalId">Our number.</param>
+/// <param name="References">Only for a credit note: the tax authority's number for the invoice.</param>
+/// <param name="InvoiceLines">The books and the shipping.</param>
+/// <param name="TotalSalesAmount">Before the discount.</param>
+/// <param name="TotalDiscountAmount">The discount.</param>
+/// <param name="NetAmount">After the discount and before VAT.</param>
+/// <param name="TaxTotals">The VAT.</param>
+/// <param name="ExtraDiscountAmount">Always 0.</param>
+/// <param name="TotalItemsDiscountAmount">Always 0.</param>
+/// <param name="TotalAmount">With VAT.</param>
 internal record EtaDocument(
   EtaParty Issuer,
   EtaParty Receiver,
   string DocumentType,
   string DocumentTypeVersion,
   string DateTimeIssued,
+  string? ServiceDeliveryDate,
   string TaxpayerActivityCode,
   [property: JsonPropertyName("internalID")] string InternalId,
+  IReadOnlyList<string>? References,
   IReadOnlyList<EtaLine> InvoiceLines,
   decimal TotalSalesAmount,
   decimal TotalDiscountAmount,

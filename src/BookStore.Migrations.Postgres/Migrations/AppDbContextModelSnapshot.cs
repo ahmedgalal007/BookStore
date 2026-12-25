@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225124908_AddOrderEmails";
+    public override string LastMigrationId => "20261225131201_AddElectronicCreditNotes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -215,6 +215,68 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ReceivedAtUtc");
 
                 b.ToTable("CustomerReturns");
+            });
+
+        modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicCreditNote", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("CancelReason")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTime?>("CheckedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<int>("InvoiceId")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsProduction")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("LongId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("ReturnId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("SentAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Uuid")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InvoiceId");
+
+                b.HasIndex("Status");
+
+                b.HasIndex("ReturnId", "IsProduction")
+                    .IsUnique();
+
+                b.ToTable("ElectronicCreditNotes");
             });
 
         modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicInvoice", b =>
@@ -1231,6 +1293,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Lines");
+            });
+
+        modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicCreditNote", b =>
+            {
+                b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.CustomerReturnAggregate.CustomerReturn", null)
+                    .WithMany()
+                    .HasForeignKey("ReturnId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicInvoice", b =>

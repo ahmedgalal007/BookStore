@@ -18,6 +18,7 @@
         <MudTh>@L["ReturnReason"]</MudTh>
         <MudTh>@L["Status"]</MudTh>
         <MudTh>@L["Credit"]</MudTh>
+        <MudTh>@L["CreditNote"]</MudTh>
         <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
@@ -35,6 +36,16 @@
             @if (context.Status == "Received")
             {
                 <span class="ltr">@Display.Money(context.Credit, context.Currency)</span>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["CreditNote"]">
+            @if (context.CreditNote is { } creditNote)
+            {
+                <StatusChip Kind="ElectronicInvoice" Status="@creditNote.Status" />
+            }
+            else if (context.NeedsCreditNote)
+            {
+                <MudLink Href="@($"/orders/{context.OrderId}")">@L["CreditNoteNeeded"]</MudLink>
             }
         </MudTd>
         <MudTd><ReturnActions Return="context" OnChanged="() => _table.ReloadServerData()" /></MudTd>

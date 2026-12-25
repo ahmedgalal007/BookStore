@@ -1,0 +1,95 @@
+@inherits StorePage
+
+@* Where an invoice or a credit note stands at the tax authority, and what can be done about it. *@
+<div class="page-header mb-2">
+    <MudText Typo="Typo.h6" HtmlTag="h2">@Title</MudText>
+    @if (Document is not null)
+    {
+        <StatusChip Kind="ElectronicInvoice" Status="@Document.Status" />
+    }
+</div>
+@if (Document is null)
+{
+    <MudText Typo="Typo.body2" Class="mb-2">@L["ElectronicInvoiceNotSent"]</MudText>
+}
+else
+{
+    @if (!Document.IsProduction)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">@L["ElectronicInvoiceIsTest"]</MudAlert>
+    }
+    @if (Document.Error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Dense="true" Class="mb-2"><bdi>@Document.Error</bdi></MudAlert>
+    }
+    <dl class="details mb-2">
+        <dt>@L["SentAt"]</dt><dd><span class="ltr">@Display.Time(Document.SentAtUtc)</span></dd>
+        @if (Document.Uuid is not null)
+        {
+            <dt>@L["Uuid"]</dt><dd><span class="ltr" style="white-space: normal; overflow-wrap: anywhere">@Document.Uuid</span></dd>
+        }
+        @if (Document.CancelReason is not null)
+        {
+            <dt>@L["Reason"]</dt><dd><bdi>@Document.CancelReason</bdi></dd>
+        }
+    </dl>
+}
+<Can Do="@Permission.TaxManage">
+    <div class="no-print d-flex flex-wrap gap-2">
+        @if (CanSend && Document?.Status is null or "Invalid" or "Cancelled" or "Rejected" or "Failed")
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="Busy" OnClick="SendAsync">@L[Document is null ? "SendToTaxAuthority" : "SendAgain"]</MudButton>
+        }
+        @if (Document?.Status is "Sending" or "Submitted" or "Valid" or "CancellationRequested")
+        {
+            <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="RefreshAsync">@L["CheckStatus"]</MudButton>
+        }
+        @if (Document?.Status == "Valid")
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="Busy" OnClick="CancelAsync">@L["CancelElectronicInvoice"]</MudButton>
+        }
+    </div>
+</Can>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public ElectronicDocument? Document { get; set; }
+
+    /// <summary>False when it may not be sent, whatever became of the last attempt.</summary>
+    [Parameter] public bool CanSend { get; set; } = true;
+    [Parameter, EditorRequired] public Func<Task> Send { get; set; } = null!;
+    [Parameter, EditorRequired] public Func<Task> Refresh { get; set; } = null!;
+
+    /// <summary>Gets the reason.</summary>
+    [Parameter, EditorRequired] public Func<string, Task> Cancel { get; set; } = null!;
+
+    /// <summary>Raised after an action, also a failed one, because then the shown status may be old.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private async Task SendAsync()
+    {
+        if (!await ConfirmAsync("SendToTaxAuthorityQuestion", "Send")) return;
+
+        await RunAsync(Send, "ElectronicInvoiceSent");
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        await RunAsync(Refresh, "StatusChecked");
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        var reason = await AskAsync<ReasonDialog, string>(L["CancelElectronicInvoice"], new()
+        {
+            { d => d.Text, L["CancelElectronicInvoiceText"].Value },
+            { d => d.SaveText, L["CancelElectronicInvoice"].Value }
+        });
+        if (reason is null) return;
+
+        await RunAsync(() => Cancel(reason), "ElectronicInvoiceCancelRequested");
+        await OnChanged.InvokeAsync();
+    }
+}

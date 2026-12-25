@@ -24,14 +24,17 @@ internal class EtaTaxAuthority(EtaClient client, IOptions<EtaOptions> options, T
       : _options.IsProduction ? TaxAuthorityConnection.Production
       : TaxAuthorityConnection.Test;
 
-  public Result<string> Prepare(ElectronicInvoiceData data)
-  {
-    if (!_options.HasCertificate)
-    {
-      return EtaSerializer.ToJson(EtaDocumentBuilder.Build(data, UnsignedVersion));
-    }
+  public Result<string> Prepare(ElectronicInvoiceData data) =>
+    Sign(EtaDocumentBuilder.Build(data, _options.HasCertificate ? SignedVersion : UnsignedVersion));
 
-    var json = EtaSerializer.ToJson(EtaDocumentBuilder.Build(data, SignedVersion));
+  public Result<string> PrepareCreditNote(ElectronicCreditNoteData data) =>
+    Sign(EtaDocumentBuilder.BuildCreditNote(data, _options.HasCertificate ? SignedVersion : UnsignedVersion));
+
+  private Result<string> Sign(EtaDocument document)
+  {
+    var json = EtaSerializer.ToJson(document);
+    if (!_options.HasCertificate) return Result.Success(json);
+
     try
     {
       using var certificate = EtaSigner.FindCertificate(_options);
@@ -42,7 +45,7 @@ internal class EtaTaxAuthority(EtaClient client, IOptions<EtaOptions> options, T
     }
     catch (CryptographicException ex)
     {
-      logger.LogError(ex, "Signing {InvoiceNumber} failed", data.Number);
+      logger.LogError(ex, "Signing {Number} failed", document.InternalId);
       return SigningFailed("The e-seal couldn't sign. Check the token, its PIN and its expiry date.");
     }
   }
@@ -91,21 +94,21 @@ internal class EtaTaxAuthority(EtaClient client, IOptions<EtaOptions> options, T
     return new SendOutcome.Unknown();
   }
 
-  public async Task<Result<ReceivedDocument?>> FindAsync(string invoiceNumber, DateTime sentAtUtc,
+  public async Task<Result<ReceivedDocument?>> FindAsync(string number, DateTime sentAtUtc,
     CancellationToken ct)
   {
     // The clocks may differ a little.
     var from = Uri.EscapeDataString(Format(sentAtUtc.AddMinutes(-5)));
     var to = Uri.EscapeDataString(Format(sentAtUtc.AddDays(1)));
     var response = await AskAsync(HttpMethod.Get, "/api/v1.0/documents/search?direction=Sent"
-      + $"&submissionDateFrom={from}&submissionDateTo={to}&internalID={Uri.EscapeDataString(invoiceNumber)}", null, ct);
+      + $"&submissionDateFrom={from}&submissionDateTo={to}&internalID={Uri.EscapeDataString(number)}", null, ct);
     if (!response.IsSuccess) return Result.Invalid(response.ValidationErrors);
 
     // Without this check, an unexpected answer would read as "it never arrived".
     if (!response.Value.IsSuccess || !Has(response.Value.Json, "result", JsonValueKind.Array)) return NoAnswer();
 
     var document = Items(response.Value.Json, "result")
-      .FirstOrDefault(d => string.Equals(Text(d, "internalId"), invoiceNumber, StringComparison.OrdinalIgnoreCase));
+      .FirstOrDefault(d => string.Equals(Text(d, "internalId"), number, StringComparison.OrdinalIgnoreCase));
     return Result.Success(Text(document, "uuid") is { Length: > 0 } uuid
       ? new ReceivedDocument(uuid, Text(document, "longId"))
       : null);
