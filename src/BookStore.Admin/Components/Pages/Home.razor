@@ -16,6 +16,7 @@
     <Can Do="@Permission.StoreView">
         <MudItem xs="6" md="3"><StatCard Label="@L["PendingOrders"]" Value="@(_pendingOrders?.ToString())" Href="/orders?status=Pending" /></MudItem>
         <MudItem xs="6" md="3"><StatCard Label="@L["ShipmentsToSend"]" Value="@(_shipmentsToSend?.ToString())" Href="/shipments?status=Preparing" /></MudItem>
+        <MudItem xs="6" md="3"><StatCard Label="@L["ReturnsToReceive"]" Value="@(_returnsToReceive?.ToString())" Href="/returns?status=Requested" /></MudItem>
     </Can>
     <Can Do="@Permission.SalesView">
         <MudItem xs="6" md="3"><StatCard Label="@L["SalesThisMonth"]" Value="@(_report is null ? null : Display.Money(_report.Invoiced, _report.Currency))" Href="/sales" /></MudItem>
@@ -26,6 +27,7 @@
 @code {
     private int? _pendingOrders;
     private int? _shipmentsToSend;
+    private int? _returnsToReceive;
     private SalesReport? _report;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -35,11 +37,13 @@
         var today = DateOnly.FromDateTime(Display.Today);
         var orders = LoadIfAllowedAsync(Permission.StoreView, () => Api.ListOrdersAsync("Pending", 1, 1));
         var shipments = LoadIfAllowedAsync(Permission.StoreView, () => Api.ListShipmentsAsync("Preparing", 1, 1));
+        var returns = LoadIfAllowedAsync(Permission.StoreView, () => Api.ListReturnsAsync("Requested", 1, 1));
         var report = LoadIfAllowedAsync(Permission.SalesView,
             () => Api.GetSalesReportAsync(new DateOnly(today.Year, today.Month, 1), today));
 
         _pendingOrders = (await orders)?.TotalCount;
         _shipmentsToSend = (await shipments)?.TotalCount;
+        _returnsToReceive = (await returns)?.TotalCount;
         _report = await report;
         StateHasChanged();
     }

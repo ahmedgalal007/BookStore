@@ -17,7 +17,7 @@ public class GetById(IMediator mediator)
     Summary(s =>
     {
       s.Summary = "Get an order";
-      s.Description = "With its books and shipments.";
+      s.Description = "With its books, shipments and returns.";
     });
   }
 
