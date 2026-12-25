@@ -1,0 +1,62 @@
+using BookStore.Core.CustomerAggregate;
+using BookStore.Core.OrderAggregate;
+using BookStore.UseCases;
+using BookStore.UseCases.Orders;
+
+namespace BookStore.Infrastructure.Data.Queries;
+
+public class OrderQueryService(AppDbContext db) : IOrderQueryService
+{
+  public Task<UseCases.PagedResult<OrderSummaryDto>> ListAsync(OrderStatus? status, CustomerId? customerId, int page,
+    int perPage, CancellationToken ct)
+  {
+    var orders = db.Orders.AsNoTracking();
+    if (status is not null) orders = orders.Where(o => o.Status == status);
+    if (customerId is { } id) orders = orders.Where(o => o.CustomerId == id);
+
+    return orders
+      .OrderByDescending(o => o.Id)
+      .Select(o => new OrderSummaryDto(
+        o.Id.Value,
+        DocumentNumber.ForOrder(o.Id.Value),
+        o.CustomerId.Value,
+        db.Customers.Where(c => c.Id == o.CustomerId).Select(c => c.Name).Single(),
+        o.Status.Name,
+        o.CreatedAtUtc,
+        o.Currency.Name,
+        o.Lines.Sum(l => l.Total) + o.ShippingFee))
+      .ToPagedResultAsync(page, perPage, ct);
+  }
+
+  public async Task<OrderDto?> GetAsync(OrderId orderId, CancellationToken ct)
+  {
+    var order = await db.Orders.AsNoTracking().SingleOrDefaultAsync(o => o.Id == orderId, ct);
+    if (order is null) return null;
+
+    var customerName = await db.Customers.Where(c => c.Id == order.CustomerId).Select(c => c.Name).SingleAsync(ct);
+    var invoiceId = await db.Invoices.Where(i => i.OrderId == orderId).Select(i => (int?)i.Id.Value)
+      .SingleOrDefaultAsync(ct);
+    var shipments = await db.Shipments.AsNoTracking().Where(s => s.OrderId == orderId)
+      .OrderBy(s => s.Id).ToListAsync(ct);
+
+    return new OrderDto(
+      order.Id.Value,
+      DocumentNumber.ForOrder(order.Id.Value),
+      order.CustomerId.Value,
+      customerName,
+      order.Status.Name,
+      order.CreatedAtUtc,
+      order.Currency.Name,
+      order.ExchangeRate,
+      order.DiscountPercent,
+      order.Subtotal,
+      order.ShippingFee,
+      order.Total,
+      order.ShippingAddress,
+      order.Notes,
+      invoiceId,
+      order.Lines.Select(l => new OrderLineDto(l.BookId.Value, l.Title, l.UnitPrice, l.Quantity, l.Total,
+        l.AllocatedQuantity, l.ShippedQuantity, l.DeliveredQuantity)).ToList(),
+      shipments.Select(s => ShipmentQueryService.ToDto(s, order, customerName)).ToList());
+  }
+}

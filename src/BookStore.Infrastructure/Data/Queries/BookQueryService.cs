@@ -1,0 +1,42 @@
+using BookStore.Core.BookAggregate;
+using BookStore.UseCases.Books;
+
+namespace BookStore.Infrastructure.Data.Queries;
+
+public class BookQueryService(AppDbContext db) : IBookQueryService
+{
+  public Task<UseCases.PagedResult<BookDto>> ListAsync(BookFilter filter, int page, int perPage, CancellationToken ct)
+  {
+    var books = db.Books.AsNoTracking();
+    if (filter.PublisherId is { } publisherId) books = books.Where(b => b.PublisherId == publisherId);
+    if (filter.OnlyActive) books = books.Where(b => b.IsActive);
+    if (!string.IsNullOrWhiteSpace(filter.Search))
+    {
+      var text = filter.Search.Trim().ToLower();
+      books = books.Where(b => b.Title.ToLower().Contains(text)
+        || (b.Author != null && b.Author.ToLower().Contains(text))
+        || (b.Isbn != null && b.Isbn.Contains(text)));
+    }
+
+    return ToDto(books.OrderBy(b => b.Title).ThenBy(b => b.Id)).ToPagedResultAsync(page, perPage, ct);
+  }
+
+  public Task<BookDto?> GetAsync(BookId bookId, CancellationToken ct) =>
+    ToDto(db.Books.AsNoTracking().Where(b => b.Id == bookId)).SingleOrDefaultAsync(ct);
+
+  private IQueryable<BookDto> ToDto(IQueryable<Book> books) =>
+    books.Select(b => new BookDto(
+      b.Id.Value,
+      b.Title,
+      b.Author,
+      b.Isbn,
+      b.PublisherId.Value,
+      db.Publishers.Where(p => p.Id == b.PublisherId).Select(p => p.Name).Single(),
+      b.SeriesId == null ? null : b.SeriesId.Value.Value,
+      db.BookSeries.Where(s => s.Id == b.SeriesId).Select(s => s.Name).SingleOrDefault(),
+      b.NumberInSeries,
+      b.Price,
+      b.Currency.Name,
+      b.StockQuantity,
+      b.IsActive));
+}

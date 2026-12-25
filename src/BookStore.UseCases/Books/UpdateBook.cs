@@ -1,0 +1,37 @@
+using BookStore.Core.BookAggregate;
+using BookStore.Core.CurrencyAggregate;
+using BookStore.Core.PublisherAggregate;
+
+namespace BookStore.UseCases.Books;
+
+/// <summary>Changes a book's details. Stock changes only through <see cref="AdjustStockCommand"/> and orders.</summary>
+public record UpdateBookCommand(
+  BookId BookId,
+  string Title,
+  string? Author,
+  string? Isbn,
+  BookSeriesId? SeriesId,
+  int? NumberInSeries,
+  decimal Price,
+  Currency Currency,
+  bool IsActive) : ICommand<Result>;
+
+public class UpdateBookHandler(IRepository<Book> books, IReadRepository<BookSeries> series)
+  : ICommandHandler<UpdateBookCommand, Result>
+{
+  public async ValueTask<Result> Handle(UpdateBookCommand command, CancellationToken ct)
+  {
+    var book = await books.GetByIdAsync(command.BookId, ct);
+    if (book is null) return Result.NotFound();
+
+    var seriesResult = await book.SetSeriesAsync(command.SeriesId, command.NumberInSeries, series, ct);
+    if (!seriesResult.IsSuccess) return seriesResult;
+
+    book.SetTitle(command.Title);
+    book.SetDetails(command.Author, command.Isbn);
+    book.SetPrice(command.Price, command.Currency);
+    book.SetActive(command.IsActive);
+    await books.SaveChangesAsync(ct);
+    return Result.Success();
+  }
+}

@@ -1,0 +1,49 @@
+using BookStore.Core.BookAggregate;
+using BookStore.Core.CurrencyAggregate;
+using BookStore.Core.CustomerAggregate;
+using BookStore.Core.PublisherAggregate;
+
+namespace BookStore.Infrastructure.Data;
+
+/// <summary>Made-up publishers, books and customers for trying the system in Development.</summary>
+public static class SampleStoreData
+{
+  public static async Task InitializeAsync(AppDbContext db)
+  {
+    if (await db.Publishers.AnyAsync()) return;
+
+    var publishers = new[] { new Publisher("دار المثال للنشر"), new Publisher("مكتبة التجربة") };
+    db.Publishers.AddRange(publishers);
+    await db.SaveChangesAsync();
+
+    var series = new BookSeries(publishers[0].Id, "سلسلة حكايات النهر");
+    db.BookSeries.Add(series);
+    await db.SaveChangesAsync();
+
+    Book[] books =
+    [
+      CreateBook("حكايات النهر: المنبع", "مؤلف تجريبي", publishers[0], 150, 40, series, 1),
+      CreateBook("حكايات النهر: المصب", "مؤلف تجريبي", publishers[0], 165, 25, series, 2),
+      CreateBook("مدخل إلى الصحافة", "كاتبة تجريبية", publishers[1], 220, 12),
+      CreateBook("مطبخ البيت المصري", "كاتبة تجريبية", publishers[1], 95.50m, 60)
+    ];
+    db.Books.AddRange(books);
+
+    var bookstore = new Customer("مكتبة الميدان", CustomerType.Bookstore);
+    bookstore.Update(bookstore.Name, bookstore.Type, "01000000001", "orders@example.com", "ميدان التحرير، القاهرة", 25);
+    var library = new Customer("مكتبة المدرسة", CustomerType.Library);
+    library.Update(library.Name, library.Type, "01000000002", null, "شارع الجامعة، الجيزة", 10);
+    db.Customers.AddRange(bookstore, library);
+    await db.SaveChangesAsync();
+  }
+
+  private static Book CreateBook(string title, string author, Publisher publisher, decimal price, int stock,
+    BookSeries? series = null, int? numberInSeries = null)
+  {
+    var book = new Book(title, publisher.Id, price, Currency.EGP);
+    book.SetDetails(author, null);
+    book.SetSeries(series, numberInSeries);
+    book.AdjustStock(stock);
+    return book;
+  }
+}
