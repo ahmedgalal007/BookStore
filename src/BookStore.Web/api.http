@@ -2,19 +2,35 @@
 @host=https://localhost
 @port=57679
 
+// Sign in, then paste the token from the response below.
+POST {{host}}:{{port}}/Auth/SignIn
+Content-Type: application/json
+
+{
+  "email": "admin@bookstore.local",
+  "password": "your-password"
+}
+
+###
+
+@token=paste-it-here
+
 // List all contributors
 GET {{host}}:{{port}}/Contributors
+Authorization: Bearer {{token}}
 
 ###
 
 // Get a specific contributor
 @id_to_get=1
 GET {{host}}:{{port}}/Contributors/{{id_to_get}}
+Authorization: Bearer {{token}}
 
 ###
 
 // Add a new contributor
 POST {{host}}:{{port}}/Contributors
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -28,6 +44,7 @@ Content-Type: application/json
 // Update a contributor
 @id_to_update=3
 PUT {{host}}:{{port}}/Contributors/{{id_to_update}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -40,4 +57,5 @@ Content-Type: application/json
 // Delete a contributor
 @id_to_delete=1
 DELETE {{host}}:{{port}}/Contributors/{{id_to_delete}}
+Authorization: Bearer {{token}}
 

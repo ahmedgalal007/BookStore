@@ -1,5 +1,6 @@
 using BookStore.Core.OrderAggregate;
 using BookStore.UseCases.Orders;
+using BookStore.UseCases.Staff;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BookStore.Web.Orders;
@@ -11,7 +12,7 @@ public class Cancel(IMediator mediator)
   public override void Configure()
   {
     Post("/Orders/{Id:int:min(1)}/Cancel");
-    AllowAnonymous();
+    Permissions(StaffPermissions.OrdersManage);
     Tags("Orders");
     Description(builder => builder.ClearDefaultAccepts());
     Summary(s =>

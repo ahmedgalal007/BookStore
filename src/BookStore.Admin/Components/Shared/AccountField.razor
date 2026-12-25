@@ -1,0 +1,19 @@
+@* A plain input. MudBlazor's own fields need a live connection, which the account pages don't have. *@
+<div class="account-field">
+    <label for="@Name">@Label</label>
+    <input id="@Name" name="@Name" type="@Type" value="@Value" autocomplete="@Autocomplete" dir="ltr" required
+           maxlength="@(Type == "password" ? 128 : 254)" aria-describedby="@(HelperText is null ? null : Name + "-help")" />
+    @if (HelperText is not null)
+    {
+        <small id="@(Name + "-help")">@HelperText</small>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Autocomplete { get; set; } = "";
+    [Parameter] public string Type { get; set; } = "password";
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+}

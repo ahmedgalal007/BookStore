@@ -1,0 +1,14 @@
+@inject IStringLocalizer<SharedResource> L
+
+@if (Code is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4" role="alert">@Text</MudAlert>
+}
+
+@code {
+    [Parameter, EditorRequired] public string? Code { get; set; }
+
+    private string Text => L[$"Error_{Code}"] is { ResourceNotFound: false } text
+        ? text
+        : L[$"Error_{ApiException.InvalidInput}"];
+}

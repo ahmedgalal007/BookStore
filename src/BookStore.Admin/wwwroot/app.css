@@ -3,6 +3,52 @@
     text-decoration: none;
 }
 
+.account {
+    max-width: 24rem;
+    margin: 0 auto;
+    padding: 3rem 1rem;
+}
+
+.account-language {
+    display: block;
+    margin-top: 1rem;
+    text-align: center;
+    color: var(--mud-palette-primary);
+}
+
+.account-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.account-field input {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--mud-palette-lines-inputs);
+    border-radius: var(--mud-default-borderradius);
+    font: inherit;
+}
+
+.account-field input:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+}
+
+.account-field small {
+    color: var(--mud-palette-text-secondary);
+}
+
+/* MudBlazor writes button texts in capitals. */
+.account-name {
+    text-transform: none;
+}
+
+@media (max-width: 600px) {
+    .account-name {
+        display: none;
+    }
+}
+
 /* The page title, with its buttons on the other side. They wrap on phones. */
 .page-header {
     display: flex;

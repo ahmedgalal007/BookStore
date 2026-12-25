@@ -1,4 +1,5 @@
 using BookStore.UseCases.Customers;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -11,7 +12,7 @@ public class List(IMediator mediator)
   public override void Configure()
   {
     Get("/Customers");
-    AllowAnonymous();
+    Permissions(StaffPermissions.StoreView);
     Tags("Customers");
     Summary(s =>
     {

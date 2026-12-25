@@ -1,4 +1,5 @@
 @page "/invoices"
+@attribute [Authorize(Policy = Permission.InvoicesView)]
 @inherits StorePage
 
 <PageTitle>@L["Invoices"]</PageTitle>

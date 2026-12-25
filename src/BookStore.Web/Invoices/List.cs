@@ -1,6 +1,7 @@
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.UseCases.Invoices;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -13,7 +14,7 @@ public class List(IMediator mediator)
   public override void Configure()
   {
     Get("/Invoices");
-    AllowAnonymous();
+    Permissions(StaffPermissions.InvoicesView);
     Tags("Invoices");
     Summary(s =>
     {

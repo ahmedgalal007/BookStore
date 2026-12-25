@@ -1,4 +1,5 @@
 using BookStore.UseCases.ExchangeRates;
+using BookStore.UseCases.Staff;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BookStore.Web.ExchangeRates;
@@ -9,7 +10,7 @@ public class List(IMediator mediator)
   public override void Configure()
   {
     Get("/ExchangeRates");
-    AllowAnonymous();
+    Permissions(StaffPermissions.StoreView);
     Tags("ExchangeRates");
     Summary(s =>
     {

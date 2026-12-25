@@ -16,13 +16,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225095521_AddOrdersSalesAndShipping";
+    public override string LastMigrationId => "20261225105937_AddStaffAccounts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -365,6 +365,293 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Shipments");
             });
 
+        modelBuilder.Entity("BookStore.Infrastructure.Staff.StaffSession", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("StaffUserId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("StaffUserId");
+
+                b.HasIndex("TokenHash")
+                    .IsUnique();
+
+                b.ToTable("StaffSessions");
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Staff.StaffUser", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("AccessFailedCount")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .HasColumnType("text");
+
+                b.Property<string>("Email")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<bool>("EmailConfirmed")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("LockoutEnabled")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTimeOffset?>("LockoutEnd")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("MustChangePassword")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("NormalizedEmail")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("NormalizedUserName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("PasswordHash")
+                    .HasColumnType("text");
+
+                b.Property<string>("PhoneNumber")
+                    .HasColumnType("text");
+
+                b.Property<bool>("PhoneNumberConfirmed")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("SecurityStamp")
+                    .HasColumnType("text");
+
+                b.Property<bool>("TwoFactorEnabled")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("UserName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NormalizedEmail")
+                    .IsUnique()
+                    .HasDatabaseName("EmailIndex");
+
+                b.HasIndex("NormalizedUserName")
+                    .IsUnique()
+                    .HasDatabaseName("UserNameIndex");
+
+                b.ToTable("StaffUsers");
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("ConcurrencyStamp")
+                    .IsConcurrencyToken()
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<string>("NormalizedName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NormalizedName")
+                    .IsUnique()
+                    .HasDatabaseName("RoleNameIndex");
+
+                b.ToTable("StaffRoles");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        ConcurrencyStamp = "Administrator",
+                        Name = "Administrator",
+                        NormalizedName = "ADMINISTRATOR"
+                    },
+                    new
+                    {
+                        Id = 2,
+                        ConcurrencyStamp = "Manager",
+                        Name = "Manager",
+                        NormalizedName = "MANAGER"
+                    },
+                    new
+                    {
+                        Id = 3,
+                        ConcurrencyStamp = "CatalogEditor",
+                        Name = "CatalogEditor",
+                        NormalizedName = "CATALOGEDITOR"
+                    },
+                    new
+                    {
+                        Id = 4,
+                        ConcurrencyStamp = "Sales",
+                        Name = "Sales",
+                        NormalizedName = "SALES"
+                    },
+                    new
+                    {
+                        Id = 5,
+                        ConcurrencyStamp = "Warehouse",
+                        Name = "Warehouse",
+                        NormalizedName = "WAREHOUSE"
+                    },
+                    new
+                    {
+                        Id = 6,
+                        ConcurrencyStamp = "Accountant",
+                        Name = "Accountant",
+                        NormalizedName = "ACCOUNTANT"
+                    });
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("ClaimType")
+                    .HasColumnType("text");
+
+                b.Property<string>("ClaimValue")
+                    .HasColumnType("text");
+
+                b.Property<int>("RoleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RoleId");
+
+                b.ToTable("StaffRoleClaims");
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("ClaimType")
+                    .HasColumnType("text");
+
+                b.Property<string>("ClaimValue")
+                    .HasColumnType("text");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("StaffUserClaims");
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+            {
+                b.Property<string>("LoginProvider")
+                    .HasColumnType("text");
+
+                b.Property<string>("ProviderKey")
+                    .HasColumnType("text");
+
+                b.Property<string>("ProviderDisplayName")
+                    .HasColumnType("text");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("LoginProvider", "ProviderKey");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("StaffUserLogins");
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("RoleId")
+                    .HasColumnType("integer");
+
+                b.HasKey("UserId", "RoleId");
+
+                b.HasIndex("RoleId");
+
+                b.ToTable("StaffUserRoles");
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+            {
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("LoginProvider")
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .HasColumnType("text");
+
+                b.Property<string>("Value")
+                    .HasColumnType("text");
+
+                b.HasKey("UserId", "LoginProvider", "Name");
+
+                b.ToTable("StaffUserTokens");
+            });
+
         modelBuilder.Entity("BookStore.Core.BookAggregate.Book", b =>
             {
                 b.HasOne("BookStore.Core.PublisherAggregate.Publisher", null)
@@ -609,6 +896,66 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Lines");
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Staff.StaffSession", b =>
+            {
+                b.HasOne("BookStore.Infrastructure.Staff.StaffUser", null)
+                    .WithMany()
+                    .HasForeignKey("StaffUserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+            {
+                b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    .WithMany()
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+            {
+                b.HasOne("BookStore.Infrastructure.Staff.StaffUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+            {
+                b.HasOne("BookStore.Infrastructure.Staff.StaffUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+            {
+                b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<int>", null)
+                    .WithMany()
+                    .HasForeignKey("RoleId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Infrastructure.Staff.StaffUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+            {
+                b.HasOne("BookStore.Infrastructure.Staff.StaffUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 #pragma warning restore 612, 618
     }

@@ -1,14 +1,16 @@
 @inherits StorePage
 
-@if (Shipment.Status == "Preparing")
-{
-    <MudButton Size="Size.Small" Color="Color.Primary" Disabled="Busy" OnClick="ShipAsync">@L["MarkShipped"]</MudButton>
-    <MudButton Size="Size.Small" Disabled="Busy" OnClick="CancelAsync">@L["CancelShipment"]</MudButton>
-}
-else if (Shipment.Status == "Shipped")
-{
-    <MudButton Size="Size.Small" Color="Color.Primary" Disabled="Busy" OnClick="DeliverAsync">@L["MarkDelivered"]</MudButton>
-}
+<Can Do="@Permission.ShipmentsManage">
+    @if (Shipment.Status == "Preparing")
+    {
+        <MudButton Size="Size.Small" Color="Color.Primary" Disabled="Busy" OnClick="ShipAsync">@L["MarkShipped"]</MudButton>
+        <MudButton Size="Size.Small" Disabled="Busy" OnClick="CancelAsync">@L["CancelShipment"]</MudButton>
+    }
+    else if (Shipment.Status == "Shipped")
+    {
+        <MudButton Size="Size.Small" Color="Color.Primary" Disabled="Busy" OnClick="DeliverAsync">@L["MarkDelivered"]</MudButton>
+    }
+</Can>
 
 @code {
     [Parameter, EditorRequired] public Shipment Shipment { get; set; } = null!;

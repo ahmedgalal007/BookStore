@@ -1,0 +1,7 @@
+@* Shows its content only to people with the permission. The API checks it again. *@
+<AuthorizeView Policy="@Do" Context="_">@ChildContent</AuthorizeView>
+
+@code {
+    [Parameter, EditorRequired] public string Do { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

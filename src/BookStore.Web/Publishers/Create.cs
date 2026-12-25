@@ -1,5 +1,6 @@
 using BookStore.Core.PublisherAggregate;
 using BookStore.UseCases.Publishers;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -12,7 +13,7 @@ public class Create(IMediator mediator)
   public override void Configure()
   {
     Post("/Publishers");
-    AllowAnonymous();
+    Permissions(StaffPermissions.CatalogManage);
     Tags("Publishers");
     Summary(s =>
     {

@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using BookStore.Core.ContributorAggregate;
 using BookStore.UseCases.Contributors.Create;
+using BookStore.UseCases.Staff;
 using BookStore.Web.Extensions;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -23,7 +24,7 @@ public class Create(IMediator mediator)
   public override void Configure()
   {
     Post(CreateContributorRequest.Route);
-    AllowAnonymous();
+    Permissions(StaffPermissions.CatalogManage);
     Summary(s =>
     {
       s.Summary = "Create a new contributor";

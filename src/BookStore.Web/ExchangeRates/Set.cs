@@ -1,5 +1,6 @@
 using BookStore.Core.CurrencyAggregate;
 using BookStore.UseCases.ExchangeRates;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -12,7 +13,7 @@ public class Set(IMediator mediator)
   public override void Configure()
   {
     Put("/ExchangeRates/{Currency}");
-    AllowAnonymous();
+    Permissions(StaffPermissions.ExchangeRatesManage);
     Tags("ExchangeRates");
     Summary(s =>
     {

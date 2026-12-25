@@ -3,6 +3,7 @@ using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.UseCases.Orders;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -15,7 +16,7 @@ public class Create(IMediator mediator)
   public override void Configure()
   {
     Post("/Orders");
-    AllowAnonymous();
+    Permissions(StaffPermissions.OrdersManage);
     Tags("Orders");
     Summary(s =>
     {

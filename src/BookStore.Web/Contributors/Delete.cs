@@ -1,5 +1,6 @@
 ﻿using BookStore.Core.ContributorAggregate;
 using BookStore.UseCases.Contributors.Delete;
+using BookStore.UseCases.Staff;
 using BookStore.Web.Extensions;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -17,7 +18,7 @@ public class Delete
   public override void Configure()
   {
     Delete(DeleteContributorRequest.Route);
-    AllowAnonymous();
+    Permissions(StaffPermissions.CatalogManage);
     Summary(s =>
     {
       s.Summary = "Delete a contributor";

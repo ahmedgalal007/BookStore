@@ -66,6 +66,21 @@ public record PaymentInput(decimal Amount, string Method, string? Reference);
 
 public record ShipmentDispatch(string Carrier, string? TrackingNumber);
 
+public record CurrentStaff(int Id, string Name, bool MustChangePassword, IReadOnlyList<string> Permissions);
+
+public record SignedIn(string Token, CurrentStaff Staff);
+
+public record StaffMember(int Id, string Name, string Email, IReadOnlyList<string> Roles, bool IsActive);
+
+public class StaffInput
+{
+  public string Name { get; set; } = "";
+  public string Email { get; set; } = "";
+  public IReadOnlyCollection<string> Roles { get; set; } = [];
+  public bool IsActive { get; set; } = true;
+  public string TemporaryPassword { get; set; } = "";
+}
+
 public class BookInput
 {
   public string Title { get; set; } = "";
@@ -95,6 +110,8 @@ public static class Names
   public const string BaseCurrency = "EGP";
   public static readonly string[] CustomerTypes = ["Bookstore", "Library", "Individual"];
   public static readonly string[] PaymentMethods = ["Cash", "BankTransfer", "Card", "Cheque", "MobileWallet"];
+  public static readonly string[] StaffRoles =
+    ["Administrator", "Manager", "CatalogEditor", "Sales", "Warehouse", "Accountant"];
   public static readonly string[] OrderStatuses =
     ["Pending", "Confirmed", "PartiallyShipped", "Shipped", "Delivered", "Cancelled"];
   public static readonly string[] ShipmentStatuses = ["Preparing", "Shipped", "Delivered", "Cancelled"];

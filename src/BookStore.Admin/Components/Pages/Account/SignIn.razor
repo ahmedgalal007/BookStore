@@ -1,0 +1,52 @@
+@page "/sign-in"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AccountLayout
+@using Microsoft.AspNetCore.Authentication
+@inject AuthApi Api
+@inject IStringLocalizer<SharedResource> L
+@inject NavigationManager Navigation
+
+<PageTitle>@L["SignIn"]</PageTitle>
+
+<MudText Typo="Typo.h5" HtmlTag="h1" Class="mb-4">@L["SignIn"]</MudText>
+<form method="post" @formname="sign-in" @onsubmit="SignInAsync">
+    <AntiforgeryToken />
+    <AccountError Code="@_error" />
+    <AccountField Name="Input.Email" Label="@L["Email"]" Type="email" Value="@Input.Email" Autocomplete="username" />
+    <AccountField Name="Input.Password" Label="@L["Password"]" Autocomplete="current-password" />
+    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true">@L["SignIn"]</MudButton>
+</form>
+<MudText Typo="Typo.body2" Class="mt-4 mud-text-secondary">@L["ForgotPasswordText"]</MudText>
+
+@code {
+    private string? _error;
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
+    [SupplyParameterFromForm] private SignInInput Input { get; set; } = null!;
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SignInAsync()
+    {
+        try
+        {
+            var signedIn = await Api.SignInAsync(Input.Email ?? "", Input.Password ?? "");
+            await HttpContext.SignInAsync(StaffPrincipal.Create(signedIn.Token, signedIn.Staff));
+        }
+        catch (ApiException ex)
+        {
+            _error = ex.Code;
+            return;
+        }
+
+        Navigation.NavigateTo(LocalizationExtensions.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
+    }
+
+    private class SignInInput
+    {
+        public string? Email { get; set; }
+        public string? Password { get; set; }
+    }
+}

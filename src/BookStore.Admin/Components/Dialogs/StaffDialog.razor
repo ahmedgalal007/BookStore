@@ -1,0 +1,29 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => Input">
+    <MudTextField @bind-Value="Input.Name" Label="@L["Name"]" Required="true" RequiredError="@L["Required"]" MaxLength="200" />
+    <MudTextField @bind-Value="Input.Email" Label="@L["Email"]" InputType="InputType.Email" Required="true" RequiredError="@L["Required"]" MaxLength="254" />
+    <MudSelect T="string" MultiSelection="true" @bind-SelectedValues="Input.Roles" Label="@L["Roles"]" Required="true" RequiredError="@L["Required"]"
+               ToStringFunc="@(role => role is null ? "" : L[$"StaffRole_{role}"])">
+        @foreach (var role in Names.StaffRoles)
+        {
+            <MudSelectItem Value="@role">
+                @L[$"StaffRole_{role}"]
+                <MudText Typo="Typo.caption" Class="d-block mud-text-secondary">@L[$"StaffRoleHelp_{role}"]</MudText>
+            </MudSelectItem>
+        }
+    </MudSelect>
+    @if (IsNew)
+    {
+        <TemporaryPasswordField @bind-Value="Input.TemporaryPassword" />
+    }
+    else
+    {
+        <MudSwitch @bind-Value="Input.IsActive" Color="Color.Primary" Label="@L["AccountIsOn"]" />
+    }
+</FormDialog>
+
+@code {
+    [Parameter] public StaffInput Input { get; set; } = new() { TemporaryPassword = TemporaryPassword.Create() };
+    [Parameter] public bool IsNew { get; set; } = true;
+}

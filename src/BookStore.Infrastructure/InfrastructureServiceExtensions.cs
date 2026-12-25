@@ -2,6 +2,7 @@ using BookStore.Core.Interfaces;
 using BookStore.Core.Services;
 using BookStore.Infrastructure.Data;
 using BookStore.Infrastructure.Data.Queries;
+using BookStore.Infrastructure.Staff;
 using BookStore.UseCases.Books;
 using BookStore.UseCases.Contributors.List;
 using BookStore.UseCases.Customers;
@@ -10,6 +11,8 @@ using BookStore.UseCases.Orders;
 using BookStore.UseCases.Publishers;
 using BookStore.UseCases.Sales;
 using BookStore.UseCases.Shipments;
+using BookStore.UseCases.Staff;
+using Microsoft.AspNetCore.Identity;
 
 namespace BookStore.Infrastructure;
 public static class InfrastructureServiceExtensions
@@ -45,6 +48,26 @@ public static class InfrastructureServiceExtensions
            .AddScoped<ISalesReportQueryService, SalesReportQueryService>()
            .AddSingleton(TimeProvider.System)
            .AddScoped<IDeleteContributorService, DeleteContributorService>();
+
+    services.AddIdentityCore<StaffUser>(options =>
+      {
+        options.User.RequireUniqueEmail = true;
+
+        // Length protects better than forced symbols, which people answer with "Password1!".
+        options.Password.RequiredLength = 10;
+        options.Password.RequiredUniqueChars = 5;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+      })
+      .AddRoles<IdentityRole<int>>()
+      .AddEntityFrameworkStores<AppDbContext>();
+    services.AddScoped<IStaffAccounts, StaffAccounts>()
+            .AddScoped<IStaffSessions, StaffSessions>();
 
     logger.LogInformation("{Project} services registered with the {DatabaseProvider} database provider",
       "Infrastructure", provider);

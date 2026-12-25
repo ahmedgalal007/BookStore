@@ -7,9 +7,13 @@ using BookStore.Core.OrderAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.ShipmentAggregate;
 using BookStore.Infrastructure.Data.Config;
+using BookStore.Infrastructure.Staff;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace BookStore.Infrastructure.Data;
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+  : IdentityDbContext<StaffUser, IdentityRole<int>, int>(options)
 {
   public DbSet<Contributor> Contributors => Set<Contributor>();
   public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
@@ -20,6 +24,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   public DbSet<Order> Orders => Set<Order>();
   public DbSet<Invoice> Invoices => Set<Invoice>();
   public DbSet<Shipment> Shipments => Set<Shipment>();
+  public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
 
   protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
   {

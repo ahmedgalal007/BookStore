@@ -14,9 +14,18 @@ public class ContributorEndpointsOnSqlServer(SqlServerFixture fixture)
 public class ContributorEndpointsOnSqlite(SqliteFixture fixture)
   : ContributorEndpoints(fixture, "Microsoft.EntityFrameworkCore.Sqlite"), IClassFixture<SqliteFixture>;
 
-public abstract class ContributorEndpoints(DatabaseFixture fixture, string efProviderName)
+public abstract class ContributorEndpoints(DatabaseFixture fixture, string efProviderName) : IAsyncLifetime
 {
-  private readonly HttpClient _client = fixture.Factory.CreateClient();
+  private HttpClient _client = null!;
+
+  public async ValueTask InitializeAsync() =>
+    _client = await fixture.Factory.CreateAdministratorClientAsync(TestContext.Current.CancellationToken);
+
+  public ValueTask DisposeAsync()
+  {
+    _client?.Dispose();
+    return ValueTask.CompletedTask;
+  }
 
   [Fact]
   public void UsesTheConfiguredProvider()

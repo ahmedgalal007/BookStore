@@ -1,5 +1,6 @@
 using BookStore.Core.InvoiceAggregate;
 using BookStore.UseCases.Invoices;
+using BookStore.UseCases.Staff;
 using FluentValidation;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -12,7 +13,7 @@ public class RecordPayment(IMediator mediator)
   public override void Configure()
   {
     Post("/Invoices/{Id:int:min(1)}/Payments");
-    AllowAnonymous();
+    Permissions(StaffPermissions.PaymentsManage);
     Tags("Invoices");
     Summary(s =>
     {

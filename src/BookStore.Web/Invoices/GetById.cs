@@ -1,5 +1,6 @@
 using BookStore.Core.InvoiceAggregate;
 using BookStore.UseCases.Invoices;
+using BookStore.UseCases.Staff;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BookStore.Web.Invoices;
@@ -11,7 +12,7 @@ public class GetById(IMediator mediator)
   public override void Configure()
   {
     Get("/Invoices/{Id:int:min(1)}");
-    AllowAnonymous();
+    Permissions(StaffPermissions.InvoicesView);
     Tags("Invoices");
     Summary(s =>
     {
