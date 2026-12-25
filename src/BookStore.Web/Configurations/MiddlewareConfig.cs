@@ -19,6 +19,7 @@ public static class MiddlewareConfig
       app.UseHsts();
     }
 
+    app.UseMiddleware<ConcurrencyConflictMiddleware>();
     app.UseFastEndpoints();
 
     if (app.Environment.IsDevelopment())
@@ -97,6 +98,7 @@ public static class MiddlewareConfig
       logger.LogInformation("Seeding database...");
       var context = services.GetRequiredService<AppDbContext>();
       await SeedData.InitializeAsync(context);
+      if (app.Environment.IsDevelopment()) await SampleStoreData.InitializeAsync(context);
       logger.LogInformation("Database seeded successfully");
     }
     catch (Exception ex)

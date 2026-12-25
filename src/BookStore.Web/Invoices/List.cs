@@ -1,0 +1,49 @@
+using BookStore.Core.CustomerAggregate;
+using BookStore.Core.InvoiceAggregate;
+using BookStore.UseCases.Invoices;
+using FluentValidation;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace BookStore.Web.Invoices;
+
+public class List(IMediator mediator)
+  : Endpoint<ListInvoicesRequest,
+             Results<Ok<UseCases.PagedResult<InvoiceSummaryDto>>, NotFound, ProblemHttpResult>>
+{
+  public override void Configure()
+  {
+    Get("/Invoices");
+    AllowAnonymous();
+    Tags("Invoices");
+    Summary(s =>
+    {
+      s.Summary = "List invoices";
+      s.Description = "Newest first. Filter by status or customer.";
+    });
+  }
+
+  public override async Task<Results<Ok<UseCases.PagedResult<InvoiceSummaryDto>>, NotFound, ProblemHttpResult>>
+    ExecuteAsync(ListInvoicesRequest request, CancellationToken ct)
+  {
+    CustomerId? customerId = request.CustomerId is { } id ? CustomerId.From(id) : null;
+    var result = await mediator.Send(new ListInvoicesQuery(
+      ValidationRules.Parse<InvoiceStatus>(request.Status), customerId, request.Page, request.PerPage), ct);
+    return result.ToOk();
+  }
+}
+
+public class ListInvoicesRequest : PagedRequest
+{
+  /// <summary>Unpaid, PartiallyPaid, Paid or Void</summary>
+  public string? Status { get; set; }
+  public int? CustomerId { get; set; }
+}
+
+public class ListInvoicesValidator : PagedRequestValidator<ListInvoicesRequest>
+{
+  public ListInvoicesValidator()
+  {
+    RuleFor(x => x.Status).NameOf<ListInvoicesRequest, InvoiceStatus>();
+    RuleFor(x => x.CustomerId).GreaterThan(0);
+  }
+}

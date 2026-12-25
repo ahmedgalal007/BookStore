@@ -1,0 +1,18 @@
+@inject IStringLocalizer<SharedResource> L
+
+<div style="width: 14rem">
+    <MudSelect T="string" Value="Value" ValueChanged="ValueChanged" Label="@L["Status"]" Clearable="true" Dense="true"
+               ToStringFunc="@(status => status is null ? "" : L[$"{Kind}Status_{status}"])">
+        @foreach (var status in Statuses)
+        {
+            <MudSelectItem Value="@status">@L[$"{Kind}Status_{status}"]</MudSelectItem>
+        }
+    </MudSelect>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+    [Parameter, EditorRequired] public string[] Statuses { get; set; } = [];
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+}

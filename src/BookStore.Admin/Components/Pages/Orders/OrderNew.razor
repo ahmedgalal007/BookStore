@@ -1,0 +1,145 @@
+@page "/orders/new"
+@using System.Globalization
+@inherits StorePage
+
+<PageTitle>@L["NewOrder"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["NewOrder"]</MudText>
+</div>
+
+<MudForm @ref="_form">
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="8">
+            <MudPaper Class="pa-4">
+                <MudAutocomplete @ref="_bookSearch" T="Book" Value="_bookToAdd" ValueChanged="AddBookAsync" Label="@L["AddBook"]"
+                                 SearchFunc="SearchBooksAsync" ToStringFunc="@(book => book?.Title ?? "")" Clearable="true"
+                                 AdornmentIcon="@Icons.Material.Filled.Search">
+                    <ItemTemplate Context="book">
+                        <bdi>@book.Title</bdi>
+                        <MudText Typo="Typo.caption" Class="d-block">
+                            <bdi>@book.PublisherName</bdi> · <span class="ltr">@Display.Money(book.Price, book.Currency)</span> · @L["Stock"]: @book.StockQuantity
+                        </MudText>
+                    </ItemTemplate>
+                </MudAutocomplete>
+
+                <MudTable Items="_items" Breakpoint="Breakpoint.Sm" Elevation="0" Class="mt-3">
+                    <HeaderContent>
+                        <MudTh>@L["Book"]</MudTh>
+                        <MudTh>@L["Price"]</MudTh>
+                        <MudTh>@L["Stock"]</MudTh>
+                        <MudTh>@L["Quantity"]</MudTh>
+                        <MudTh></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="@L["Book"]"><bdi>@context.Book.Title</bdi></MudTd>
+                        <MudTd DataLabel="@L["Price"]"><span class="ltr">@Display.Money(context.Book.Price, context.Book.Currency)</span></MudTd>
+                        <MudTd DataLabel="@L["Stock"]">@context.Book.StockQuantity</MudTd>
+                        <MudTd DataLabel="@L["Quantity"]">
+                            <MudNumericField @bind-Value="context.Quantity" Min="1" Max="1_000_000" Margin="Margin.Dense" Style="max-width: 7rem"
+                                             aria-label="@L["Quantity"]" />
+                        </MudTd>
+                        <MudTd><MudIconButton Icon="@Icons.Material.Filled.Delete" aria-label="@L["Remove"]" OnClick="() => _items.Remove(context)" /></MudTd>
+                    </RowTemplate>
+                    <NoRecordsContent>@L["NoBooksYet"]</NoRecordsContent>
+                </MudTable>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4">
+                <MudStack Spacing="2">
+                    <MudAutocomplete T="Customer" Value="_customer" ValueChanged="SetCustomer" Label="@L["Customer"]" SearchFunc="SearchCustomersAsync"
+                                     ToStringFunc="@(customer => customer?.Name ?? "")" Required="true" RequiredError="@L["Required"]" ResetValueOnEmptyText="true" />
+                    <MudTextField @bind-Value="_address" Label="@L["ShippingAddress"]" Lines="2" Required="true" RequiredError="@L["Required"]" MaxLength="500" />
+                    <MudSelect @bind-Value="_currency" Label="@L["Currency"]">
+                        @foreach (var currency in _rates.Keys)
+                        {
+                            <MudSelectItem Value="@currency">@currency</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudNumericField @bind-Value="_discountPercent" Label="@L["DiscountPercent"]" Format="0.##" Min="0" Max="100" HideSpinButtons="true"
+                                     Culture="CultureInfo.InvariantCulture" />
+                    <MudNumericField @bind-Value="_shippingFee" Label="@($"{L["ShippingFee"]} ({_currency})")" Format="0.###" Min="0" Max="1_000_000_000" HideSpinButtons="true"
+                                     Culture="CultureInfo.InvariantCulture" />
+                    <MudTextField @bind-Value="_notes" Label="@L["Notes"]" Lines="2" MaxLength="1000" />
+                    <MudText Typo="Typo.h6">@L["EstimatedTotal"]: <span class="ltr">@Display.Money(EstimatedTotal, _currency)</span></MudText>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || _items.Count == 0" OnClick="SaveAsync">@L["CreateOrder"]</MudButton>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudForm>
+
+@code {
+    private readonly List<Item> _items = [];
+    private Dictionary<string, decimal> _rates = new() { [Names.BaseCurrency] = 1 };
+    private MudForm _form = null!;
+    private MudAutocomplete<Book> _bookSearch = null!;
+    private Book? _bookToAdd;
+    private Customer? _customer;
+    private string? _address;
+    private string _currency = Names.BaseCurrency;
+    private decimal _discountPercent;
+    private decimal _shippingFee;
+    private string? _notes;
+
+    // The API rounds each line, so the order's own total can differ by a few piastres.
+    private decimal EstimatedTotal => _shippingFee + _items.Sum(item =>
+        item.Book.Price * _rates.GetValueOrDefault(item.Book.Currency) / _rates[_currency] * item.Quantity) * (1 - _discountPercent / 100);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var rates = await LoadAsync(() => Api.ListExchangeRatesAsync());
+        if (rates is not null)
+        {
+            _rates = rates.Where(r => r.RateToBase is not null).ToDictionary(r => r.Currency, r => r.RateToBase!.Value);
+        }
+    }
+
+    private async Task<IEnumerable<Book>> SearchBooksAsync(string? text, CancellationToken ct) =>
+        (await LoadAsync(() => Api.ListBooksAsync(text, true, 1, 20, ct)))?.Items ?? [];
+
+    private async Task<IEnumerable<Customer>> SearchCustomersAsync(string? text, CancellationToken ct) =>
+        (await LoadAsync(() => Api.ListCustomersAsync(text, 1, 20, ct)))?.Items ?? [];
+
+    private async Task AddBookAsync(Book? book)
+    {
+        if (book is null) return;
+
+        var item = _items.FirstOrDefault(i => i.Book.Id == book.Id);
+        if (item is null) _items.Add(new Item(book));
+        else item.Quantity++;
+
+        _bookToAdd = null;
+        await _bookSearch.ClearAsync();
+    }
+
+    private void SetCustomer(Customer? customer)
+    {
+        _customer = customer;
+        if (customer is null) return;
+
+        _address = customer.Address;
+        _discountPercent = customer.DiscountPercent;
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form.ValidateAsync();
+        if (!_form.IsValid) return;
+
+        var order = new NewOrder(_customer!.Id, _currency, _shippingFee, _address, _discountPercent, _notes,
+            _items.Select(item => new BookQuantity(item.Book.Id, item.Quantity)).ToList());
+        var id = 0;
+        if (await RunAsync(async () => id = await Api.CreateOrderAsync(order), "OrderCreated"))
+        {
+            Navigation.NavigateTo($"/orders/{id}");
+        }
+    }
+
+    private class Item(Book book)
+    {
+        public Book Book { get; } = book;
+        public int Quantity { get; set; } = 1;
+    }
+}

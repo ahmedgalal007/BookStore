@@ -1,0 +1,147 @@
+using BookStore.Core.BookAggregate;
+using BookStore.Core.CurrencyAggregate;
+using BookStore.Core.CustomerAggregate;
+
+namespace BookStore.Core.OrderAggregate;
+
+public class Order : EntityBase<Order, OrderId>, IAggregateRoot
+{
+  public const int NotesMaxLength = 1000;
+
+  private readonly List<OrderLine> _lines = [];
+
+  public CustomerId CustomerId { get; private set; }
+  public OrderStatus Status { get; private set; } = OrderStatus.Pending;
+  public DateTime CreatedAtUtc { get; private set; }
+  public Currency Currency { get; private set; } = null!;
+
+  /// <summary>EGP per unit of the order's currency when the order was created.</summary>
+  public decimal ExchangeRate { get; private set; }
+  public decimal DiscountPercent { get; private set; }
+  public decimal ShippingFee { get; private set; }
+  public string ShippingAddress { get; private set; } = null!;
+  public string? Notes { get; private set; }
+  public IReadOnlyList<OrderLine> Lines => _lines;
+
+  /// <summary>
+  /// Changes with every update, so that two people working on the same order can't overwrite each other.
+  /// </summary>
+  public int Version { get; private set; }
+
+  public decimal Subtotal => _lines.Sum(line => line.Total);
+  public decimal Total => Subtotal + ShippingFee;
+
+  private Order() { }
+
+  public Order(CustomerId customerId, Currency currency, decimal exchangeRate, decimal discountPercent,
+    decimal shippingFee, string shippingAddress, string? notes, DateTime nowUtc)
+  {
+    CustomerId = customerId;
+    Currency = currency;
+    ExchangeRate = Guard.Against.NegativeOrZero(exchangeRate);
+    DiscountPercent = Guard.Against.OutOfRange(discountPercent, nameof(discountPercent), 0, 100);
+    ShippingFee = currency.Round(Guard.Against.Negative(shippingFee));
+    ShippingAddress = Guard.Against.StringTooLong(
+      Guard.Against.NullOrWhiteSpace(shippingAddress).Trim(), Customer.AddressMaxLength);
+    Notes = string.IsNullOrWhiteSpace(notes) ? null : Guard.Against.StringTooLong(notes.Trim(), NotesMaxLength);
+    CreatedAtUtc = nowUtc;
+  }
+
+  /// <param name="book">The book to add. Each book has one line.</param>
+  /// <param name="unitPrice">The book's price in the order's currency, before the discount.</param>
+  /// <param name="quantity">The number of copies.</param>
+  public Result AddLine(Book book, decimal unitPrice, int quantity)
+  {
+    Guard.Against.Negative(unitPrice);
+    Guard.Against.NegativeOrZero(quantity);
+
+    if (Status != OrderStatus.Pending) return WrongStatus("changed");
+
+    if (!book.IsActive)
+    {
+      return BusinessRule.Broken("order.book_not_sold", $"\"{book.Title}\" is no longer sold.");
+    }
+
+    if (_lines.Any(line => line.BookId == book.Id))
+    {
+      return BusinessRule.Broken("order.duplicate_book", $"\"{book.Title}\" is in the order twice.");
+    }
+
+    var total = Currency.Round(unitPrice * quantity * (1 - DiscountPercent / 100));
+    _lines.Add(new OrderLine(book.Id, book.Title, unitPrice, quantity, total));
+    Version++;
+    return Result.Success();
+  }
+
+  public Result Confirm()
+  {
+    if (Status != OrderStatus.Pending) return WrongStatus("confirmed");
+    if (_lines.Count == 0) return BusinessRule.Broken("order.empty", "The order has no books.");
+
+    Status = OrderStatus.Confirmed;
+    Version++;
+    return Result.Success();
+  }
+
+  public Result Cancel()
+  {
+    if (Status != OrderStatus.Pending && Status != OrderStatus.Confirmed) return WrongStatus("cancelled");
+
+    if (_lines.Any(line => line.AllocatedQuantity > 0))
+    {
+      return BusinessRule.Broken("order.has_shipments", "Cancel the order's shipments first.");
+    }
+
+    Status = OrderStatus.Cancelled;
+    Version++;
+    return Result.Success();
+  }
+
+  /// <summary>Puts copies aside for a shipment.</summary>
+  public Result Allocate(IReadOnlyCollection<BookQuantity> items)
+  {
+    if (Status != OrderStatus.Confirmed && Status != OrderStatus.PartiallyShipped) return WrongStatus("shipped");
+    if (items.Count == 0) return BusinessRule.Broken("shipment.empty", "The shipment has no books.");
+
+    foreach (var item in items)
+    {
+      Guard.Against.NegativeOrZero(item.Quantity);
+      var line = _lines.SingleOrDefault(l => l.BookId == item.BookId);
+      if (line is null || items.Count(i => i.BookId == item.BookId) > 1 || item.Quantity > line.QuantityToAllocate)
+      {
+        return BusinessRule.Broken("shipment.too_many_copies",
+          "The shipment has more copies than the order still needs.");
+      }
+    }
+
+    ForEachLine(items, (line, quantity) => line.Allocate(quantity));
+    return Result.Success();
+  }
+
+  /// <summary>Takes back copies from a shipment that was cancelled before it left.</summary>
+  public void Release(IEnumerable<BookQuantity> items) =>
+    ForEachLine(items, (line, quantity) => line.Release(quantity));
+
+  public void MarkShipped(IEnumerable<BookQuantity> items) =>
+    ForEachLine(items, (line, quantity) => line.Ship(quantity));
+
+  public void MarkDelivered(IEnumerable<BookQuantity> items) =>
+    ForEachLine(items, (line, quantity) => line.Deliver(quantity));
+
+  private void ForEachLine(IEnumerable<BookQuantity> items, Action<OrderLine, int> change)
+  {
+    foreach (var item in items)
+    {
+      change(_lines.Single(line => line.BookId == item.BookId), item.Quantity);
+    }
+
+    Status = _lines.All(line => line.DeliveredQuantity == line.Quantity) ? OrderStatus.Delivered
+      : _lines.All(line => line.ShippedQuantity == line.Quantity) ? OrderStatus.Shipped
+      : _lines.Any(line => line.ShippedQuantity > 0) ? OrderStatus.PartiallyShipped
+      : OrderStatus.Confirmed;
+    Version++;
+  }
+
+  private Result WrongStatus(string action) =>
+    BusinessRule.Broken("order.wrong_status", $"An order that is {Status.Name} can't be {action}.");
+}

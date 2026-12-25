@@ -1,0 +1,50 @@
+@page "/shipments"
+@inherits StorePage
+
+<PageTitle>@L["Shipments"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Shipments"]</MudText>
+    <StatusFilter Kind="Shipment" Statuses="Names.ShipmentStatuses" Value="@Status" ValueChanged="FilterAsync" />
+</div>
+
+<MudTable @ref="_table" T="Shipment" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Number"]</MudTh>
+        <MudTh>@L["Order"]</MudTh>
+        <MudTh>@L["Customer"]</MudTh>
+        <MudTh>@L["Copies"]</MudTh>
+        <MudTh>@L["Status"]</MudTh>
+        <MudTh>@L["Carrier"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Number"]"><span class="ltr">@context.Number</span></MudTd>
+        <MudTd DataLabel="@L["Order"]"><MudLink Href="@($"/orders/{context.OrderId}")" Class="ltr">@context.OrderNumber</MudLink></MudTd>
+        <MudTd DataLabel="@L["Customer"]">
+            <div><bdi>@context.CustomerName</bdi><MudText Typo="Typo.caption" Class="d-block"><bdi>@context.ShippingAddress</bdi></MudText></div>
+        </MudTd>
+        <MudTd DataLabel="@L["Copies"]">@context.Lines.Sum(line => line.Quantity)</MudTd>
+        <MudTd DataLabel="@L["Status"]"><StatusChip Kind="Shipment" Status="@context.Status" /></MudTd>
+        <MudTd DataLabel="@L["Carrier"]"><bdi>@context.Carrier</bdi> <span class="ltr">@context.TrackingNumber</span></MudTd>
+        <MudTd><ShipmentActions Shipment="context" OnChanged="() => _table.ReloadServerData()" /></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<Shipment> _table = null!;
+
+    [SupplyParameterFromQuery] private string? Status { get; set; }
+
+    private Task<TableData<Shipment>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListShipmentsAsync(Status, page, perPage, ct));
+
+    private async Task FilterAsync(string? status)
+    {
+        Status = status;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+}

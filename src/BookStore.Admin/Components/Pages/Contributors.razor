@@ -1,13 +1,12 @@
 @page "/contributors"
-@attribute [StreamRendering]
 @inject ContributorsClient Client
 @inject IStringLocalizer<SharedResource> L
 @inject ILogger<Contributors> Logger
 
 <PageTitle>@L["Contributors"]</PageTitle>
 
-<h1>@L["Contributors"]</h1>
-<p>@L["ContributorsText"]</p>
+<MudText Typo="Typo.h5" HtmlTag="h1">@L["Contributors"]</MudText>
+<MudText Class="mb-4">@L["ContributorsText"]</MudText>
 
 @if (failed)
 {
@@ -19,17 +18,16 @@ else if (page is null)
 }
 else
 {
-    <table>
-        <thead>
-            <tr><th>#</th><th>@L["Name"]</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var item in page.Items)
-            {
-                <tr><td>@item.Id</td><td><bdi>@item.Name</bdi></td></tr>
-            }
-        </tbody>
-    </table>
+    <MudTable Items="page.Items" Breakpoint="Breakpoint.None" Dense="true">
+        <HeaderContent>
+            <MudTh>#</MudTh>
+            <MudTh>@L["Name"]</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.Id</MudTd>
+            <MudTd><bdi>@context.Name</bdi></MudTd>
+        </RowTemplate>
+    </MudTable>
 }
 
 @code {

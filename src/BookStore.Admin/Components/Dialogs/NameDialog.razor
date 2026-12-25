@@ -1,0 +1,9 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => Name">
+    <MudTextField @bind-Value="Name" Label="@L["Name"]" Required="true" RequiredError="@L["Required"]" MaxLength="200" AutoFocus="true" />
+</FormDialog>
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+}

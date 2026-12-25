@@ -1,0 +1,25 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => new PaymentInput(_amount!.Value, _method, _reference)">
+    <MudNumericField @bind-Value="_amount" Label="@($"{L["Amount"]} ({Currency})")" Format="0.###" Min="0.001m" Max="MaxAmount" Required="true"
+                     RequiredError="@L["Required"]" HideSpinButtons="true" Culture="CultureInfo.InvariantCulture" />
+    <MudSelect @bind-Value="_method" Label="@L["PaymentMethod"]" ToStringFunc="@(method => L[$"PaymentMethod_{method}"])">
+        @foreach (var method in Names.PaymentMethods)
+        {
+            <MudSelectItem Value="@method">@L[$"PaymentMethod_{method}"]</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField @bind-Value="_reference" Label="@L["Reference"]" MaxLength="100" />
+</FormDialog>
+
+@code {
+    private decimal? _amount;
+    private string _method = Names.PaymentMethods[0];
+    private string? _reference;
+
+    [Parameter] public decimal MaxAmount { get; set; }
+    [Parameter] public string Currency { get; set; } = "";
+
+    protected override void OnInitialized() => _amount = MaxAmount;
+}

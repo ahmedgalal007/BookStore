@@ -1,0 +1,127 @@
+@page "/invoices/{Id:int}"
+@inherits StorePage
+@inject IJSRuntime JS
+
+<PageTitle>@(_invoice?.Number ?? L["Invoice"])</PageTitle>
+
+@if (_invoice is null)
+{
+    <MudText>@(_loaded ? L["NothingFound"] : L["Loading"])</MudText>
+}
+else
+{
+    <div class="page-header">
+        <MudText Typo="Typo.h5" HtmlTag="h1">@L["Invoice"] <span class="ltr">@_invoice.Number</span></MudText>
+        <StatusChip Kind="Invoice" Status="@_invoice.Status" />
+        <div class="no-print d-flex flex-wrap gap-2">
+            @if (_invoice.Balance > 0)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="RecordPaymentAsync">@L["RecordPayment"]</MudButton>
+            }
+            @if (_invoice.PaidAmount > 0)
+            {
+                <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="RefundAsync">@L["Refund"]</MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print" OnClick="PrintAsync">@L["Print"]</MudButton>
+        </div>
+    </div>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="8">
+            <MudTable Items="_invoice.Lines" Breakpoint="Breakpoint.Sm">
+                <HeaderContent>
+                    <MudTh>@L["Book"]</MudTh>
+                    <MudTh>@L["Price"]</MudTh>
+                    <MudTh>@L["Quantity"]</MudTh>
+                    <MudTh>@L["Total"]</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Book"]"><bdi>@context.Title</bdi></MudTd>
+                    <MudTd DataLabel="@L["Price"]"><span class="ltr">@Display.Money(context.UnitPrice, _invoice.Currency)</span></MudTd>
+                    <MudTd DataLabel="@L["Quantity"]">@context.Quantity</MudTd>
+                    <MudTd DataLabel="@L["Total"]"><span class="ltr">@Display.Money(context.Total, _invoice.Currency)</span></MudTd>
+                </RowTemplate>
+            </MudTable>
+
+            @if (_invoice.Payments.Count > 0)
+            {
+                <MudText Typo="Typo.h6" HtmlTag="h2" Class="mt-6 mb-2">@L["Payments"]</MudText>
+                <MudTable Items="_invoice.Payments" Breakpoint="Breakpoint.Sm">
+                    <HeaderContent>
+                        <MudTh>@L["Date"]</MudTh>
+                        <MudTh>@L["PaymentMethod"]</MudTh>
+                        <MudTh>@L["Reference"]</MudTh>
+                        <MudTh>@L["Amount"]</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="@L["Date"]"><span class="ltr">@Display.Time(context.PaidAtUtc)</span></MudTd>
+                        <MudTd DataLabel="@L["PaymentMethod"]">@L[$"PaymentMethod_{context.Method}"]</MudTd>
+                        <MudTd DataLabel="@L["Reference"]"><bdi>@context.Reference</bdi></MudTd>
+                        <MudTd DataLabel="@L["Amount"]"><span class="ltr">@Display.Money(context.Amount, _invoice.Currency)</span></MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4">
+                <dl class="details">
+                    <dt>@L["Customer"]</dt><dd><bdi>@_invoice.CustomerName</bdi></dd>
+                    <dt>@L["Order"]</dt><dd><MudLink Href="@($"/orders/{_invoice.OrderId}")" Class="ltr">@_invoice.OrderNumber</MudLink></dd>
+                    <dt>@L["Date"]</dt><dd><span class="ltr">@Display.Time(_invoice.IssuedAtUtc)</span></dd>
+                    @if (_invoice.Currency != Names.BaseCurrency)
+                    {
+                        <dt>@L["ExchangeRate"]</dt><dd><span class="ltr">@Display.Number(_invoice.ExchangeRate) EGP</span></dd>
+                    }
+                    <dt>@L["DiscountPercent"]</dt><dd>@Display.Number(_invoice.DiscountPercent)</dd>
+                    <dt>@L["ShippingFee"]</dt><dd><span class="ltr">@Display.Money(_invoice.ShippingFee, _invoice.Currency)</span></dd>
+                    <dt class="total">@L["Total"]</dt><dd class="total"><span class="ltr">@Display.Money(_invoice.Total, _invoice.Currency)</span></dd>
+                    <dt>@L["Paid"]</dt><dd><span class="ltr">@Display.Money(_invoice.PaidAmount, _invoice.Currency)</span></dd>
+                    <dt class="total">@L["Balance"]</dt><dd class="total"><span class="ltr">@Display.Money(_invoice.Balance, _invoice.Currency)</span></dd>
+                </dl>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private Invoice? _invoice;
+    private bool _loaded;
+
+    [Parameter] public int Id { get; set; }
+
+    protected override Task OnParametersSetAsync() => ReloadAsync();
+
+    private async Task ReloadAsync()
+    {
+        _invoice = await LoadAsync(() => Api.GetInvoiceAsync(Id));
+        _loaded = true;
+    }
+
+    private async Task PrintAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("print");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The user left the page, so there is nothing to print.
+        }
+    }
+
+    private Task RecordPaymentAsync() => AskAndSendAsync("RecordPayment", _invoice!.Balance,
+        payment => Api.RecordPaymentAsync(Id, payment), "PaymentRecorded");
+
+    private Task RefundAsync() => AskAndSendAsync("Refund", _invoice!.PaidAmount,
+        refund => Api.RefundAsync(Id, refund), "RefundRecorded");
+
+    private async Task AskAndSendAsync(string titleText, decimal maxAmount, Func<PaymentInput, Task> send, string successText)
+    {
+        var input = await AskAsync<PaymentDialog, PaymentInput>(L[titleText],
+            new() { { d => d.MaxAmount, maxAmount }, { d => d.Currency, _invoice!.Currency } });
+        if (input is null) return;
+
+        await RunAsync(() => send(input), successText);
+        await ReloadAsync();
+    }
+}

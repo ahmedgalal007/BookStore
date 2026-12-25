@@ -1,0 +1,25 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="GetItems" SaveText="@L["PrepareShipment"]">
+    @foreach (var line in Lines)
+    {
+        <MudNumericField T="int" Label="@line.Title" HelperText="@string.Format(L["CopiesLeft"], line.QuantityToShip)" Min="0"
+                         Max="line.QuantityToShip" Value="_quantities[line.BookId]"
+                         ValueChanged="quantity => _quantities[line.BookId] = quantity" Validation="@((Func<int, string?>)ValidateTotal)" />
+    }
+</FormDialog>
+
+@code {
+    private Dictionary<int, int> _quantities = [];
+
+    /// <summary>The order lines that still have copies to ship.</summary>
+    [Parameter] public IReadOnlyList<OrderLine> Lines { get; set; } = [];
+
+    protected override void OnInitialized() =>
+        _quantities = Lines.ToDictionary(line => line.BookId, line => line.QuantityToShip);
+
+    private string? ValidateTotal(int _) => _quantities.Values.Sum() > 0 ? null : L["Error_shipment.empty"].Value;
+
+    private List<BookQuantity> GetItems() =>
+        _quantities.Where(q => q.Value > 0).Select(q => new BookQuantity(q.Key, q.Value)).ToList();
+}

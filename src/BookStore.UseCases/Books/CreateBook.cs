@@ -1,0 +1,43 @@
+using BookStore.Core;
+using BookStore.Core.BookAggregate;
+using BookStore.Core.CurrencyAggregate;
+using BookStore.Core.PublisherAggregate;
+
+namespace BookStore.UseCases.Books;
+
+public record CreateBookCommand(
+  string Title,
+  string? Author,
+  string? Isbn,
+  PublisherId PublisherId,
+  BookSeriesId? SeriesId,
+  int? NumberInSeries,
+  decimal Price,
+  Currency Currency,
+  int StockQuantity) : ICommand<Result<BookId>>;
+
+public class CreateBookHandler(
+  IRepository<Book> books,
+  IReadRepository<Publisher> publishers,
+  IReadRepository<BookSeries> series) : ICommandHandler<CreateBookCommand, Result<BookId>>
+{
+  public async ValueTask<Result<BookId>> Handle(CreateBookCommand command, CancellationToken ct)
+  {
+    if (await publishers.GetByIdAsync(command.PublisherId, ct) is null)
+    {
+      return BusinessRule.Broken("publisher.not_found", "The publisher doesn't exist.");
+    }
+
+    var book = new Book(command.Title, command.PublisherId, command.Price, command.Currency);
+    book.SetDetails(command.Author, command.Isbn);
+
+    var seriesResult = await book.SetSeriesAsync(command.SeriesId, command.NumberInSeries, series, ct);
+    if (!seriesResult.IsSuccess) return seriesResult;
+
+    var stockResult = book.AdjustStock(command.StockQuantity);
+    if (!stockResult.IsSuccess) return stockResult;
+
+    await books.AddAsync(book, ct);
+    return book.Id;
+  }
+}

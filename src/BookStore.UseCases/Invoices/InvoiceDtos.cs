@@ -1,0 +1,42 @@
+namespace BookStore.UseCases.Invoices;
+
+public record InvoiceSummaryDto(
+  int Id,
+  string Number,
+  int OrderId,
+  string OrderNumber,
+  int CustomerId,
+  string CustomerName,
+  string Status,
+  DateTime IssuedAtUtc,
+  string Currency,
+  decimal Total,
+  decimal PaidAmount,
+  decimal Balance);
+
+public record InvoiceDto(
+  int Id,
+  string Number,
+  int OrderId,
+  string OrderNumber,
+  int CustomerId,
+  string CustomerName,
+  string Status,
+  DateTime IssuedAtUtc,
+  string Currency,
+  decimal ExchangeRate,
+  decimal DiscountPercent,
+  decimal ShippingFee,
+  decimal Total,
+  decimal PaidAmount,
+  decimal Balance,
+  IReadOnlyList<InvoiceLineDto> Lines,
+  IReadOnlyList<PaymentDto> Payments);
+
+public record InvoiceLineDto(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total);
+
+/// <param name="Amount">Negative for a refund.</param>
+/// <param name="Method">How it was paid.</param>
+/// <param name="Reference">Such as a transfer or cheque number.</param>
+/// <param name="PaidAtUtc">When it was recorded.</param>
+public record PaymentDto(decimal Amount, string Method, string? Reference, DateTime PaidAtUtc);

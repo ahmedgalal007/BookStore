@@ -1,0 +1,77 @@
+@page "/customers"
+@inherits StorePage
+
+<PageTitle>@L["Customers"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Customers"]</MudText>
+    <SearchField OnSearch="SearchAsync" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" StartIcon="@Icons.Material.Filled.Add" OnClick="AddAsync">@L["NewCustomer"]</MudButton>
+</div>
+
+<MudTable @ref="_table" T="Customer" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Name"]</MudTh>
+        <MudTh>@L["CustomerType"]</MudTh>
+        <MudTh>@L["Phone"]</MudTh>
+        <MudTh>@L["Address"]</MudTh>
+        <MudTh>@L["DiscountPercent"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Name"]"><bdi>@context.Name</bdi></MudTd>
+        <MudTd DataLabel="@L["CustomerType"]">@L[$"CustomerType_{context.Type}"]</MudTd>
+        <MudTd DataLabel="@L["Phone"]"><span class="ltr">@context.Phone</span></MudTd>
+        <MudTd DataLabel="@L["Address"]"><bdi>@context.Address</bdi></MudTd>
+        <MudTd DataLabel="@L["DiscountPercent"]">@Display.Number(context.DiscountPercent)</MudTd>
+        <MudTd><MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditAsync(context)">@L["Edit"]</MudButton></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<Customer> _table = null!;
+    private string? _search;
+
+    private Task<TableData<Customer>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListCustomersAsync(_search, page, perPage, ct));
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+
+    private async Task AddAsync()
+    {
+        var input = await AskAsync<CustomerDialog, CustomerInput>(L["NewCustomer"]);
+        if (input is null) return;
+
+        await RunAsync(() => Api.CreateCustomerAsync(input), "Saved");
+        await _table.ReloadServerData();
+    }
+
+    private async Task EditAsync(Customer customer)
+    {
+        var input = await AskAsync<CustomerDialog, CustomerInput>(L["Edit"], new()
+        {
+            {
+                d => d.Input, new CustomerInput
+                {
+                    Name = customer.Name,
+                    Type = customer.Type,
+                    Phone = customer.Phone,
+                    Email = customer.Email,
+                    Address = customer.Address,
+                    DiscountPercent = customer.DiscountPercent
+                }
+            }
+        });
+        if (input is null) return;
+
+        await RunAsync(() => Api.UpdateCustomerAsync(customer.Id, input), "Saved");
+        await _table.ReloadServerData();
+    }
+}

@@ -1,19 +1,43 @@
+@using System.Globalization
 @inherits LayoutComponentBase
 @inject IStringLocalizer<SharedResource> L
 @inject NavigationManager Navigation
 
-<header class="topbar">
-    <a class="brand" href="/">@L["AppName"]</a>
-    <nav>
-        <NavLink href="/" Match="NavLinkMatch.All">@L["Home"]</NavLink>
-        <NavLink href="/contributors">@L["Contributors"]</NavLink>
-    </nav>
-    <a class="language" href="@SwitchLanguageUrl" data-enhance-nav="false">@L["SwitchLanguage"]</a>
-</header>
-
-<main>
-    @Body
-</main>
+<MudThemeProvider Theme="_theme" />
+<MudRTLProvider RightToLeft="@CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft">
+    <MudPopoverProvider />
+    <MudDialogProvider CloseOnEscapeKey="true" CloseButton="true" FullWidth="true" MaxWidth="MaxWidth.Small" />
+    <MudSnackbarProvider />
+    <MudLayout>
+        <MudAppBar Dense="true" Elevation="1">
+            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                           aria-label="@L["Menu"]" OnClick="() => _drawerOpen = !_drawerOpen" />
+            <MudText Typo="Typo.h6" Class="flex-grow-1">@L["AppName"]</MudText>
+            <a class="language" href="@SwitchLanguageUrl" data-enhance-nav="false">@L["SwitchLanguage"]</a>
+        </MudAppBar>
+        <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Breakpoint="Breakpoint.Md" Elevation="1">
+            <MudNavMenu Class="mt-2">
+                <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">@L["Home"]</MudNavLink>
+                <MudNavLink Href="/orders" Icon="@Icons.Material.Filled.ShoppingCart">@L["Orders"]</MudNavLink>
+                <MudNavLink Href="/shipments" Icon="@Icons.Material.Filled.LocalShipping">@L["Shipments"]</MudNavLink>
+                <MudNavLink Href="/invoices" Icon="@Icons.Material.Filled.Receipt">@L["Invoices"]</MudNavLink>
+                <MudNavLink Href="/sales" Icon="@Icons.Material.Filled.BarChart">@L["Sales"]</MudNavLink>
+                <MudDivider Class="my-2" />
+                <MudNavLink Href="/books" Icon="@Icons.Material.Filled.MenuBook">@L["Books"]</MudNavLink>
+                <MudNavLink Href="/publishers" Icon="@Icons.Material.Filled.Apartment">@L["Publishers"]</MudNavLink>
+                <MudNavLink Href="/customers" Icon="@Icons.Material.Filled.People">@L["Customers"]</MudNavLink>
+                <MudNavLink Href="/exchange-rates" Icon="@Icons.Material.Filled.CurrencyExchange">@L["ExchangeRates"]</MudNavLink>
+                <MudDivider Class="my-2" />
+                <MudNavLink Href="/contributors" Icon="@Icons.Material.Filled.Science">@L["Contributors"]</MudNavLink>
+            </MudNavMenu>
+        </MudDrawer>
+        <MudMainContent>
+            <MudContainer MaxWidth="MaxWidth.Large" Class="py-4">
+                @Body
+            </MudContainer>
+        </MudMainContent>
+    </MudLayout>
+</MudRTLProvider>
 
 <div id="blazor-error-ui" data-nosnippet>
     @L["UnhandledError"]
@@ -22,6 +46,16 @@
 </div>
 
 @code {
+    private static readonly string[] _fonts = ["Segoe UI", "Tahoma", "Noto Sans Arabic", "system-ui", "sans-serif"];
+
+    private readonly MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight { Primary = "#17324d", AppbarBackground = "#17324d", Secondary = "#a8551c" },
+        Typography = new Typography { Default = new DefaultTypography { FontFamily = _fonts } }
+    };
+
+    private bool _drawerOpen = true;
+
     private string SwitchLanguageUrl =>
         $"/culture/{L["SwitchLanguageCulture"]}?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
 }

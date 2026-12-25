@@ -57,4 +57,535 @@
   <data name="SwitchLanguageCulture" xml:space="preserve">
     <value>en-US</value>
   </data>
+  <data name="Menu" xml:space="preserve">
+    <value>القائمة</value>
+  </data>
+  <data name="Orders" xml:space="preserve">
+    <value>الطلبات</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>طلب</value>
+  </data>
+  <data name="NewOrder" xml:space="preserve">
+    <value>طلب جديد</value>
+  </data>
+  <data name="CreateOrder" xml:space="preserve">
+    <value>إنشاء الطلب</value>
+  </data>
+  <data name="ConfirmOrder" xml:space="preserve">
+    <value>تأكيد الطلب</value>
+  </data>
+  <data name="CancelOrder" xml:space="preserve">
+    <value>إلغاء الطلب</value>
+  </data>
+  <data name="Shipments" xml:space="preserve">
+    <value>الشحنات</value>
+  </data>
+  <data name="PrepareShipment" xml:space="preserve">
+    <value>تجهيز شحنة</value>
+  </data>
+  <data name="MarkShipped" xml:space="preserve">
+    <value>تم الشحن</value>
+  </data>
+  <data name="MarkDelivered" xml:space="preserve">
+    <value>تم التسليم</value>
+  </data>
+  <data name="CancelShipment" xml:space="preserve">
+    <value>إلغاء الشحنة</value>
+  </data>
+  <data name="Invoices" xml:space="preserve">
+    <value>الفواتير</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>فاتورة</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>المبيعات</value>
+  </data>
+  <data name="Books" xml:space="preserve">
+    <value>الكتب</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>الكتاب</value>
+  </data>
+  <data name="NewBook" xml:space="preserve">
+    <value>كتاب جديد</value>
+  </data>
+  <data name="AddBook" xml:space="preserve">
+    <value>إضافة كتاب</value>
+  </data>
+  <data name="Publishers" xml:space="preserve">
+    <value>الناشرون</value>
+  </data>
+  <data name="Publisher" xml:space="preserve">
+    <value>الناشر</value>
+  </data>
+  <data name="NewPublisher" xml:space="preserve">
+    <value>ناشر جديد</value>
+  </data>
+  <data name="Series" xml:space="preserve">
+    <value>السلسلة</value>
+  </data>
+  <data name="NewSeries" xml:space="preserve">
+    <value>سلسلة جديدة</value>
+  </data>
+  <data name="Customers" xml:space="preserve">
+    <value>العملاء</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>العميل</value>
+  </data>
+  <data name="NewCustomer" xml:space="preserve">
+    <value>عميل جديد</value>
+  </data>
+  <data name="ExchangeRates" xml:space="preserve">
+    <value>أسعار الصرف</value>
+  </data>
+  <data name="ExchangeRate" xml:space="preserve">
+    <value>سعر الصرف</value>
+  </data>
+  <data name="ExchangeRatesText" xml:space="preserve">
+    <value>تستخدم الطلبات الجديدة هذه الأسعار، وتحتفظ الطلبات السابقة بسعر الصرف وقت إنشائها.</value>
+  </data>
+  <data name="RateToEgp" xml:space="preserve">
+    <value>القيمة بالجنيه المصري</value>
+  </data>
+  <data name="NoRate" xml:space="preserve">
+    <value>غير محدد</value>
+  </data>
+  <data name="SetRate" xml:space="preserve">
+    <value>تحديد السعر</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>آخر تحديث</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>الرقم</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Subtotal" xml:space="preserve">
+    <value>قيمة الكتب</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Copies" xml:space="preserve">
+    <value>النسخ</value>
+  </data>
+  <data name="Shipped" xml:space="preserve">
+    <value>المشحون</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>المخزون</value>
+  </data>
+  <data name="AdjustStock" xml:space="preserve">
+    <value>تعديل المخزون</value>
+  </data>
+  <data name="StockChange" xml:space="preserve">
+    <value>النسخ المضافة</value>
+  </data>
+  <data name="StockChangeHelp" xml:space="preserve">
+    <value>استخدم رقمًا سالبًا لخصم نسخ.</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>المؤلف</value>
+  </data>
+  <data name="Isbn" xml:space="preserve">
+    <value>الرقم الدولي (ISBN)</value>
+  </data>
+  <data name="NumberInSeries" xml:space="preserve">
+    <value>رقم الكتاب في السلسلة</value>
+  </data>
+  <data name="BookIsSold" xml:space="preserve">
+    <value>متاح في الطلبات الجديدة</value>
+  </data>
+  <data name="NotSold" xml:space="preserve">
+    <value>غير متاح</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>العملة</value>
+  </data>
+  <data name="CustomerType" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="CustomerType_Bookstore" xml:space="preserve">
+    <value>مكتبة بيع</value>
+  </data>
+  <data name="CustomerType_Library" xml:space="preserve">
+    <value>مكتبة عامة</value>
+  </data>
+  <data name="CustomerType_Individual" xml:space="preserve">
+    <value>فرد</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="InvalidEmail" xml:space="preserve">
+    <value>أدخل بريدًا إلكترونيًا صحيحًا.</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="ShippingAddress" xml:space="preserve">
+    <value>عنوان الشحن</value>
+  </data>
+  <data name="DiscountPercent" xml:space="preserve">
+    <value>نسبة الخصم ٪</value>
+  </data>
+  <data name="ShippingFee" xml:space="preserve">
+    <value>رسوم الشحن</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="EstimatedTotal" xml:space="preserve">
+    <value>الإجمالي التقديري</value>
+  </data>
+  <data name="NoBooksYet" xml:space="preserve">
+    <value>ابحث عن كتاب بالأعلى لإضافته.</value>
+  </data>
+  <data name="Carrier" xml:space="preserve">
+    <value>شركة الشحن</value>
+  </data>
+  <data name="TrackingNumber" xml:space="preserve">
+    <value>رقم التتبع</value>
+  </data>
+  <data name="CopiesLeft" xml:space="preserve">
+    <value>متبقٍ للشحن: {0}</value>
+  </data>
+  <data name="Payments" xml:space="preserve">
+    <value>المدفوعات</value>
+  </data>
+  <data name="PaymentMethod" xml:space="preserve">
+    <value>طريقة الدفع</value>
+  </data>
+  <data name="PaymentMethod_Cash" xml:space="preserve">
+    <value>نقدًا</value>
+  </data>
+  <data name="PaymentMethod_BankTransfer" xml:space="preserve">
+    <value>تحويل بنكي</value>
+  </data>
+  <data name="PaymentMethod_Card" xml:space="preserve">
+    <value>بطاقة</value>
+  </data>
+  <data name="PaymentMethod_Cheque" xml:space="preserve">
+    <value>شيك</value>
+  </data>
+  <data name="PaymentMethod_MobileWallet" xml:space="preserve">
+    <value>محفظة إلكترونية</value>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>المرجع</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>المبلغ</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>المدفوع</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>المتبقي</value>
+  </data>
+  <data name="RecordPayment" xml:space="preserve">
+    <value>تسجيل دفعة</value>
+  </data>
+  <data name="Refund" xml:space="preserve">
+    <value>رد مبلغ</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
+  <data name="Invoiced" xml:space="preserve">
+    <value>قيمة الفواتير</value>
+  </data>
+  <data name="Collected" xml:space="preserve">
+    <value>المحصّل</value>
+  </data>
+  <data name="Outstanding" xml:space="preserve">
+    <value>المستحق على العملاء</value>
+  </data>
+  <data name="CopiesSold" xml:space="preserve">
+    <value>النسخ المباعة</value>
+  </data>
+  <data name="SalesByPublisher" xml:space="preserve">
+    <value>المبيعات حسب الناشر</value>
+  </data>
+  <data name="TopBooks" xml:space="preserve">
+    <value>الكتب الأكثر مبيعًا</value>
+  </data>
+  <data name="SalesNote" xml:space="preserve">
+    <value>المبالغ بالجنيه المصري حسب سعر الصرف في كل طلب. لا تشمل الجداول رسوم الشحن. المبلغ المستحق يشمل كل الفواتير وليس هذه الفترة فقط.</value>
+  </data>
+  <data name="PendingOrders" xml:space="preserve">
+    <value>طلبات تنتظر التأكيد</value>
+  </data>
+  <data name="ShipmentsToSend" xml:space="preserve">
+    <value>شحنات تنتظر الإرسال</value>
+  </data>
+  <data name="SalesThisMonth" xml:space="preserve">
+    <value>مبيعات هذا الشهر</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>مطلوب</value>
+  </data>
+  <data name="PleaseConfirm" xml:space="preserve">
+    <value>يرجى التأكيد</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>لا توجد نتائج</value>
+  </data>
+  <data name="RowsPerPage" xml:space="preserve">
+    <value>عدد الصفوف:</value>
+  </data>
+  <data name="PageInfo" xml:space="preserve">
+    <value>{first_item}-{last_item} من {all_items}</value>
+  </data>
+  <data name="ConfirmOrderQuestion" xml:space="preserve">
+    <value>سيؤدي التأكيد إلى خصم النسخ من المخزون وإصدار الفاتورة.</value>
+  </data>
+  <data name="CancelOrderQuestion" xml:space="preserve">
+    <value>ستعود النسخ إلى المخزون وتُلغى الفاتورة. لا يمكن التراجع عن ذلك.</value>
+  </data>
+  <data name="CancelShipmentQuestion" xml:space="preserve">
+    <value>ستظل الكتب محجوزة للطلب، ويمكنك تجهيز شحنة أخرى.</value>
+  </data>
+  <data name="DeliverQuestion" xml:space="preserve">
+    <value>هل استلم العميل هذه الشحنة؟</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>تم الحفظ</value>
+  </data>
+  <data name="OrderCreated" xml:space="preserve">
+    <value>تم إنشاء الطلب</value>
+  </data>
+  <data name="OrderConfirmed" xml:space="preserve">
+    <value>تم تأكيد الطلب وإصدار الفاتورة</value>
+  </data>
+  <data name="OrderCancelled" xml:space="preserve">
+    <value>تم إلغاء الطلب</value>
+  </data>
+  <data name="ShipmentPrepared" xml:space="preserve">
+    <value>تم تجهيز الشحنة</value>
+  </data>
+  <data name="ShipmentShipped" xml:space="preserve">
+    <value>تم تسجيل شحن الشحنة</value>
+  </data>
+  <data name="ShipmentDelivered" xml:space="preserve">
+    <value>تم تسجيل تسليم الشحنة</value>
+  </data>
+  <data name="ShipmentCancelled" xml:space="preserve">
+    <value>تم إلغاء الشحنة</value>
+  </data>
+  <data name="PaymentRecorded" xml:space="preserve">
+    <value>تم تسجيل الدفعة</value>
+  </data>
+  <data name="RefundRecorded" xml:space="preserve">
+    <value>تم تسجيل المبلغ المردود</value>
+  </data>
+  <data name="OrderStatus_Pending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+  </data>
+  <data name="OrderStatus_Confirmed" xml:space="preserve">
+    <value>مؤكد</value>
+  </data>
+  <data name="OrderStatus_PartiallyShipped" xml:space="preserve">
+    <value>شُحن جزئيًا</value>
+  </data>
+  <data name="OrderStatus_Shipped" xml:space="preserve">
+    <value>تم الشحن</value>
+  </data>
+  <data name="OrderStatus_Delivered" xml:space="preserve">
+    <value>تم التسليم</value>
+  </data>
+  <data name="OrderStatus_Cancelled" xml:space="preserve">
+    <value>ملغي</value>
+  </data>
+  <data name="ShipmentStatus_Preparing" xml:space="preserve">
+    <value>قيد التجهيز</value>
+  </data>
+  <data name="ShipmentStatus_Shipped" xml:space="preserve">
+    <value>تم الشحن</value>
+  </data>
+  <data name="ShipmentStatus_Delivered" xml:space="preserve">
+    <value>تم التسليم</value>
+  </data>
+  <data name="ShipmentStatus_Cancelled" xml:space="preserve">
+    <value>ملغاة</value>
+  </data>
+  <data name="InvoiceStatus_Unpaid" xml:space="preserve">
+    <value>غير مدفوعة</value>
+  </data>
+  <data name="InvoiceStatus_PartiallyPaid" xml:space="preserve">
+    <value>مدفوعة جزئيًا</value>
+  </data>
+  <data name="InvoiceStatus_Paid" xml:space="preserve">
+    <value>مدفوعة</value>
+  </data>
+  <data name="InvoiceStatus_Void" xml:space="preserve">
+    <value>ملغاة</value>
+  </data>
+  <data name="Error_unavailable" xml:space="preserve">
+    <value>تعذر تنفيذ العملية. تأكد من تشغيل واجهة البرمجة ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Error_not_found" xml:space="preserve">
+    <value>هذا السجل غير موجود.</value>
+  </data>
+  <data name="Error_invalid_input" xml:space="preserve">
+    <value>بعض القيم غير صحيحة. راجعها ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Error_concurrency" xml:space="preserve">
+    <value>عدّل شخص آخر هذا السجل في الوقت نفسه. راجعه ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Error_currency.no_rate" xml:space="preserve">
+    <value>حدد سعر صرف لهذه العملة أولًا.</value>
+  </data>
+  <data name="Error_currency.base_rate_is_fixed" xml:space="preserve">
+    <value>سعر الجنيه المصري ثابت ويساوي 1.</value>
+  </data>
+  <data name="Error_publisher.not_found" xml:space="preserve">
+    <value>الناشر غير موجود.</value>
+  </data>
+  <data name="Error_series.not_found" xml:space="preserve">
+    <value>السلسلة غير موجودة.</value>
+  </data>
+  <data name="Error_customer.not_found" xml:space="preserve">
+    <value>العميل غير موجود.</value>
+  </data>
+  <data name="Error_book.not_found" xml:space="preserve">
+    <value>أحد الكتب غير موجود.</value>
+  </data>
+  <data name="Error_book.series_of_other_publisher" xml:space="preserve">
+    <value>السلسلة تخص ناشرًا آخر.</value>
+  </data>
+  <data name="Error_book.insufficient_stock" xml:space="preserve">
+    <value>لا توجد نسخ كافية في المخزون.</value>
+  </data>
+  <data name="Error_book.stock_too_large" xml:space="preserve">
+    <value>كمية المخزون كبيرة جدًا.</value>
+  </data>
+  <data name="Error_order.no_address" xml:space="preserve">
+    <value>يحتاج الطلب إلى عنوان شحن.</value>
+  </data>
+  <data name="Error_order.empty" xml:space="preserve">
+    <value>أضف كتابًا واحدًا على الأقل.</value>
+  </data>
+  <data name="Error_order.book_not_sold" xml:space="preserve">
+    <value>أحد الكتب لم يعد متاحًا للبيع.</value>
+  </data>
+  <data name="Error_order.duplicate_book" xml:space="preserve">
+    <value>أحد الكتب مكرر في الطلب.</value>
+  </data>
+  <data name="Error_order.wrong_status" xml:space="preserve">
+    <value>حالة الطلب لم تعد تسمح بهذا الإجراء.</value>
+  </data>
+  <data name="Error_order.has_shipments" xml:space="preserve">
+    <value>ألغِ شحنات الطلب أولًا.</value>
+  </data>
+  <data name="Error_shipment.empty" xml:space="preserve">
+    <value>اختر نسخة واحدة على الأقل للشحن.</value>
+  </data>
+  <data name="Error_shipment.too_many_copies" xml:space="preserve">
+    <value>عدد النسخ أكبر من المتبقي في الطلب.</value>
+  </data>
+  <data name="Error_shipment.wrong_status" xml:space="preserve">
+    <value>حالة الشحنة لم تعد تسمح بهذا الإجراء.</value>
+  </data>
+  <data name="Error_invoice.overpaid" xml:space="preserve">
+    <value>المبلغ أكبر من المستحق.</value>
+  </data>
+  <data name="Error_invoice.refund_too_large" xml:space="preserve">
+    <value>المبلغ أكبر من المدفوع.</value>
+  </data>
+  <data name="Error_invoice.too_many_decimals" xml:space="preserve">
+    <value>عدد الكسور العشرية أكبر من المسموح لهذه العملة.</value>
+  </data>
+  <data name="Error_invoice.has_payments" xml:space="preserve">
+    <value>ردّ المبالغ المدفوعة في الفاتورة أولًا.</value>
+  </data>
+  <data name="Error_invoice.void" xml:space="preserve">
+    <value>الفاتورة ملغاة.</value>
+  </data>
+  <data name="Mud_Converter_InvalidNumber" xml:space="preserve">
+    <value>رقم غير صحيح</value>
+  </data>
+  <data name="Mud_MudAlert_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Mud_MudBaseDatePicker_NextMonth" xml:space="preserve">
+    <value>الشهر التالي</value>
+  </data>
+  <data name="Mud_MudBaseDatePicker_NextYear" xml:space="preserve">
+    <value>السنة التالية</value>
+  </data>
+  <data name="Mud_MudBaseDatePicker_Open" xml:space="preserve">
+    <value>فتح التقويم</value>
+  </data>
+  <data name="Mud_MudBaseDatePicker_PrevMonth" xml:space="preserve">
+    <value>الشهر السابق</value>
+  </data>
+  <data name="Mud_MudBaseDatePicker_PrevYear" xml:space="preserve">
+    <value>السنة السابقة</value>
+  </data>
+  <data name="Mud_MudDialog_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Mud_MudInput_Clear" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="Mud_MudInput_Decrement" xml:space="preserve">
+    <value>إنقاص</value>
+  </data>
+  <data name="Mud_MudInput_Increment" xml:space="preserve">
+    <value>زيادة</value>
+  </data>
+  <data name="Mud_MudSnackbar_Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Mud_MudTablePager_FirstPage" xml:space="preserve">
+    <value>الصفحة الأولى</value>
+  </data>
+  <data name="Mud_MudTablePager_LastPage" xml:space="preserve">
+    <value>الصفحة الأخيرة</value>
+  </data>
+  <data name="Mud_MudTablePager_NextPage" xml:space="preserve">
+    <value>الصفحة التالية</value>
+  </data>
+  <data name="Mud_MudTablePager_PreviousPage" xml:space="preserve">
+    <value>الصفحة السابقة</value>
+  </data>
 </root>

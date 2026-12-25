@@ -1,0 +1,141 @@
+@page "/orders/{Id:int}"
+@inherits StorePage
+
+<PageTitle>@(_order?.Number ?? L["Order"])</PageTitle>
+
+@if (_order is null)
+{
+    <MudText>@(_loaded ? L["NothingFound"] : L["Loading"])</MudText>
+}
+else
+{
+    <div class="page-header">
+        <MudText Typo="Typo.h5" HtmlTag="h1">@L["Order"] <span class="ltr">@_order.Number</span></MudText>
+        <StatusChip Kind="Order" Status="@_order.Status" />
+        @if (_order.Status == "Pending")
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="ConfirmOrderAsync">@L["ConfirmOrder"]</MudButton>
+        }
+        @if (CanShip)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="PrepareShipmentAsync">@L["PrepareShipment"]</MudButton>
+        }
+        @if (_order.InvoiceId is not null)
+        {
+            <MudButton Variant="Variant.Outlined" Href="@($"/invoices/{_order.InvoiceId}")">@L["Invoice"]</MudButton>
+        }
+        @if (_order.Status is "Pending" or "Confirmed")
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="Busy" OnClick="CancelOrderAsync">@L["CancelOrder"]</MudButton>
+        }
+    </div>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="8">
+            <MudTable Items="_order.Lines" Breakpoint="Breakpoint.Sm">
+                <HeaderContent>
+                    <MudTh>@L["Book"]</MudTh>
+                    <MudTh>@L["Price"]</MudTh>
+                    <MudTh>@L["Quantity"]</MudTh>
+                    <MudTh>@L["Shipped"]</MudTh>
+                    <MudTh>@L["Total"]</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Book"]"><bdi>@context.Title</bdi></MudTd>
+                    <MudTd DataLabel="@L["Price"]"><span class="ltr">@Display.Money(context.UnitPrice, _order.Currency)</span></MudTd>
+                    <MudTd DataLabel="@L["Quantity"]">@context.Quantity</MudTd>
+                    <MudTd DataLabel="@L["Shipped"]">@context.ShippedQuantity</MudTd>
+                    <MudTd DataLabel="@L["Total"]"><span class="ltr">@Display.Money(context.Total, _order.Currency)</span></MudTd>
+                </RowTemplate>
+            </MudTable>
+
+            @if (_order.Shipments.Count > 0)
+            {
+                <MudText Typo="Typo.h6" HtmlTag="h2" Class="mt-6 mb-2">@L["Shipments"]</MudText>
+                @foreach (var shipment in _order.Shipments)
+                {
+                    <MudPaper @key="shipment.Id" Class="pa-4 mb-3">
+                        <div class="page-header mb-2">
+                            <span class="ltr">@shipment.Number</span>
+                            <StatusChip Kind="Shipment" Status="@shipment.Status" />
+                            <ShipmentActions Shipment="shipment" OnChanged="ReloadAsync" />
+                        </div>
+                        @if (shipment.Carrier is not null)
+                        {
+                            <MudText Typo="Typo.body2"><bdi>@shipment.Carrier</bdi> <span class="ltr">@shipment.TrackingNumber</span></MudText>
+                        }
+                        @foreach (var line in shipment.Lines)
+                        {
+                            <MudText Typo="Typo.body2"><bdi>@line.Title</bdi> × @line.Quantity</MudText>
+                        }
+                    </MudPaper>
+                }
+            }
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4">
+                <dl class="details">
+                    <dt>@L["Customer"]</dt><dd><bdi>@_order.CustomerName</bdi></dd>
+                    <dt>@L["Date"]</dt><dd><span class="ltr">@Display.Time(_order.CreatedAtUtc)</span></dd>
+                    <dt>@L["ShippingAddress"]</dt><dd><bdi>@_order.ShippingAddress</bdi></dd>
+                    @if (_order.Notes is not null)
+                    {
+                        <dt>@L["Notes"]</dt><dd><bdi>@_order.Notes</bdi></dd>
+                    }
+                    @if (_order.Currency != Names.BaseCurrency)
+                    {
+                        <dt>@L["ExchangeRate"]</dt><dd><span class="ltr">@Display.Number(_order.ExchangeRate) EGP</span></dd>
+                    }
+                    <dt>@L["DiscountPercent"]</dt><dd>@Display.Number(_order.DiscountPercent)</dd>
+                    <dt>@L["Subtotal"]</dt><dd><span class="ltr">@Display.Money(_order.Subtotal, _order.Currency)</span></dd>
+                    <dt>@L["ShippingFee"]</dt><dd><span class="ltr">@Display.Money(_order.ShippingFee, _order.Currency)</span></dd>
+                    <dt class="total">@L["Total"]</dt><dd class="total"><span class="ltr">@Display.Money(_order.Total, _order.Currency)</span></dd>
+                </dl>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private Order? _order;
+    private bool _loaded;
+
+    [Parameter] public int Id { get; set; }
+
+    private bool CanShip => _order is { Status: "Confirmed" or "PartiallyShipped" }
+        && _order.Lines.Any(line => line.QuantityToShip > 0);
+
+    protected override Task OnParametersSetAsync() => ReloadAsync();
+
+    private async Task ReloadAsync()
+    {
+        _order = await LoadAsync(() => Api.GetOrderAsync(Id));
+        _loaded = true;
+    }
+
+    private async Task ConfirmOrderAsync()
+    {
+        if (!await ConfirmAsync("ConfirmOrderQuestion", "ConfirmOrder")) return;
+
+        await RunAsync(() => Api.ConfirmOrderAsync(Id), "OrderConfirmed");
+        await ReloadAsync();
+    }
+
+    private async Task CancelOrderAsync()
+    {
+        if (!await ConfirmAsync("CancelOrderQuestion", "CancelOrder")) return;
+
+        await RunAsync(() => Api.CancelOrderAsync(Id), "OrderCancelled");
+        await ReloadAsync();
+    }
+
+    private async Task PrepareShipmentAsync()
+    {
+        var items = await AskAsync<NewShipmentDialog, List<BookQuantity>>(L["PrepareShipment"],
+            new() { { d => d.Lines, _order!.Lines.Where(line => line.QuantityToShip > 0).ToList() } });
+        if (items is null) return;
+
+        await RunAsync(() => Api.CreateShipmentAsync(Id, items), "ShipmentPrepared");
+        await ReloadAsync();
+    }
+}

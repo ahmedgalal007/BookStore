@@ -1,9 +1,40 @@
-﻿using BookStore.Core.ContributorAggregate;
+﻿using BookStore.Core.BookAggregate;
+using BookStore.Core.ContributorAggregate;
+using BookStore.Core.CurrencyAggregate;
+using BookStore.Core.CustomerAggregate;
+using BookStore.Core.InvoiceAggregate;
+using BookStore.Core.OrderAggregate;
+using BookStore.Core.PublisherAggregate;
+using BookStore.Core.ShipmentAggregate;
+using BookStore.Infrastructure.Data.Config;
 
 namespace BookStore.Infrastructure.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
   public DbSet<Contributor> Contributors => Set<Contributor>();
+  public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
+  public DbSet<Publisher> Publishers => Set<Publisher>();
+  public DbSet<BookSeries> BookSeries => Set<BookSeries>();
+  public DbSet<Book> Books => Set<Book>();
+  public DbSet<Customer> Customers => Set<Customer>();
+  public DbSet<Order> Orders => Set<Order>();
+  public DbSet<Invoice> Invoices => Set<Invoice>();
+  public DbSet<Shipment> Shipments => Set<Shipment>();
+
+  protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+  {
+    configurationBuilder.RegisterAllInVogenEfCoreConverters();
+    configurationBuilder.Properties<Currency>().HaveConversion<CurrencyCodeConverter>().HaveMaxLength(3);
+    configurationBuilder.Properties<CustomerType>().HaveConversion<SmartEnumConverter<CustomerType>>();
+    configurationBuilder.Properties<OrderStatus>().HaveConversion<SmartEnumConverter<OrderStatus>>();
+    configurationBuilder.Properties<InvoiceStatus>().HaveConversion<SmartEnumConverter<InvoiceStatus>>();
+    configurationBuilder.Properties<PaymentMethod>().HaveConversion<SmartEnumConverter<PaymentMethod>>();
+    configurationBuilder.Properties<ShipmentStatus>().HaveConversion<SmartEnumConverter<ShipmentStatus>>();
+    configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+
+    // Money: three decimals, because some Arab currencies have them.
+    configurationBuilder.Properties<decimal>().HavePrecision(18, 3);
+  }
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

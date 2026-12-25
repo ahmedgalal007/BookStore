@@ -1,0 +1,21 @@
+<MudPaper Class="pa-4" Style="height: 100%">
+    <MudText Typo="Typo.body2" Class="mud-text-secondary">@Label</MudText>
+    <MudText Typo="Typo.h6">
+        @if (Href is null)
+        {
+            <span class="ltr">@(Value ?? "–")</span>
+        }
+        else
+        {
+            <MudLink Href="@Href" Typo="Typo.h6" Class="ltr">@(Value ?? "–")</MudLink>
+        }
+    </MudText>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Null while it loads.</summary>
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public string? Href { get; set; }
+}
