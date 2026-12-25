@@ -34,10 +34,8 @@ public class CancelOrderHandler(
       var invoice = await invoices.SingleOrDefaultAsync(new InvoiceByOrderSpec(order.Id), ct)
         ?? throw new InvalidOperationException($"Confirmed order {order.Id.Value} has no invoice.");
 
-      // A test document must not hold up real work once the company sends real ones.
-      var isProduction = taxAuthority.Connection == TaxAuthorityConnection.Production;
       if ((await electronicInvoices.ListAsync(new ElectronicInvoicesByInvoiceSpec(invoice.Id), ct))
-        .Any(document => document.Status.IsActive && (document.IsProduction || !isProduction)))
+        .Any(document => document.CountsFor(taxAuthority.IsProduction)))
       {
         return BusinessRule.Broken("order.has_electronic_invoice",
           "Cancel the invoice at the tax authority first.");

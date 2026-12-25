@@ -36,7 +36,8 @@ public class UpdateProfile(IMediator mediator)
       PostalAddress.From(request.Governorate, request.City, request.Street, request.BuildingNumber),
       request.BookItemCode,
       request.ShippingItemCode,
-      request.NationalIdThreshold), ct);
+      request.NationalIdThreshold,
+      request.IssuesReceipts), ct);
     return result.ToNoContent();
   }
 }
@@ -70,6 +71,12 @@ public class UpdateTaxProfileRequest
 
   /// <summary>In EGP. From this invoice total on, a person must give a national ID</summary>
   public decimal NationalIdThreshold { get; set; } = TaxProfile.DefaultNationalIdThreshold;
+
+  /// <summary>
+  /// True once the tax authority has named the company for e-receipts. Sales to persons delivered from then on get
+  /// one by themselves
+  /// </summary>
+  public bool IssuesReceipts { get; set; }
 }
 
 public class UpdateTaxProfileValidator : Validator<UpdateTaxProfileRequest>

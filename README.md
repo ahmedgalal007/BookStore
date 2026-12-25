@@ -133,7 +133,7 @@ The VAT report has the sales side of the monthly return.
 
 A **credit note** tells the tax authority about returned books. When a return is received and the tax authority has accepted its invoice, send the note from the return on the order's page. The Returns page shows which are missing. The note is made from the invoice as it was sent, because the tax authority allows only quantities and amounts to differ. An invoice can't be cancelled at the tax authority while it has an active credit note.
 
-Before the first one, the company needs:
+Before the first e-invoice, the company needs:
 
 1. An account on the e-invoicing portal, with this system registered there as an ERP. The portal gives a client ID and a client secret.
 2. An e-seal certificate, as a file or a USB token whose driver shows it in the certificate store of the computer that runs the API.
@@ -150,7 +150,28 @@ dotnet user-secrets set "ElectronicInvoicing:CertificateThumbprint" "..." --proj
 
 For a file, set `CertificateFile` and `CertificatePassword` instead of `CertificateThumbprint`. Everything goes to the tax authority's test system until `ElectronicInvoicing:IsProduction` is `true`. Without a certificate, the test system still gets unsigned invoices, so you can try the connection first.
 
-Not covered: debit notes, e-receipts for retail customers, and VAT on purchases.
+**E-receipts** are for sales to persons. The tax authority names the companies that must issue them, so they are off until you turn them on under Tax and e-invoicing. From then on:
+
+- A sale to a person gets a receipt instead of an e-invoice. A person is a customer whose tax details say Person, or an Individual without tax details. Companies and foreign buyers keep the e-invoice.
+- The API sends the receipt within a minute after the whole order is delivered, and then asks for its status. A received return gets its own receipt once the sale's receipt is accepted. Nothing needs a button.
+- Receipts can't be cancelled at the tax authority. A return is the way to take one back.
+- When a receipt isn't accepted, someone corrects the cause and sends it again from the invoice's or the order's page. "Receipt problems" on the Invoices page lists these and the ones that were never sent.
+- Only deliveries of the last three days are sent without a button. Older ones since the switch was turned on are listed under "Receipt problems".
+- The invoice's page shows the QR code of an accepted receipt, and the customer's order on the storefront links to it.
+- The receipts of a point of sale form a chain: each has a hash of its content and names the one before it. `ReceiptFlow` keeps that order, so receipts must never be created another way.
+
+Before the first receipt, register this system on the e-invoicing portal as a point of sale of the branch that the orders leave from, and activate it. Then store what the portal gives:
+
+```sh
+dotnet user-secrets set "ElectronicInvoicing:PointOfSale:SerialNumber" "..." --project src/BookStore.Web
+dotnet user-secrets set "ElectronicInvoicing:PointOfSale:ClientId" "..." --project src/BookStore.Web
+dotnet user-secrets set "ElectronicInvoicing:PointOfSale:ClientSecret" "..." --project src/BookStore.Web
+dotnet user-secrets set "ElectronicInvoicing:PointOfSale:PreSharedKey" "..." --project src/BookStore.Web
+```
+
+`OsVersion` and `ModelFramework` in the same section must match the registration. Receipts need no e-seal. `IsProduction` applies to them too. Before you set it to `true`, turn the receipts off and on again under Tax and e-invoicing, or the sales that you tried out in the last three days are sent for real.
+
+Not covered: debit notes, and VAT on purchases.
 
 ## Staff accounts and roles
 
@@ -165,7 +186,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 | CatalogEditor | Change books, publishers and series |
 | Sales | Change customers and orders, open and cancel returns, see invoices |
 | Warehouse | Adjust stock, prepare and send shipments, receive returns |
-| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, set publishers' terms and record payouts, change the tax settings, send e-invoices |
+| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, set publishers' terms and record payouts, change the tax settings, send e-invoices and e-receipts |
 
 - To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.
 - Every API endpoint needs a staff account, except `POST /Auth/SignIn` and those under `/Shop`. Signing in returns a token to send as `Authorization: Bearer <token>`.

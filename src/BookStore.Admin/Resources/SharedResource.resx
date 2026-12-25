@@ -850,7 +850,7 @@
     <value>Send</value>
   </data>
   <data name="SendToTaxAuthorityQuestion" xml:space="preserve">
-    <value>It will be signed and sent to the tax authority. Continue?</value>
+    <value>It will be sent to the tax authority. Continue?</value>
   </data>
   <data name="CheckStatus" xml:space="preserve">
     <value>Check status</value>
@@ -991,7 +991,7 @@
     <value>Add the customer's tax details on the Customers page first.</value>
   </data>
   <data name="Error_einvoice.national_id_needed" xml:space="preserve">
-    <value>An invoice of this amount needs the customer's national ID.</value>
+    <value>A sale of this amount needs the customer's national ID.</value>
   </data>
   <data name="Error_einvoice.item_code_missing" xml:space="preserve">
     <value>Add the codes for books and shipping under Tax and e-invoicing first.</value>
@@ -1130,5 +1130,74 @@
   </data>
   <data name="Error_einvoice.has_credit_note" xml:space="preserve">
     <value>Cancel the credit notes of this invoice at the tax authority first.</value>
+  </data>
+  <data name="TaxAuthority" xml:space="preserve">
+    <value>Tax authority</value>
+  </data>
+  <data name="ElectronicReceipt" xml:space="preserve">
+    <value>E-receipt</value>
+  </data>
+  <data name="ReturnReceipt" xml:space="preserve">
+    <value>Return e-receipt</value>
+  </data>
+  <data name="ReceiptNotSent" xml:space="preserve">
+    <value>Not sent yet. It is sent by itself within minutes. If it stays like this, send it here to see what is missing.</value>
+  </data>
+  <data name="ReceiptAfterDelivery" xml:space="preserve">
+    <value>It is sent by itself once the whole order is delivered.</value>
+  </data>
+  <data name="ReceiptProblems" xml:space="preserve">
+    <value>Receipt problems</value>
+  </data>
+  <data name="OpenAtTaxAuthority" xml:space="preserve">
+    <value>Open it on the tax authority's website</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Missing" xml:space="preserve">
+    <value>Not sent yet</value>
+  </data>
+  <data name="ElectronicReceipts" xml:space="preserve">
+    <value>E-receipts</value>
+  </data>
+  <data name="IssuesReceipts" xml:space="preserve">
+    <value>Sales to persons get an e-receipt</value>
+  </data>
+  <data name="IssuesReceiptsText" xml:space="preserve">
+    <value>Turn this on once the tax authority has named the company for e-receipts, or accepted it by request. From then on, sales to persons are sent by themselves when the order is delivered. Companies and foreign buyers still get an e-invoice.</value>
+  </data>
+  <data name="ElectronicReceipts_NotConfigured" xml:space="preserve">
+    <value>Nothing is sent yet, because the server has no point of sale credentials.</value>
+  </data>
+  <data name="ElectronicReceipts_Test" xml:space="preserve">
+    <value>Receipts go to the tax authority's test system and have no legal effect.</value>
+  </data>
+  <data name="ElectronicReceipts_Production" xml:space="preserve">
+    <value>Receipts that are sent are official.</value>
+  </data>
+  <data name="Error_einvoice.needs_receipt" xml:space="preserve">
+    <value>Sales to persons get an e-receipt, not an e-invoice.</value>
+  </data>
+  <data name="Error_einvoice.has_receipt" xml:space="preserve">
+    <value>The sale already has an e-receipt.</value>
+  </data>
+  <data name="Error_receipt.not_configured" xml:space="preserve">
+    <value>The server has no point of sale credentials for the tax authority yet.</value>
+  </data>
+  <data name="Error_receipt.turned_off" xml:space="preserve">
+    <value>E-receipts are turned off under Tax and e-invoicing.</value>
+  </data>
+  <data name="Error_receipt.not_delivered" xml:space="preserve">
+    <value>The receipt is issued when the whole order is delivered.</value>
+  </data>
+  <data name="Error_receipt.not_for_person" xml:space="preserve">
+    <value>Only sales to persons get a receipt. This customer gets an e-invoice.</value>
+  </data>
+  <data name="Error_receipt.has_einvoice" xml:space="preserve">
+    <value>The sale was already sent as an e-invoice.</value>
+  </data>
+  <data name="Error_receipt.sale_not_valid" xml:space="preserve">
+    <value>The tax authority must accept the sale's receipt first.</value>
+  </data>
+  <data name="Error_receipt.sign_in_failed" xml:space="preserve">
+    <value>Signing in to the tax authority as a point of sale failed. Nothing was sent. Check its credentials, or try again later.</value>
   </data>
 </root>

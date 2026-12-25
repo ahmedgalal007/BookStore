@@ -7,6 +7,7 @@
 <div class="page-header">
     <MudText Typo="Typo.h5" HtmlTag="h1">@L["Invoices"]</MudText>
     <MudCheckBox T="bool" Value="RefundDue" ValueChanged="FilterRefundDueAsync" Label="@L["RefundDue"]" Color="Color.Primary" />
+    <MudCheckBox T="bool" Value="ReceiptProblems" ValueChanged="FilterReceiptProblemsAsync" Label="@L["ReceiptProblems"]" Color="Color.Primary" />
     <StatusFilter Kind="Invoice" Statuses="Names.InvoiceStatuses" Value="@Status" ValueChanged="FilterAsync" />
 </div>
 
@@ -20,7 +21,7 @@
         <MudTh>@L["Total"]</MudTh>
         <MudTh>@L["Balance"]</MudTh>
         <MudTh>@L["RefundDue"]</MudTh>
-        <MudTh>@L["ElectronicInvoice"]</MudTh>
+        <MudTh>@L["TaxAuthority"]</MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="@L["Number"]"><MudLink Href="@($"/invoices/{context.Id}")" Class="ltr">@context.Number</MudLink></MudTd>
@@ -31,8 +32,8 @@
         <MudTd DataLabel="@L["Total"]"><span class="ltr">@Display.Money(context.Total, context.Currency)</span></MudTd>
         <MudTd DataLabel="@L["Balance"]"><span class="ltr">@Display.Money(context.Balance, context.Currency)</span></MudTd>
         <MudTd DataLabel="@L["RefundDue"]"><span class="ltr">@(context.RefundDue > 0 ? Display.Money(context.RefundDue, context.Currency) : "")</span></MudTd>
-        <MudTd DataLabel="@L["ElectronicInvoice"]">
-            @if (context.ElectronicInvoiceStatus is { } status)
+        <MudTd DataLabel="@L["TaxAuthority"]">
+            @if (context.ElectronicStatus is { } status)
             {
                 <StatusChip Kind="ElectronicInvoice" Status="@status" />
             }
@@ -47,9 +48,10 @@
 
     [SupplyParameterFromQuery] private string? Status { get; set; }
     [SupplyParameterFromQuery] private bool RefundDue { get; set; }
+    [SupplyParameterFromQuery] private bool ReceiptProblems { get; set; }
 
     private Task<TableData<InvoiceSummary>> LoadAsync(TableState state, CancellationToken ct) =>
-        LoadTableAsync(state, (page, perPage) => Api.ListInvoicesAsync(Status, RefundDue, page, perPage, ct));
+        LoadTableAsync(state, (page, perPage) => Api.ListInvoicesAsync(Status, RefundDue, ReceiptProblems, page, perPage, ct));
 
     private Task FilterAsync(string? status)
     {
@@ -60,6 +62,12 @@
     private Task FilterRefundDueAsync(bool refundDue)
     {
         RefundDue = refundDue;
+        return ShowFirstPageAsync();
+    }
+
+    private Task FilterReceiptProblemsAsync(bool receiptProblems)
+    {
+        ReceiptProblems = receiptProblems;
         return ShowFirstPageAsync();
     }
 

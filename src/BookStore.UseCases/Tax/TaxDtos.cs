@@ -1,5 +1,6 @@
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.TaxAggregate;
+using BookStore.UseCases.ElectronicInvoices;
 
 namespace BookStore.UseCases.Tax;
 
@@ -18,13 +19,16 @@ public record TaxProfileDto(
   string BookItemCode,
   string ShippingItemCode,
   decimal NationalIdThreshold,
-  string ElectronicInvoicing)
+  string ElectronicInvoicing,
+  bool IssuesReceipts,
+  string ElectronicReceipts)
 {
-  public static TaxProfileDto From(TaxProfile profile, string electronicInvoicing) => new(
+  public static TaxProfileDto From(TaxProfile profile, TaxAuthorityConnection invoices, TaxAuthorityConnection receipts) => new(
     profile.ChargesVat, profile.StandardRate, profile.IsShippingVatable, profile.CompanyName,
     profile.RegistrationNumber, profile.BranchId, profile.ActivityCode, profile.Address.Governorate,
     profile.Address.City, profile.Address.Street, profile.Address.BuildingNumber, profile.BookItemCode,
-    profile.ShippingItemCode, profile.NationalIdThreshold, electronicInvoicing);
+    profile.ShippingItemCode, profile.NationalIdThreshold, invoices.ToString(),
+    profile.IssuesReceipts, receipts.ToString());
 }
 
 public record CustomerTaxDetailsDto(

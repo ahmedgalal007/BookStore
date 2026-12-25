@@ -81,6 +81,10 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
     builder.UseSetting("ElectronicInvoicing:ClientSecret", FakeTaxAuthority.ClientSecret);
     builder.UseSetting("ElectronicInvoicing:CertificateFile", TaxAuthority.CertificateFile);
     builder.UseSetting("ElectronicInvoicing:CertificatePassword", FakeTaxAuthority.CertificatePassword);
+    builder.UseSetting("ElectronicInvoicing:PointOfSale:ClientId", FakeTaxAuthority.PointOfSaleClientId);
+    builder.UseSetting("ElectronicInvoicing:PointOfSale:ClientSecret", FakeTaxAuthority.ClientSecret);
+    builder.UseSetting("ElectronicInvoicing:PointOfSale:SerialNumber", FakeTaxAuthority.PointOfSale);
+    builder.UseSetting("ElectronicInvoicing:PointOfSale:PreSharedKey", FakeTaxAuthority.PreSharedKey);
 
     // Tests ask for the status themselves, so that nothing changes behind their back.
     builder.UseSetting("ElectronicInvoicing:StatusCheckInterval", "1.00:00:00");

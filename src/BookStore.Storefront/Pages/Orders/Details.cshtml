@@ -76,6 +76,10 @@
                 }
             </dl>
         }
+        @if (order.ReceiptUrl is not null)
+        {
+            <p><a href="@order.ReceiptUrl" target="_blank" rel="noopener">@L["OfficialReceipt"]</a></p>
+        }
         <h2>@L["Address"]</h2>
         <p class="address"><bdi>@order.ShippingAddress</bdi></p>
         @if (order.Status == "Pending")

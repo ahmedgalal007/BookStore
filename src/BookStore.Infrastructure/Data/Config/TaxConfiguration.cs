@@ -47,6 +47,27 @@ public class ElectronicCreditNoteConfiguration : IEntityTypeConfiguration<Electr
   }
 }
 
+public class ElectronicReceiptConfiguration : IEntityTypeConfiguration<ElectronicReceipt>
+{
+  public void Configure(EntityTypeBuilder<ElectronicReceipt> builder)
+  {
+    builder.HasElectronicDocumentColumns<ElectronicReceipt, ElectronicReceiptId>();
+    builder.Property(receipt => receipt.Number).HasMaxLength(ElectronicReceipt.NumberMaxLength);
+    builder.Property(receipt => receipt.DeviceSerialNumber).HasMaxLength(ElectronicReceipt.DeviceMaxLength);
+    builder.Property(receipt => receipt.PreviousReceiptUuid).HasMaxLength(ElectronicDocument.ReferenceMaxLength);
+    builder.Property(receipt => receipt.ReceiptUuid).HasMaxLength(ElectronicDocument.ReferenceMaxLength);
+    builder.Property(receipt => receipt.PublicUrl).HasMaxLength(ElectronicReceipt.UrlMaxLength);
+    builder.HasIndex(receipt => new { receipt.Number, receipt.IsProduction }).IsUnique();
+
+    // Two receipts must not take the same place in the chain of a point of sale.
+    builder.HasIndex(receipt => new { receipt.DeviceSerialNumber, receipt.IsProduction, receipt.Sequence }).IsUnique();
+    builder.HasOne<Invoice>().WithMany().HasForeignKey(receipt => receipt.InvoiceId)
+      .OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne<CustomerReturn>().WithMany().HasForeignKey(receipt => receipt.ReturnId)
+      .OnDelete(DeleteBehavior.Restrict);
+  }
+}
+
 internal static class ElectronicDocumentConfiguration
 {
   public static void HasElectronicDocumentColumns<TDocument, TId>(this EntityTypeBuilder<TDocument> builder)
@@ -56,6 +77,7 @@ internal static class ElectronicDocumentConfiguration
     builder.Property(document => document.Id).ValueGeneratedOnAdd();
     builder.Property(document => document.Uuid).HasMaxLength(ElectronicDocument.ReferenceMaxLength);
     builder.Property(document => document.LongId).HasMaxLength(ElectronicDocument.ReferenceMaxLength);
+    builder.Property(document => document.SubmissionId).HasMaxLength(ElectronicDocument.ReferenceMaxLength);
     builder.Property(document => document.Error).HasMaxLength(ElectronicDocument.ErrorMaxLength);
     builder.Property(document => document.CancelReason).HasMaxLength(ElectronicDocument.ReasonMaxLength);
     builder.Property(document => document.Version).IsConcurrencyToken();

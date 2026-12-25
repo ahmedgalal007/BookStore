@@ -1,6 +1,6 @@
 @inherits StorePage
 
-@* Where an invoice or a credit note stands at the tax authority, and what can be done about it. *@
+@* Where an invoice, a credit note or a receipt stands at the tax authority, and what can be done about it. *@
 <div class="page-header mb-2">
     <MudText Typo="Typo.h6" HtmlTag="h2">@Title</MudText>
     @if (Document is not null)
@@ -10,7 +10,7 @@
 </div>
 @if (Document is null)
 {
-    <MudText Typo="Typo.body2" Class="mb-2">@L["ElectronicInvoiceNotSent"]</MudText>
+    <MudText Typo="Typo.body2" Class="mb-2">@(NotSentText ?? L["ElectronicInvoiceNotSent"])</MudText>
 }
 else
 {
@@ -33,6 +33,12 @@ else
             <dt>@L["Reason"]</dt><dd><bdi>@Document.CancelReason</bdi></dd>
         }
     </dl>
+    @if (Document.PublicUrl is not null)
+    {
+        <a href="@Document.PublicUrl" target="_blank" rel="noopener" class="d-block mb-2">
+            <img src="@QrCode.ToDataUri(Document.PublicUrl)" alt="@L["OpenAtTaxAuthority"]" width="140" height="140" />
+        </a>
+    }
 }
 <Can Do="@Permission.TaxManage">
     <div class="no-print d-flex flex-wrap gap-2">
@@ -44,7 +50,7 @@ else
         {
             <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="RefreshAsync">@L["CheckStatus"]</MudButton>
         }
-        @if (Document?.Status == "Valid")
+        @if (Cancel is not null && Document?.Status == "Valid")
         {
             <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="Busy" OnClick="CancelAsync">@L["CancelElectronicInvoice"]</MudButton>
         }
@@ -60,8 +66,11 @@ else
     [Parameter, EditorRequired] public Func<Task> Send { get; set; } = null!;
     [Parameter, EditorRequired] public Func<Task> Refresh { get; set; } = null!;
 
-    /// <summary>Gets the reason.</summary>
-    [Parameter, EditorRequired] public Func<string, Task> Cancel { get; set; } = null!;
+    /// <summary>Gets the reason. Null when it can't be cancelled, as with receipts.</summary>
+    [Parameter] public Func<string, Task>? Cancel { get; set; }
+
+    /// <summary>What to show before it is sent, instead of only that it wasn't.</summary>
+    [Parameter] public string? NotSentText { get; set; }
 
     /// <summary>Raised after an action, also a failed one, because then the shown status may be old.</summary>
     [Parameter] public EventCallback OnChanged { get; set; }
@@ -89,7 +98,7 @@ else
         });
         if (reason is null) return;
 
-        await RunAsync(() => Cancel(reason), "ElectronicInvoiceCancelRequested");
+        await RunAsync(() => Cancel!(reason), "ElectronicInvoiceCancelRequested");
         await OnChanged.InvokeAsync();
     }
 }

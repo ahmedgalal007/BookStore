@@ -8,6 +8,8 @@ namespace BookStore.UseCases.Returns;
 /// The tax authority has the invoice, but no credit note for the books that came back.
 /// </param>
 /// <param name="CreditNote">The credit note at the tax authority, if it was ever sent.</param>
+/// <param name="NeedsReceipt">The tax authority has the sale's receipt, but none for the books that came back.</param>
+/// <param name="Receipt">The e-receipt of the return at the tax authority, if it was ever sent.</param>
 public record ReturnDto(
   int Id,
   string Number,
@@ -25,6 +27,8 @@ public record ReturnDto(
   decimal CreditVat,
   bool NeedsCreditNote,
   ElectronicDocumentDto? CreditNote,
+  bool NeedsReceipt,
+  ElectronicDocumentDto? Receipt,
   IReadOnlyList<ReturnLineDto> Lines);
 
 /// <param name="BookId">The book.</param>

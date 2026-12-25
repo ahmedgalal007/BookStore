@@ -16,8 +16,10 @@ namespace BookStore.Infrastructure.Eta;
 /// </summary>
 internal static class EtaDocumentBuilder
 {
-  private const string Vat = "T1";
-  private const string Each = "EA";
+  public const string Vat = "T1";
+  public const string Each = "EA";
+  public const string ShippingTitle = "شحن وتوصيل";
+  public const string ShippingCode = "SHIPPING";
   private const string ExportInvoice = "ei";
 
   public static EtaDocument Build(ElectronicInvoiceData data, string version)
@@ -30,7 +32,7 @@ internal static class EtaDocumentBuilder
       .ToList();
     if (invoice.ShippingFee > 0)
     {
-      lines.Add(BuildLine(invoice, "شحن وتوصيل", profile.ShippingItemCode, "SHIPPING", invoice.ShippingFee, 1,
+      lines.Add(BuildLine(invoice, ShippingTitle, profile.ShippingItemCode, ShippingCode, invoice.ShippingFee, 1,
         invoice.ShippingFee, invoice.ShippingVatTreatment, invoice.ShippingVatRate));
     }
 
@@ -56,7 +58,7 @@ internal static class EtaDocumentBuilder
   /// </summary>
   public static EtaDocument BuildCreditNote(ElectronicCreditNoteData data, string version)
   {
-    var invoice = EtaSerializer.FromJson(data.InvoiceContent);
+    var invoice = EtaSerializer.FromJson<EtaDocument>(data.InvoiceContent);
     var lines = data.Return.Lines
       .Where(line => line.ReceivedQuantity > 0)
       .Select(line => BuildCreditLine(invoice.InvoiceLines.Single(l => l.InternalCode == CodeOf(line.BookId)),
@@ -128,7 +130,7 @@ internal static class EtaDocumentBuilder
 
     return new EtaLine(
       Clean(description),
-      ItemCode.IsOwnCode(itemCode) ? "EGS" : "GS1",
+      TypeOf(itemCode),
       itemCode,
       Each,
       quantity,
@@ -157,29 +159,31 @@ internal static class EtaDocumentBuilder
     return new EtaParty(type, details.TaxId is null ? null : Clean(details.TaxId), Clean(customer.Name), address);
   }
 
-  private static EtaAddress BuildAddress(PostalAddress address, string country, string? branchId) =>
+  public static EtaAddress BuildAddress(PostalAddress address, string country, string? branchId) =>
     new(branchId, country, Clean(address.Governorate), Clean(address.City), Clean(address.Street),
       Clean(address.BuildingNumber));
 
   // https://sdk.invoicing.eta.gov.eg/codes/tax-types/
-  private static string? SubTypeOf(VatTreatment treatment) =>
+  public static string? SubTypeOf(VatTreatment treatment) =>
     treatment == VatTreatment.Standard ? "V009"
       : treatment == VatTreatment.Exempt ? "V003"
       : treatment == VatTreatment.Export ? "V001"
       : null;
 
-  /// <summary>Also how a credit note finds the book's line on the invoice.</summary>
-  private static string CodeOf(BookId bookId) => $"BOOK-{bookId.Value}";
+  public static string TypeOf(string itemCode) => ItemCode.IsOwnCode(itemCode) ? "EGS" : "GS1";
 
-  private static string Format(DateTime utc) =>
+  /// <summary>Also how a credit note finds the book's line on the invoice.</summary>
+  public static string CodeOf(BookId bookId) => $"BOOK-{bookId.Value}";
+
+  public static string Format(DateTime utc) =>
     utc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
-  private static decimal Round(decimal amount) => Math.Round(amount, 5, MidpointRounding.AwayFromZero);
+  public static decimal Round(decimal amount) => Math.Round(amount, 5, MidpointRounding.AwayFromZero);
 
   /// <summary>
   /// The published signing rules don't say how to treat quotes, backslashes and line breaks inside a text, so
   /// the document has none, and there is only one way to read it.
   /// </summary>
-  private static string Clean(string text) => string.Concat(text.Select(c =>
+  public static string Clean(string text) => string.Concat(text.Select(c =>
     c == '"' ? '\'' : c == '\\' ? '/' : char.IsControl(c) || c is '\u2028' or '\u2029' ? ' ' : c));
 }

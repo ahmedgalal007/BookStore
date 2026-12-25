@@ -6,7 +6,8 @@ using BookStore.UseCases.Returns;
 
 namespace BookStore.Infrastructure.Data.Queries;
 
-public class ReturnQueryService(AppDbContext db, ITaxAuthority taxAuthority) : IReturnQueryService
+public class ReturnQueryService(AppDbContext db, ITaxAuthority taxAuthority,
+  IReceiptAuthority receiptAuthority) : IReturnQueryService
 {
   public async Task<UseCases.PagedResult<ReturnDto>> ListAsync(ReturnStatus? status, int page, int perPage,
     CancellationToken ct)
@@ -22,18 +23,18 @@ public class ReturnQueryService(AppDbContext db, ITaxAuthority taxAuthority) : I
     var customerNames = await db.Customers.Where(c => customerIds.Contains(c.Id))
       .Select(c => new { c.Id, c.Name }).ToDictionaryAsync(c => c.Id, c => c.Name, ct);
 
-    var creditNotes = await ReturnCreditNotes.LoadAsync(db, taxAuthority, result.Items, ct);
+    var documents = await ReturnDocuments.LoadAsync(db, taxAuthority, receiptAuthority, result.Items, ct);
     var items = result.Items.Select(customerReturn =>
     {
       var order = orders[customerReturn.OrderId];
-      return ToDto(customerReturn, order, customerNames[order.CustomerId], creditNotes);
+      return ToDto(customerReturn, order, customerNames[order.CustomerId], documents);
     }).ToList();
 
     return new(items, result.Page, result.PerPage, result.TotalCount, result.TotalPages);
   }
 
   internal static ReturnDto ToDto(CustomerReturn customerReturn, Order order, string customerName,
-    ReturnCreditNotes creditNotes) =>
+    ReturnDocuments documents) =>
     new(
       customerReturn.Id.Value,
       DocumentNumber.ForReturn(customerReturn.Id.Value),
@@ -49,8 +50,10 @@ public class ReturnQueryService(AppDbContext db, ITaxAuthority taxAuthority) : I
       order.Currency.Name,
       customerReturn.Credit,
       customerReturn.CreditVat,
-      creditNotes.IsMissingFor(customerReturn),
-      creditNotes.Find(customerReturn.Id) is { } creditNote ? ElectronicDocumentDto.From(creditNote) : null,
+      documents.IsCreditNoteMissing(customerReturn),
+      documents.FindCreditNote(customerReturn.Id) is { } creditNote ? ElectronicDocumentDto.From(creditNote) : null,
+      documents.IsReceiptMissing(customerReturn),
+      documents.FindReceipt(customerReturn.Id) is { } receipt ? ElectronicDocumentDto.From(receipt) : null,
       customerReturn.Lines.Select(line => new ReturnLineDto(line.BookId.Value,
         order.Lines.Single(l => l.BookId == line.BookId).Title, line.Quantity, line.RestockedQuantity,
         line.DamagedQuantity, line.Credit, line.CreditVat)).ToList());

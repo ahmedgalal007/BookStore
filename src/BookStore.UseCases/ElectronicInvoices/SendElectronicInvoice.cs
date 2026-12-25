@@ -16,6 +16,7 @@ public record SendElectronicInvoiceCommand(InvoiceId InvoiceId) : ICommand<Resul
 
 public class SendElectronicInvoiceHandler(
   IRepository<ElectronicInvoice> documents,
+  IReadRepository<ElectronicReceipt> receipts,
   IReadRepository<Invoice> invoices,
   IReadRepository<Customer> customers,
   IReadRepository<Book> books,
@@ -35,6 +36,13 @@ public class SendElectronicInvoiceHandler(
 
     var started = invoice.StartSendingToTaxAuthority();
     if (!started.IsSuccess) return started;
+
+    // Receipts can have been turned off since. A sale must never be registered as both.
+    if ((await receipts.ListAsync(new ElectronicReceiptsByInvoiceSpec(invoice.Id), ct))
+      .Any(receipt => receipt.CountsFor(taxAuthority.IsProduction)))
+    {
+      return BusinessRule.Broken("einvoice.has_receipt", "The sale already has an e-receipt.");
+    }
 
     var content = await PrepareAsync(invoice, ct);
     if (!content.IsSuccess) return Result.Invalid(content.ValidationErrors);
@@ -58,26 +66,24 @@ public class SendElectronicInvoiceHandler(
     var buyer = CheckBuyer(invoice, customer, profile);
     if (!buyer.IsSuccess) return buyer;
 
-    var itemCodes = (await books.ListAsync(new BooksByIdsSpec(invoice.Lines.Select(l => l.BookId)), ct))
-      .ToDictionary(book => book.Id.Value, book => book.ItemCode ?? profile.BookItemCode);
-    if (itemCodes.Values.Any(string.IsNullOrEmpty)
-      || (invoice.ShippingFee > 0 && profile.ShippingItemCode.Length == 0))
-    {
-      return BusinessRule.Broken("einvoice.item_code_missing",
-        "Every book, and the shipping, needs an item code that is registered with the tax authority.");
-    }
+    var itemCodes = await books.GetItemCodesAsync(invoice, profile, ct);
+    if (!itemCodes.IsSuccess) return Result.Invalid(itemCodes.ValidationErrors);
 
     return taxAuthority.Prepare(new ElectronicInvoiceData(invoice, DocumentNumber.ForInvoice(invoice.Id.Value),
-      customer, profile, itemCodes));
+      customer, profile, itemCodes.Value));
   }
 
   private static Result CheckBuyer(Invoice invoice, Customer customer, TaxProfile profile)
   {
-    var type = customer.TaxDetails?.Type
-      ?? (customer.Type == CustomerType.Individual ? TaxpayerType.Person : null);
+    var type = customer.TaxpayerType;
     if (type is null)
     {
       return BusinessRule.Broken("einvoice.customer_incomplete", "The customer's tax details are missing.");
+    }
+
+    if (type == TaxpayerType.Person && profile.IssuesReceipts)
+    {
+      return BusinessRule.Broken("einvoice.needs_receipt", "Sales to persons get an e-receipt, not an e-invoice.");
     }
 
     if (type == TaxpayerType.Person && customer.TaxDetails?.TaxId is null

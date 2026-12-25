@@ -65,7 +65,10 @@ public static class InfrastructureServiceExtensions
     services.AddHttpClient(EtaClient.HttpClientName);
     services.AddSingleton<EtaClient>()
             .AddSingleton<ITaxAuthority, EtaTaxAuthority>()
-            .AddHostedService<ElectronicInvoiceStatusChecker>();
+            .AddSingleton<EtaPointOfSaleClient>()
+            .AddSingleton<IReceiptAuthority, EtaReceiptAuthority>()
+            .AddHostedService<ElectronicInvoiceStatusChecker>()
+            .AddHostedService<ElectronicReceiptSender>();
 
     services.AddIdentityCore<StaffUser>(options =>
       {

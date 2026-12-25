@@ -399,4 +399,7 @@
   <data name="Vat" xml:space="preserve">
     <value>ضريبة القيمة المضافة</value>
   </data>
+  <data name="OfficialReceipt" xml:space="preserve">
+    <value>الإيصال الرسمي على موقع مصلحة الضرائب</value>
+  </data>
 </root>

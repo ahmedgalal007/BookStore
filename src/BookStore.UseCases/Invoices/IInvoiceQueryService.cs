@@ -6,6 +6,6 @@ namespace BookStore.UseCases.Invoices;
 public interface IInvoiceQueryService
 {
   Task<PagedResult<InvoiceSummaryDto>> ListAsync(InvoiceStatus? status, CustomerId? customerId, bool onlyRefundDue,
-    int page, int perPage, CancellationToken ct);
+    bool onlyReceiptProblems, int page, int perPage, CancellationToken ct);
   Task<InvoiceDto?> GetAsync(InvoiceId invoiceId, CancellationToken ct);
 }

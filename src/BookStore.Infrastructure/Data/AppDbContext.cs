@@ -1,4 +1,4 @@
-﻿using BookStore.Core.BookAggregate;
+using BookStore.Core.BookAggregate;
 using BookStore.Core.ContributorAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
@@ -32,6 +32,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<TaxProfile> TaxProfiles => Set<TaxProfile>();
   public DbSet<ElectronicInvoice> ElectronicInvoices => Set<ElectronicInvoice>();
   public DbSet<ElectronicCreditNote> ElectronicCreditNotes => Set<ElectronicCreditNote>();
+  public DbSet<ElectronicReceipt> ElectronicReceipts => Set<ElectronicReceipt>();
   public DbSet<CustomerReturn> CustomerReturns => Set<CustomerReturn>();
   public DbSet<PublisherEarning> PublisherEarnings => Set<PublisherEarning>();
   public DbSet<Payout> Payouts => Set<Payout>();

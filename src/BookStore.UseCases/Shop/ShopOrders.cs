@@ -14,6 +14,7 @@ public record ShopOrderSummaryDto(int Id, string Number, string Status, DateTime
 /// <param name="CreditedAmount">The value of the books that the customer returned.</param>
 /// <param name="RefundDue">What the customer gets back, because they returned books after paying.</param>
 /// <param name="Balance">What is still to be paid. Null until staff confirm the order, which issues the invoice.</param>
+/// <param name="ReceiptUrl">The official receipt on the tax authority's website, once it is accepted there.</param>
 public record ShopOrderDto(
   int Id,
   string Number,
@@ -31,6 +32,7 @@ public record ShopOrderDto(
   decimal? CreditedAmount,
   decimal? RefundDue,
   decimal? Balance,
+  string? ReceiptUrl,
   IReadOnlyList<ShopOrderLineDto> Lines,
   IReadOnlyList<ShopShipmentDto> Shipments);
 
@@ -74,6 +76,7 @@ public class GetShopOrderHandler(IOrderQueryService orders, IInvoiceQueryService
     return new ShopOrderDto(order.Id, order.Number, order.Status, order.CreatedAtUtc, order.Currency,
       order.DiscountPercent, order.Subtotal, order.ShippingFee, order.Vat, order.Total, order.ShippingAddress,
       invoice?.Number, invoice?.PaidAmount, invoice?.CreditedAmount, invoice?.RefundDue, invoice?.Balance,
+      invoice?.ElectronicReceipt is { IsProduction: true } receipt ? receipt.PublicUrl : null,
       order.Lines.Select(l => new ShopOrderLineDto(l.BookId, l.Title, l.UnitPrice, l.Quantity, l.Total)).ToList(),
       order.Shipments.Select(s => new ShopShipmentDto(s.Number, s.Status, s.Carrier, s.TrackingNumber,
         s.ShippedAtUtc, s.DeliveredAtUtc,

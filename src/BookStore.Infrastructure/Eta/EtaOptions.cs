@@ -25,8 +25,11 @@ public class EtaOptions
   public string? CertificateFile { get; set; }
   public string? CertificatePassword { get; set; }
 
-  /// <summary>How often to ask what became of the invoices that were sent.</summary>
+  /// <summary>How often to send the receipts that are due, and to ask what became of everything that was sent.</summary>
   public TimeSpan StatusCheckInterval { get; set; } = TimeSpan.FromMinutes(1);
+
+  /// <summary>For e-receipts. They need no e-seal.</summary>
+  public EtaPointOfSaleOptions PointOfSale { get; set; } = new();
 
   public bool HasCertificate =>
     !string.IsNullOrWhiteSpace(CertificateThumbprint) || !string.IsNullOrWhiteSpace(CertificateFile);
@@ -40,4 +43,25 @@ public class EtaOptions
   public Uri ApiUrl => new(IsProduction
     ? "https://api.invoicing.eta.gov.eg"
     : "https://api.preprod.invoicing.eta.gov.eg");
+
+  /// <summary>Where customers can look at their receipts.</summary>
+  public Uri PortalUrl => new(IsProduction
+    ? "https://invoicing.eta.gov.eg"
+    : "https://preprod.invoicing.eta.gov.eg");
+}
+
+/// <summary>What the tax authority's portal knows about this system as a point of sale.</summary>
+public class EtaPointOfSaleOptions
+{
+  public string? ClientId { get; set; }
+  public string? ClientSecret { get; set; }
+  public string? SerialNumber { get; set; }
+  public string? PreSharedKey { get; set; }
+
+  /// <summary>The operating system and model that were registered. These are the values of the published examples.</summary>
+  public string OsVersion { get; set; } = "os";
+  public string ModelFramework { get; set; } = "1";
+
+  public bool IsConfigured => !string.IsNullOrWhiteSpace(ClientId) && !string.IsNullOrWhiteSpace(ClientSecret)
+    && !string.IsNullOrWhiteSpace(SerialNumber);
 }

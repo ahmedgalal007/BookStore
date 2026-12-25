@@ -29,6 +29,7 @@ public record Order(int Id, string Number, string Status, DateTime CreatedAtUtc,
   decimal DiscountPercent, decimal Subtotal, decimal ShippingFee, decimal Vat, decimal Total,
   string ShippingAddress,
   string? InvoiceNumber, decimal? PaidAmount, decimal? CreditedAmount, decimal? RefundDue, decimal? Balance,
+  string? ReceiptUrl,
   IReadOnlyList<OrderLine> Lines, IReadOnlyList<Shipment> Shipments);
 
 public record OrderLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total);
