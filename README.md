@@ -77,6 +77,13 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 - Sessions are kept in the database and end after 12 hours without use, or after 7 days. Turning an account off or changing its roles works at once.
 - Five wrong passwords lock an account for 15 minutes. There is no reset by email: an administrator gives a new temporary password, so have at least two administrators.
 
+To start with your own administrator in Development, store the account on your computer, outside the repository, before the first run. The password needs at least 10 characters:
+
+```sh
+dotnet user-secrets set "FirstAdministrator:Email" "you@example.com" --project src/BookStore.Web
+dotnet user-secrets set "FirstAdministrator:Password" "a-long-first-password" --project src/BookStore.Web
+```
+
 **Outside Development**, set `FirstAdministrator:Email` and `FirstAdministrator:Password` as secrets for the first start. They are used only while no account exists. Serve Admin over HTTPS, because its cookie needs it. If Admin runs in a container or on several servers, also [keep its data protection keys](https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview), or a restart signs everyone out.
 
 ## The template's sample

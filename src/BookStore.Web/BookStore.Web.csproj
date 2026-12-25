@@ -6,6 +6,7 @@
     <OutputType>Exe</OutputType>
     <WebProjectMode>true</WebProjectMode>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <UserSecretsId>dbf09b7d-4ff5-4dfe-a577-3600028fff7f</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
