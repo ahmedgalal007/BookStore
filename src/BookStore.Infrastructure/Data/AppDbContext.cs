@@ -10,6 +10,7 @@ using BookStore.Core.PayoutAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.ShipmentAggregate;
 using BookStore.Core.TaxAggregate;
+using BookStore.Infrastructure.Activity;
 using BookStore.Infrastructure.Data.Config;
 using BookStore.Infrastructure.Shop;
 using BookStore.Infrastructure.Staff;
@@ -36,6 +37,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<CustomerReturn> CustomerReturns => Set<CustomerReturn>();
   public DbSet<PublisherEarning> PublisherEarnings => Set<PublisherEarning>();
   public DbSet<Payout> Payouts => Set<Payout>();
+  public DbSet<ActivityEntry> ActivityEntries => Set<ActivityEntry>();
   public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
   public DbSet<CustomerAccount> CustomerAccounts => Set<CustomerAccount>();
   public DbSet<CustomerSession> CustomerSessions => Set<CustomerSession>();

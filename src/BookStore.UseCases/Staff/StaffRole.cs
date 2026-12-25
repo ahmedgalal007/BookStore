@@ -10,7 +10,7 @@ public record StaffRole(int Id, string Name, IReadOnlyList<string> Permissions)
 {
   public static readonly StaffRole Administrator = new(1, "Administrator",
     [StoreView, CatalogManage, StockAdjust, CustomersManage, OrdersManage, ShipmentsManage, InvoicesView,
-      PaymentsManage, SalesView, ExchangeRatesManage, PayoutsManage, TaxManage, StaffManage]);
+      PaymentsManage, SalesView, ExchangeRatesManage, PayoutsManage, TaxManage, ActivityView, StaffManage]);
 
   public static readonly StaffRole Manager = new(2, "Manager",
     Administrator.Permissions.Where(permission => permission != StaffManage).ToList());

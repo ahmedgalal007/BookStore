@@ -1,0 +1,34 @@
+@inject IStringLocalizer<SharedResource> L
+
+@foreach (var item in Items)
+{
+    <MudText Typo="Typo.body2">
+        @L[item.Field]:
+        @if (item is { From: null, To: null })
+        {
+            @L["ActivityChanged"]
+        }
+        else if (item.From is null)
+        {
+            <bdi>@ToText(item.Field, item.To)</bdi>
+        }
+        else
+        {
+            @L["ActivityFrom"] <bdi>@ToText(item.Field, item.From)</bdi>@(" ")@L["ActivityTo"] <bdi>@ToText(item.Field, item.To)</bdi>
+        }
+    </MudText>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ActivityDetail> Items { get; set; } = [];
+
+    private string ToText(string field, string? value) => (field, value) switch
+    {
+        (_, null) => L["ActivityEmpty"],
+        (_, "true") => L["ActivityYes"],
+        (_, "false") => L["ActivityNo"],
+        ("PaymentMethod" or "ShareBasis" or "CustomerType" or "ReturnReason", _) => L[$"{field}_{value}"],
+        ("Roles", _) => string.Join(L["ListSeparator"], value.Split(", ").Select(role => L[$"StaffRole_{role}"].Value)),
+        _ => value
+    };
+}

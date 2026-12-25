@@ -1,0 +1,103 @@
+@page "/activity"
+@attribute [Authorize(Policy = Permission.ActivityView)]
+@inherits StorePage
+
+<PageTitle>@L["Activity"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Activity"]</MudText>
+</div>
+
+<div class="page-header">
+    <div style="width: 12rem">
+        <MudSelect T="int?" Value="Staff" ValueChanged="FilterByStaffAsync" Label="@L["StaffMember"]" Clearable="true" Dense="true"
+                   ToStringFunc="@(id => _people.FirstOrDefault(p => p.Id == id)?.Name ?? "")">
+            @foreach (var person in _people)
+            {
+                <MudSelectItem T="int?" Value="person.Id"><bdi>@person.Name</bdi></MudSelectItem>
+            }
+        </MudSelect>
+    </div>
+    <div style="width: 14rem">
+        <MudSelect T="string" Value="Subject" ValueChanged="FilterBySubjectAsync" Label="@L["ActivitySubject"]" Clearable="true" Dense="true"
+                   ToStringFunc="@(subject => subject is null ? "" : L[$"ActivitySubject_{subject}"])">
+            @foreach (var subject in Names.ActivitySubjects)
+            {
+                <MudSelectItem Value="@subject">@L[$"ActivitySubject_{subject}"]</MudSelectItem>
+            }
+        </MudSelect>
+    </div>
+    <div style="width: 17rem">
+        <MudDateRangePicker DateRange="_range" DateRangeChanged="FilterByPeriodAsync" Label="@L["Period"]" DateFormat="yyyy-MM-dd"
+                            AutoClose="true" Clearable="true" />
+    </div>
+    <SearchField Text="@Search" Label="@L["ActivitySearch"]" OnSearch="SearchAsync" />
+</div>
+
+<MudTable @ref="_table" T="ActivityItem" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm" RowsPerPage="25">
+    <HeaderContent>
+        <MudTh>@L["Date"]</MudTh>
+        <MudTh>@L["StaffMember"]</MudTh>
+        <MudTh>@L["Action"]</MudTh>
+        <MudTh>@L["Details"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Date"]"><span class="ltr">@Display.Time(context.OccurredAtUtc)</span></MudTd>
+        <MudTd DataLabel="@L["StaffMember"]"><bdi>@context.StaffName</bdi></MudTd>
+        <MudTd DataLabel="@L["Action"]">
+            <div>@L[$"Activity_{context.Action}"] <ActivitySubject Item="context" /></div>
+        </MudTd>
+        <MudTd DataLabel="@L["Details"]"><div><ActivityDetails Items="context.Details" /></div></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<ActivityItem> _table = null!;
+    private IReadOnlyList<ActivityPerson> _people = [];
+    private DateRange? _range;
+
+    [SupplyParameterFromQuery] private int? Staff { get; set; }
+    [SupplyParameterFromQuery] private string? Subject { get; set; }
+    [SupplyParameterFromQuery] private string? Search { get; set; }
+
+    protected override async Task OnInitializedAsync() =>
+        _people = await LoadAsync(() => Api.ListActivityPeopleAsync()) ?? [];
+
+    private Task<TableData<ActivityItem>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) =>
+            Api.ListActivityAsync(Staff, Subject, Search, ToDay(_range?.Start), ToDay(_range?.End), page, perPage, ct));
+
+    private Task FilterByStaffAsync(int? staff)
+    {
+        Staff = staff;
+        return ReloadAsync();
+    }
+
+    private Task FilterBySubjectAsync(string? subject)
+    {
+        Subject = subject;
+        return ReloadAsync();
+    }
+
+    private Task FilterByPeriodAsync(DateRange? range)
+    {
+        _range = range;
+        return ReloadAsync();
+    }
+
+    private Task SearchAsync(string? text)
+    {
+        Search = text;
+        return ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+
+    private static DateOnly? ToDay(DateTime? date) => date is { } day ? DateOnly.FromDateTime(day) : null;
+}

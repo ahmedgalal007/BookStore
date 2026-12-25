@@ -181,7 +181,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 
 | Role | Can also |
 | --- | --- |
-| Administrator | Do everything, and manage staff accounts |
+| Administrator | Do everything, see the activity log, and manage staff accounts |
 | Manager | Do everything except manage staff accounts |
 | CatalogEditor | Change books, publishers and series |
 | Sales | Change customers and orders, open and cancel returns, see invoices |
@@ -201,6 +201,17 @@ dotnet user-secrets set "FirstAdministrator:Password" "a-long-first-password" --
 ```
 
 **Outside Development**, set `FirstAdministrator:Email` and `FirstAdministrator:Password` as secrets for the first start. They are used only while no account exists. Serve Admin over HTTPS, because its cookie needs it. If Admin runs in a container or on several servers, also [keep its data protection keys](https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview), or a restart signs everyone out.
+
+## Activity log
+
+Admin's Activity log shows what each member of staff did and when, with the old and new values of prices, stock, terms and settings. Filter it by person, subject and period, or search for a number or name: an order's number also finds its shipments and returns. Administrators and Managers can see it (`activity.view`).
+
+- An entry is saved together with the change it describes, so there is never one without the other. Refused actions leave no entry.
+- Entries are only ever added. Neither Admin nor the API can change or delete them, and nothing deletes old ones.
+- Passwords never get into it. For a customer's phone, email, address and tax details, it shows that they changed, but not the values.
+- Not logged: signing in and out, what customers do on the storefront, and what the system does by itself, such as sending e-receipts.
+
+A new command for staff needs a line in `StaffAction` in `BookStore.Infrastructure/Activity`, and a text in Admin's resources. A test fails until it has both. For a new field, add a line to `ActivityFields`.
 
 ## The template's sample
 

@@ -37,6 +37,9 @@ else
                 <MudButton Variant="Variant.Outlined" Href="@($"/invoices/{_order.InvoiceId}")">@L["Invoice"]</MudButton>
             </Can>
         }
+        <Can Do="@Permission.ActivityView">
+            <MudButton Variant="Variant.Outlined" Href="@($"/activity?search={_order.Number}")">@L["Activity"]</MudButton>
+        </Can>
         @if (_order.Status is "Pending" or "Confirmed")
         {
             <Can Do="@Permission.OrdersManage">

@@ -1248,4 +1248,178 @@
   <data name="Error_receipt.sign_in_failed" xml:space="preserve">
     <value>تعذّر الدخول إلى نظام المصلحة كنقطة بيع، ولم يُرسل شيء. راجع بيانات نقطة البيع أو حاول لاحقًا.</value>
   </data>
+  <data name="Activity" xml:space="preserve">
+    <value>سجل النشاط</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>الإجراء</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="StaffMember" xml:space="preserve">
+    <value>الموظف</value>
+  </data>
+  <data name="ActivitySubject" xml:space="preserve">
+    <value>يخص</value>
+  </data>
+  <data name="ActivitySearch" xml:space="preserve">
+    <value>الرقم أو الاسم</value>
+  </data>
+  <data name="ActivityChanged" xml:space="preserve">
+    <value>تم تغييره</value>
+  </data>
+  <data name="ActivityFrom" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="ActivityTo" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="ActivityEmpty" xml:space="preserve">
+    <value>فارغ</value>
+  </data>
+  <data name="ActivityYes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="ActivityNo" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="Shipment" xml:space="preserve">
+    <value>الشحنة</value>
+  </data>
+  <data name="Return" xml:space="preserve">
+    <value>المرتجع</value>
+  </data>
+  <data name="ActivitySubject_Order" xml:space="preserve">
+    <value>الطلبات والشحنات والمرتجعات</value>
+  </data>
+  <data name="ActivitySubject_Invoice" xml:space="preserve">
+    <value>الفواتير والمدفوعات</value>
+  </data>
+  <data name="ActivitySubject_Book" xml:space="preserve">
+    <value>الكتب والمخزون</value>
+  </data>
+  <data name="ActivitySubject_Publisher" xml:space="preserve">
+    <value>الناشرون ومستحقاتهم</value>
+  </data>
+  <data name="ActivitySubject_Customer" xml:space="preserve">
+    <value>العملاء</value>
+  </data>
+  <data name="ActivitySubject_ExchangeRate" xml:space="preserve">
+    <value>أسعار الصرف</value>
+  </data>
+  <data name="ActivitySubject_TaxSettings" xml:space="preserve">
+    <value>إعدادات الضرائب</value>
+  </data>
+  <data name="ActivitySubject_Staff" xml:space="preserve">
+    <value>حسابات الموظفين</value>
+  </data>
+  <data name="Activity_order.created" xml:space="preserve">
+    <value>أنشأ الطلب</value>
+  </data>
+  <data name="Activity_order.confirmed" xml:space="preserve">
+    <value>أكّد الطلب</value>
+  </data>
+  <data name="Activity_order.cancelled" xml:space="preserve">
+    <value>ألغى الطلب</value>
+  </data>
+  <data name="Activity_shipment.prepared" xml:space="preserve">
+    <value>جهّز شحنة للطلب</value>
+  </data>
+  <data name="Activity_shipment.shipped" xml:space="preserve">
+    <value>شحن طردًا من الطلب</value>
+  </data>
+  <data name="Activity_shipment.delivered" xml:space="preserve">
+    <value>سجّل تسليم طرد من الطلب</value>
+  </data>
+  <data name="Activity_shipment.cancelled" xml:space="preserve">
+    <value>ألغى شحنة من الطلب</value>
+  </data>
+  <data name="Activity_return.opened" xml:space="preserve">
+    <value>فتح مرتجعًا للطلب</value>
+  </data>
+  <data name="Activity_return.received" xml:space="preserve">
+    <value>استلم مرتجعًا من الطلب</value>
+  </data>
+  <data name="Activity_return.cancelled" xml:space="preserve">
+    <value>ألغى مرتجعًا من الطلب</value>
+  </data>
+  <data name="Activity_credit_note.sent" xml:space="preserve">
+    <value>أرسل إشعار الخصم لمرتجع من الطلب</value>
+  </data>
+  <data name="Activity_credit_note.cancelled" xml:space="preserve">
+    <value>طلب إلغاء إشعار الخصم لمرتجع من الطلب</value>
+  </data>
+  <data name="Activity_return_receipt.sent" xml:space="preserve">
+    <value>أرسل الإيصال الإلكتروني لمرتجع من الطلب</value>
+  </data>
+  <data name="Activity_payment.recorded" xml:space="preserve">
+    <value>سجّل دفعة على الفاتورة</value>
+  </data>
+  <data name="Activity_payment.refunded" xml:space="preserve">
+    <value>سجّل ردّ مبلغ على الفاتورة</value>
+  </data>
+  <data name="Activity_einvoice.sent" xml:space="preserve">
+    <value>أرسل الفاتورة الإلكترونية رقم</value>
+  </data>
+  <data name="Activity_einvoice.cancelled" xml:space="preserve">
+    <value>طلب إلغاء الفاتورة الإلكترونية رقم</value>
+  </data>
+  <data name="Activity_receipt.sent" xml:space="preserve">
+    <value>أرسل الإيصال الإلكتروني للفاتورة</value>
+  </data>
+  <data name="Activity_book.added" xml:space="preserve">
+    <value>أضاف الكتاب</value>
+  </data>
+  <data name="Activity_book.changed" xml:space="preserve">
+    <value>عدّل الكتاب</value>
+  </data>
+  <data name="Activity_stock.adjusted" xml:space="preserve">
+    <value>عدّل مخزون الكتاب</value>
+  </data>
+  <data name="Activity_publisher.added" xml:space="preserve">
+    <value>أضاف الناشر</value>
+  </data>
+  <data name="Activity_publisher.renamed" xml:space="preserve">
+    <value>غيّر اسم الناشر</value>
+  </data>
+  <data name="Activity_series.added" xml:space="preserve">
+    <value>أضاف سلسلة للناشر</value>
+  </data>
+  <data name="Activity_payout_terms.changed" xml:space="preserve">
+    <value>غيّر شروط محاسبة الناشر</value>
+  </data>
+  <data name="Activity_payout.recorded" xml:space="preserve">
+    <value>سجّل سدادًا للناشر</value>
+  </data>
+  <data name="Activity_payout.cancelled" xml:space="preserve">
+    <value>ألغى سدادًا للناشر</value>
+  </data>
+  <data name="Activity_customer.added" xml:space="preserve">
+    <value>أضاف العميل</value>
+  </data>
+  <data name="Activity_customer.changed" xml:space="preserve">
+    <value>عدّل بيانات العميل</value>
+  </data>
+  <data name="Activity_customer.tax_details_changed" xml:space="preserve">
+    <value>عدّل البيانات الضريبية للعميل</value>
+  </data>
+  <data name="Activity_exchange_rate.set" xml:space="preserve">
+    <value>حدّد سعر صرف</value>
+  </data>
+  <data name="Activity_tax_settings.changed" xml:space="preserve">
+    <value>عدّل إعدادات الضرائب</value>
+  </data>
+  <data name="Activity_staff.added" xml:space="preserve">
+    <value>أضاف الموظف</value>
+  </data>
+  <data name="Activity_staff.changed" xml:space="preserve">
+    <value>عدّل حساب الموظف</value>
+  </data>
+  <data name="Activity_staff.password_reset" xml:space="preserve">
+    <value>أعاد تعيين كلمة مرور الموظف</value>
+  </data>
+  <data name="Activity_staff.password_changed" xml:space="preserve">
+    <value>غيّر كلمة مروره:</value>
+  </data>
 </root>

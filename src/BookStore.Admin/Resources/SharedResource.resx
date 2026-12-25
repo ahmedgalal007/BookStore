@@ -1200,4 +1200,178 @@
   <data name="Error_receipt.sign_in_failed" xml:space="preserve">
     <value>Signing in to the tax authority as a point of sale failed. Nothing was sent. Check its credentials, or try again later.</value>
   </data>
+  <data name="Activity" xml:space="preserve">
+    <value>Activity log</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="StaffMember" xml:space="preserve">
+    <value>Staff member</value>
+  </data>
+  <data name="ActivitySubject" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="ActivitySearch" xml:space="preserve">
+    <value>Number or name</value>
+  </data>
+  <data name="ActivityChanged" xml:space="preserve">
+    <value>changed</value>
+  </data>
+  <data name="ActivityFrom" xml:space="preserve">
+    <value>from</value>
+  </data>
+  <data name="ActivityTo" xml:space="preserve">
+    <value>to</value>
+  </data>
+  <data name="ActivityEmpty" xml:space="preserve">
+    <value>empty</value>
+  </data>
+  <data name="ActivityYes" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="ActivityNo" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="Shipment" xml:space="preserve">
+    <value>Shipment</value>
+  </data>
+  <data name="Return" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="ActivitySubject_Order" xml:space="preserve">
+    <value>Orders, shipments and returns</value>
+  </data>
+  <data name="ActivitySubject_Invoice" xml:space="preserve">
+    <value>Invoices and payments</value>
+  </data>
+  <data name="ActivitySubject_Book" xml:space="preserve">
+    <value>Books and stock</value>
+  </data>
+  <data name="ActivitySubject_Publisher" xml:space="preserve">
+    <value>Publishers and payouts</value>
+  </data>
+  <data name="ActivitySubject_Customer" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="ActivitySubject_ExchangeRate" xml:space="preserve">
+    <value>Exchange rates</value>
+  </data>
+  <data name="ActivitySubject_TaxSettings" xml:space="preserve">
+    <value>Tax settings</value>
+  </data>
+  <data name="ActivitySubject_Staff" xml:space="preserve">
+    <value>Staff accounts</value>
+  </data>
+  <data name="Activity_order.created" xml:space="preserve">
+    <value>Created order</value>
+  </data>
+  <data name="Activity_order.confirmed" xml:space="preserve">
+    <value>Confirmed order</value>
+  </data>
+  <data name="Activity_order.cancelled" xml:space="preserve">
+    <value>Cancelled order</value>
+  </data>
+  <data name="Activity_shipment.prepared" xml:space="preserve">
+    <value>Prepared a shipment for order</value>
+  </data>
+  <data name="Activity_shipment.shipped" xml:space="preserve">
+    <value>Shipped a parcel of order</value>
+  </data>
+  <data name="Activity_shipment.delivered" xml:space="preserve">
+    <value>Marked a parcel as delivered for order</value>
+  </data>
+  <data name="Activity_shipment.cancelled" xml:space="preserve">
+    <value>Cancelled a shipment of order</value>
+  </data>
+  <data name="Activity_return.opened" xml:space="preserve">
+    <value>Opened a return for order</value>
+  </data>
+  <data name="Activity_return.received" xml:space="preserve">
+    <value>Received a return of order</value>
+  </data>
+  <data name="Activity_return.cancelled" xml:space="preserve">
+    <value>Cancelled a return of order</value>
+  </data>
+  <data name="Activity_credit_note.sent" xml:space="preserve">
+    <value>Sent the credit note for a return of order</value>
+  </data>
+  <data name="Activity_credit_note.cancelled" xml:space="preserve">
+    <value>Asked to cancel the credit note for a return of order</value>
+  </data>
+  <data name="Activity_return_receipt.sent" xml:space="preserve">
+    <value>Sent the e-receipt for a return of order</value>
+  </data>
+  <data name="Activity_payment.recorded" xml:space="preserve">
+    <value>Recorded a payment on invoice</value>
+  </data>
+  <data name="Activity_payment.refunded" xml:space="preserve">
+    <value>Recorded a refund on invoice</value>
+  </data>
+  <data name="Activity_einvoice.sent" xml:space="preserve">
+    <value>Sent the e-invoice of</value>
+  </data>
+  <data name="Activity_einvoice.cancelled" xml:space="preserve">
+    <value>Asked to cancel the e-invoice of</value>
+  </data>
+  <data name="Activity_receipt.sent" xml:space="preserve">
+    <value>Sent the e-receipt of invoice</value>
+  </data>
+  <data name="Activity_book.added" xml:space="preserve">
+    <value>Added book</value>
+  </data>
+  <data name="Activity_book.changed" xml:space="preserve">
+    <value>Changed book</value>
+  </data>
+  <data name="Activity_stock.adjusted" xml:space="preserve">
+    <value>Adjusted the stock of</value>
+  </data>
+  <data name="Activity_publisher.added" xml:space="preserve">
+    <value>Added publisher</value>
+  </data>
+  <data name="Activity_publisher.renamed" xml:space="preserve">
+    <value>Renamed publisher</value>
+  </data>
+  <data name="Activity_series.added" xml:space="preserve">
+    <value>Added a series of</value>
+  </data>
+  <data name="Activity_payout_terms.changed" xml:space="preserve">
+    <value>Changed the payout terms of</value>
+  </data>
+  <data name="Activity_payout.recorded" xml:space="preserve">
+    <value>Recorded a payout to</value>
+  </data>
+  <data name="Activity_payout.cancelled" xml:space="preserve">
+    <value>Cancelled a payout to</value>
+  </data>
+  <data name="Activity_customer.added" xml:space="preserve">
+    <value>Added customer</value>
+  </data>
+  <data name="Activity_customer.changed" xml:space="preserve">
+    <value>Changed customer</value>
+  </data>
+  <data name="Activity_customer.tax_details_changed" xml:space="preserve">
+    <value>Changed the tax details of</value>
+  </data>
+  <data name="Activity_exchange_rate.set" xml:space="preserve">
+    <value>Set the exchange rate of</value>
+  </data>
+  <data name="Activity_tax_settings.changed" xml:space="preserve">
+    <value>Changed the tax settings</value>
+  </data>
+  <data name="Activity_staff.added" xml:space="preserve">
+    <value>Added staff member</value>
+  </data>
+  <data name="Activity_staff.changed" xml:space="preserve">
+    <value>Changed the account of</value>
+  </data>
+  <data name="Activity_staff.password_reset" xml:space="preserve">
+    <value>Reset the password of</value>
+  </data>
+  <data name="Activity_staff.password_changed" xml:space="preserve">
+    <value>Changed their own password:</value>
+  </data>
 </root>

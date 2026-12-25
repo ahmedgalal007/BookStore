@@ -114,6 +114,15 @@ public record SignedIn(string Token, CurrentStaff Staff);
 
 public record StaffMember(int Id, string Name, string Email, IReadOnlyList<string> Roles, bool IsActive);
 
+/// <summary>One thing that a member of staff did. Its texts are "Activity_" and the action's name.</summary>
+public record ActivityItem(long Id, DateTime OccurredAtUtc, int StaffId, string StaffName, string Action, string Subject,
+  int? SubjectId, string SubjectText, IReadOnlyList<ActivityDetail> Details);
+
+/// <summary>Both values are null when the API only says that the field changed.</summary>
+public record ActivityDetail(string Field, string? From, string? To);
+
+public record ActivityPerson(int Id, string Name);
+
 public class StaffInput
 {
   public string Name { get; set; } = "";
@@ -196,6 +205,8 @@ public static class Names
   public static readonly string[] ShareBases = ["SalePrice", "CoverPrice"];
   public static readonly string[] StaffRoles =
     ["Administrator", "Manager", "CatalogEditor", "Sales", "Warehouse", "Accountant"];
+  public static readonly string[] ActivitySubjects =
+    ["Order", "Invoice", "Book", "Publisher", "Customer", "ExchangeRate", "TaxSettings", "Staff"];
   public static readonly string[] OrderStatuses =
     ["Pending", "Confirmed", "PartiallyShipped", "Shipped", "Delivered", "Cancelled"];
   public static readonly string[] ShipmentStatuses = ["Preparing", "Shipped", "Delivered", "Cancelled"];

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using BookStore.Infrastructure.Eta;
+using BookStore.UseCases.Activity;
 using BookStore.UseCases.Customers;
 using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
@@ -132,6 +133,11 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
     (await GetInvoiceAsync(invoiceId)).ElectronicInvoice!.Status.ShouldBe("Cancelled");
     await PostAsync($"/Orders/{orderId}/Cancel");
     (await ErrorOfAsync(await _client.PostAsync(url, null, _ct))).ShouldBe("invoice.void");
+
+    // Neither checking the status nor the attempts that were turned down are in the activity log.
+    var activity = await GetAsync<BookStore.UseCases.PagedResult<ActivityDto>>($"/Activity?search={NumberOf(invoiceId)}");
+    activity.Items.Select(e => (e.Action, e.Details.SingleOrDefault()?.To))
+      .ShouldBe([("einvoice.cancelled", "بيانات خاطئة"), ("einvoice.sent", null)]);
   }
 
   [Fact]

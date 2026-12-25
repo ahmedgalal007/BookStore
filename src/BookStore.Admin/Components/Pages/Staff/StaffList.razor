@@ -32,6 +32,7 @@
         <MudTd>
             <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditAsync(context)">@L["Edit"]</MudButton>
             <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => ResetPasswordAsync(context)">@L["ResetPassword"]</MudButton>
+            <MudButton Size="Size.Small" Href="@($"/activity?staff={context.Id}")">@L["Activity"]</MudButton>
         </MudTd>
     </RowTemplate>
     <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
