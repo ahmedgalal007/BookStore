@@ -1,0 +1,176 @@
+@page "/payouts/{Id:int}"
+@attribute [Authorize(Policy = Permission.PayoutsManage)]
+@inherits StorePage
+@inject IJSRuntime JS
+
+<PageTitle>@(_statement?.Publisher.PublisherName ?? L["PublisherStatement"])</PageTitle>
+
+@if (_statement is null)
+{
+    <MudText>@(_loaded ? L["NothingFound"] : L["Loading"])</MudText>
+}
+else
+{
+    <div class="page-header">
+        <MudText Typo="Typo.h5" HtmlTag="h1">@L["PublisherStatement"]: <bdi>@_statement.Publisher.PublisherName</bdi></MudText>
+        <div class="no-print d-flex flex-wrap gap-2">
+            @if (_statement.Publisher.Balance > 0)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="RecordAsync">@L["RecordPayout"]</MudButton>
+            }
+            <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="EditTermsAsync">@L["EditPayoutTerms"]</MudButton>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print" OnClick="PrintAsync">@L["Print"]</MudButton>
+        </div>
+    </div>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="6" md="3"><StatCard Label="@L["OwedToPublisher"]" Value="@Money(_statement.Publisher.Balance)" /></MudItem>
+        <MudItem xs="6" md="3"><StatCard Label="@L["DueNow"]" Value="@Money(_statement.Publisher.Due)" /></MudItem>
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Style="height: 100%">
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">@L["PayoutTerms"]</MudText>
+                <MudText>@L["PayoutTermsText", Display.Number(_statement.Terms.SharePercent), L[$"ShareBasis_{_statement.Terms.ShareBasis}"], _statement.Terms.PaymentDays]</MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudDateRangePicker DateRange="_range" DateRangeChanged="SetRangeAsync" Label="@L["Period"]" DateFormat="yyyy-MM-dd" AutoClose="true"
+                                Style="max-width: 20rem" />
+        </MudItem>
+
+        <MudItem xs="12" md="8">
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Books"]</MudText>
+            <MudTable Items="_statement.Books" Breakpoint="Breakpoint.Sm">
+                <HeaderContent>
+                    <MudTh>@L["Book"]</MudTh>
+                    <MudTh>@L["CopiesSold"]</MudTh>
+                    <MudTh>@L["CopiesReturned"]</MudTh>
+                    <MudTh>@L["PublisherShare"]</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Book"]"><bdi>@context.Title</bdi></MudTd>
+                    <MudTd DataLabel="@L["CopiesSold"]">@Display.Number(context.CopiesSold)</MudTd>
+                    <MudTd DataLabel="@L["CopiesReturned"]">@Display.Number(context.CopiesReturned)</MudTd>
+                    <MudTd DataLabel="@L["PublisherShare"]"><span class="ltr">@Money(context.Amount)</span></MudTd>
+                </RowTemplate>
+                <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+            </MudTable>
+
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="mt-6 mb-2">@L["Payments"]</MudText>
+            <MudTable Items="_statement.Payouts" Breakpoint="Breakpoint.Sm">
+                <HeaderContent>
+                    <MudTh>@L["Date"]</MudTh>
+                    <MudTh>@L["PaymentMethod"]</MudTh>
+                    <MudTh>@L["Reference"]</MudTh>
+                    <MudTh>@L["Amount"]</MudTh>
+                    <MudTh></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Date"]"><span class="ltr">@context.PaidOn.ToString("O")</span></MudTd>
+                    <MudTd DataLabel="@L["PaymentMethod"]">@L[$"PaymentMethod_{context.Method}"]</MudTd>
+                    <MudTd DataLabel="@L["Reference"]"><bdi>@context.Reference</bdi></MudTd>
+                    <MudTd DataLabel="@L["Amount"]"><span class="ltr">@Money(context.Amount)</span></MudTd>
+                    <MudTd>
+                        @if (context.IsCancelled)
+                        {
+                            <StatusChip Kind="Payout" Status="Cancelled" />
+                        }
+                        else
+                        {
+                            <MudButton Class="no-print" Size="Size.Small" Disabled="Busy" OnClick="() => CancelAsync(context)">@L["CancelPayout"]</MudButton>
+                        }
+                    </MudTd>
+                </RowTemplate>
+                <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+            </MudTable>
+        </MudItem>
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4">
+                <dl class="details">
+                    <dt>@L["OpeningBalance"]</dt><dd><span class="ltr">@Money(_statement.OpeningBalance)</span></dd>
+                    <dt>@L["ShareOfSales"]</dt><dd><span class="ltr">@Money(_statement.Sold)</span></dd>
+                    <dt>@L["ShareOfReturns"]</dt><dd><span class="ltr">@Money(-_statement.Returned)</span></dd>
+                    <dt>@L["Paid"]</dt><dd><span class="ltr">@Money(-_statement.Paid)</span></dd>
+                    <dt class="total">@L["ClosingBalance"]</dt><dd class="total"><span class="ltr">@Money(_statement.ClosingBalance)</span></dd>
+                </dl>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private DateRange _range = new(new DateTime(Display.Today.Year, Display.Today.Month, 1), Display.Today);
+    private PublisherStatement? _statement;
+    private bool _loaded;
+
+    [Parameter] public int Id { get; set; }
+
+    protected override Task OnParametersSetAsync() => ReloadAsync();
+
+    private string Money(decimal amount) => Display.Money(amount, _statement!.Publisher.Currency);
+
+    private async Task SetRangeAsync(DateRange? range)
+    {
+        if (range is not { Start: not null, End: not null }) return;
+
+        _range = range;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        _statement = await LoadAsync(() => Api.GetPublisherStatementAsync(Id,
+            DateOnly.FromDateTime(_range.Start!.Value), DateOnly.FromDateTime(_range.End!.Value)));
+        _loaded = true;
+    }
+
+    private async Task PrintAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("print");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The user left the page, so there is nothing to print.
+        }
+    }
+
+    private async Task RecordAsync()
+    {
+        var publisher = _statement!.Publisher;
+        var input = await AskAsync<PayoutDialog, PayoutInput>(L["RecordPayout"], new()
+        {
+            { d => d.Amount, publisher.Due > 0 ? publisher.Due : publisher.Balance },
+            { d => d.MaxAmount, publisher.Balance },
+            { d => d.Currency, publisher.Currency }
+        });
+        if (input is null) return;
+
+        await RunAsync(() => Api.RecordPayoutAsync(Id, input), "PayoutRecorded");
+        await ReloadAsync();
+    }
+
+    private async Task EditTermsAsync()
+    {
+        var terms = _statement!.Terms;
+        var input = await AskAsync<PayoutTermsDialog, PayoutTerms>(L["EditPayoutTerms"], new()
+        {
+            { d => d.SharePercent, terms.SharePercent },
+            { d => d.ShareBasis, terms.ShareBasis },
+            { d => d.PaymentDays, terms.PaymentDays }
+        });
+        if (input is null) return;
+
+        await RunAsync(() => Api.SetPayoutTermsAsync(Id, input), "Saved");
+        await ReloadAsync();
+    }
+
+    private async Task CancelAsync(Payout payout)
+    {
+        if (!await ConfirmAsync("CancelPayoutQuestion", "CancelPayout")) return;
+
+        await RunAsync(() => Api.CancelPayoutAsync(payout.Id), "PayoutCancelled");
+        await ReloadAsync();
+    }
+}

@@ -1,0 +1,26 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => new PayoutInput(Amount!.Value, _method, _reference, DateOnly.FromDateTime(_paidOn!.Value))">
+    <MudNumericField @bind-Value="Amount" Label="@($"{L["Amount"]} ({Currency})")" Format="0.##" Min="0.01m" Max="MaxAmount" Required="true"
+                     RequiredError="@L["Required"]" HideSpinButtons="true" Culture="CultureInfo.InvariantCulture" />
+    <MudDatePicker @bind-Date="_paidOn" Label="@L["PaidOn"]" DateFormat="yyyy-MM-dd" MaxDate="Display.Today" AutoClose="true" Required="true"
+                   RequiredError="@L["Required"]" />
+    <MudSelect @bind-Value="_method" Label="@L["PaymentMethod"]" ToStringFunc="@(method => L[$"PaymentMethod_{method}"])">
+        @foreach (var method in Names.PaymentMethods)
+        {
+            <MudSelectItem Value="@method">@L[$"PaymentMethod_{method}"]</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField @bind-Value="_reference" Label="@L["Reference"]" MaxLength="100" />
+</FormDialog>
+
+@code {
+    private DateTime? _paidOn = Display.Today;
+    private string _method = "BankTransfer";
+    private string? _reference;
+
+    [Parameter] public decimal? Amount { get; set; }
+    [Parameter] public decimal MaxAmount { get; set; }
+    [Parameter] public string Currency { get; set; } = "";
+}

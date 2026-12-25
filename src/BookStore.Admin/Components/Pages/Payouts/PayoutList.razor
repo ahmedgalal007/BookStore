@@ -1,0 +1,44 @@
+@page "/payouts"
+@attribute [Authorize(Policy = Permission.PayoutsManage)]
+@inherits StorePage
+
+<PageTitle>@L["Payouts"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Payouts"]</MudText>
+    <SearchField OnSearch="SearchAsync" />
+</div>
+
+<MudTable @ref="_table" T="PublisherBalance" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Publisher"]</MudTh>
+        <MudTh>@L["PublisherShare"]</MudTh>
+        <MudTh>@L["Paid"]</MudTh>
+        <MudTh>@L["OwedToPublisher"]</MudTh>
+        <MudTh>@L["DueNow"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Publisher"]"><MudLink Href="@($"/payouts/{context.PublisherId}")"><bdi>@context.PublisherName</bdi></MudLink></MudTd>
+        <MudTd DataLabel="@L["PublisherShare"]"><span class="ltr">@Display.Money(context.Earned, context.Currency)</span></MudTd>
+        <MudTd DataLabel="@L["Paid"]"><span class="ltr">@Display.Money(context.Paid, context.Currency)</span></MudTd>
+        <MudTd DataLabel="@L["OwedToPublisher"]"><span class="ltr">@Display.Money(context.Balance, context.Currency)</span></MudTd>
+        <MudTd DataLabel="@L["DueNow"]"><strong class="ltr">@Display.Money(context.Due, context.Currency)</strong></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<PublisherBalance> _table = null!;
+    private string? _search;
+
+    private Task<TableData<PublisherBalance>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListPublisherBalancesAsync(_search, page, perPage, ct));
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+}

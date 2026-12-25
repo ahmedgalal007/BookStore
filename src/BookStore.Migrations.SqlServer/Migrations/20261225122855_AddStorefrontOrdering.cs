@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BookStore.Migrations.SqlServer.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225122130_AddStorefrontOrdering : Migration
+public partial class _20261225122855_AddStorefrontOrdering : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

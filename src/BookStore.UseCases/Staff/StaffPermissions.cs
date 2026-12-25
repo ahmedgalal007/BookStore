@@ -14,5 +14,8 @@ public static class StaffPermissions
   public const string PaymentsManage = "payments.manage";
   public const string SalesView = "sales.view";
   public const string ExchangeRatesManage = "exchange_rates.manage";
+
+  /// <summary>See what publishers are owed, set their share, and record what they were paid.</summary>
+  public const string PayoutsManage = "payouts.manage";
   public const string StaffManage = "staff.manage";
 }
