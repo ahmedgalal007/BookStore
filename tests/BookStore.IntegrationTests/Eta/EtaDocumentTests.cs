@@ -70,7 +70,7 @@ public class EtaDocumentTests
     message.Version.ShouldBe(3);
     var decoded = new SignedCms();
     decoded.Decode(Convert.FromBase64String(signature));
-    decoded.Detached.ShouldBeTrue();
+    decoded.ContentInfo.Content.ShouldBeEmpty();
     decoded.ContentInfo.ContentType.Value.ShouldBe("1.2.840.113549.1.7.5");
     message.Certificates.Count.ShouldBe(1);
     var signer = message.SignerInfos.Cast<SignerInfo>().Single();

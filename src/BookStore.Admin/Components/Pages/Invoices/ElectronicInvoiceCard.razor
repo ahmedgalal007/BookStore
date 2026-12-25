@@ -29,7 +29,7 @@
                 <dt>@L["SentAt"]</dt><dd><span class="ltr">@Display.Time(Document.SentAtUtc)</span></dd>
                 @if (Document.Uuid is not null)
                 {
-                    <dt>@L["Uuid"]</dt><dd><span class="ltr" style="overflow-wrap: anywhere">@Document.Uuid</span></dd>
+                    <dt>@L["Uuid"]</dt><dd><span class="ltr" style="white-space: normal; overflow-wrap: anywhere">@Document.Uuid</span></dd>
                 }
                 @if (Document.CancelReason is not null)
                 {
