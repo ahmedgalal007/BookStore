@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+@inject IStringLocalizer<SharedResource> L
+@inject NavigationManager Navigation
+
+<header class="topbar">
+    <a class="brand" href="/">@L["AppName"]</a>
+    <nav>
+        <NavLink href="/" Match="NavLinkMatch.All">@L["Home"]</NavLink>
+        <NavLink href="/contributors">@L["Contributors"]</NavLink>
+    </nav>
+    <a class="language" href="@SwitchLanguageUrl" data-enhance-nav="false">@L["SwitchLanguage"]</a>
+</header>
+
+<main>
+    @Body
+</main>
+
+<div id="blazor-error-ui" data-nosnippet>
+    @L["UnhandledError"]
+    <a href="." class="reload">@L["Reload"]</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private string SwitchLanguageUrl =>
+        $"/culture/{L["SwitchLanguageCulture"]}?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+}
