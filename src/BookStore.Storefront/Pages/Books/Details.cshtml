@@ -1,0 +1,60 @@
+@page "/books/{id:int:min(1)}"
+@model BookStore.Storefront.Pages.Books.DetailsModel
+@{
+    var book = Model.Book;
+    ViewData["Title"] = book.Title;
+    ViewData["Description"] = string.Join(" - ", new[] { book.Title, book.Author, book.PublisherName }.OfType<string>());
+}
+
+<article class="book-page">
+    <span class="cover" aria-hidden="true"><bdi>@book.Title</bdi></span>
+    <div>
+        <h1><bdi>@book.Title</bdi></h1>
+        <dl class="details">
+            @if (book.Author is not null)
+            {
+                <dt>@L["Author"]</dt><dd><bdi>@book.Author</bdi></dd>
+            }
+            <dt>@L["Publisher"]</dt>
+            <dd><a asp-page="/Index" asp-route-publisherId="@book.PublisherId"><bdi>@book.PublisherName</bdi></a></dd>
+            @if (book.SeriesId is not null)
+            {
+                <dt>@L["Series"]</dt>
+                <dd>
+                    <a asp-page="/Index" asp-route-seriesId="@book.SeriesId"><bdi>@book.SeriesName</bdi></a>
+                    @if (book.NumberInSeries is not null)
+                    {
+                        <span>(@book.NumberInSeries)</span>
+                    }
+                </dd>
+            }
+            @if (book.Isbn is not null)
+            {
+                <dt>ISBN</dt><dd><span class="ltr">@book.Isbn</span></dd>
+            }
+        </dl>
+
+        @if (book.Price is { } price)
+        {
+            <p class="price price-large">@Display.Money(price, book.Currency)</p>
+        }
+        @if (book.Price is null)
+        {
+            <p>@L["PriceOnRequest"]</p>
+        }
+        else if (!book.IsInStock)
+        {
+            <p>@L["OutOfStock"]</p>
+        }
+        else
+        {
+            <form method="post" asp-page="/Cart" asp-page-handler="Add" class="add-form">
+                <input type="hidden" name="bookId" value="@book.Id" />
+                <input type="hidden" name="returnUrl" value="@HttpContext.Request.Path" />
+                <label for="quantity">@L["Quantity"]</label>
+                <input id="quantity" class="form-control quantity" type="number" inputmode="numeric" name="quantity" value="1" min="1" max="@Cart.MaxQuantity" required />
+                <button class="btn btn-primary">@L["AddToCart"]</button>
+            </form>
+        }
+    </div>
+</article>

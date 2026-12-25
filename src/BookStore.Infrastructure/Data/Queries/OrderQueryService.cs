@@ -33,7 +33,8 @@ public class OrderQueryService(AppDbContext db) : IOrderQueryService
     var order = await db.Orders.AsNoTracking().SingleOrDefaultAsync(o => o.Id == orderId, ct);
     if (order is null) return null;
 
-    var customerName = await db.Customers.Where(c => c.Id == order.CustomerId).Select(c => c.Name).SingleAsync(ct);
+    var customer = await db.Customers.Where(c => c.Id == order.CustomerId).Select(c => new { c.Name, c.Phone })
+      .SingleAsync(ct);
     var invoiceId = await db.Invoices.Where(i => i.OrderId == orderId).Select(i => (int?)i.Id.Value)
       .SingleOrDefaultAsync(ct);
     var shipments = await db.Shipments.AsNoTracking().Where(s => s.OrderId == orderId)
@@ -45,7 +46,8 @@ public class OrderQueryService(AppDbContext db) : IOrderQueryService
       order.Id.Value,
       DocumentNumber.ForOrder(order.Id.Value),
       order.CustomerId.Value,
-      customerName,
+      customer.Name,
+      customer.Phone,
       order.Status.Name,
       order.CreatedAtUtc,
       order.Currency.Name,
@@ -60,7 +62,14 @@ public class OrderQueryService(AppDbContext db) : IOrderQueryService
       invoiceId,
       order.Lines.Select(l => new OrderLineDto(l.BookId.Value, l.Title, l.UnitPrice, l.Quantity, l.Total,
         l.Vat, l.AllocatedQuantity, l.ShippedQuantity, l.DeliveredQuantity, l.QuantityInReturns)).ToList(),
-      shipments.Select(s => ShipmentQueryService.ToDto(s, order, customerName)).ToList(),
-      returns.Select(r => ReturnQueryService.ToDto(r, order, customerName)).ToList());
+      shipments.Select(s => ShipmentQueryService.ToDto(s, order, customer.Name)).ToList(),
+      returns.Select(r => ReturnQueryService.ToDto(r, order, customer.Name)).ToList());
+  }
+
+  public async Task<OrderId?> FindByCheckoutAsync(CustomerId customerId, Guid checkoutId, CancellationToken ct)
+  {
+    var order = await db.Orders.AsNoTracking()
+      .SingleOrDefaultAsync(o => o.CheckoutId == checkoutId && o.CustomerId == customerId, ct);
+    return order?.Id;
   }
 }

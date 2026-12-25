@@ -1,0 +1,23 @@
+@model (int Page, int TotalPages)
+@{
+    string LinkTo(int page)
+    {
+        var query = Context.Request.Query.Where(q => q.Key != "p")
+            .Append(new("p", page.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        return Context.Request.Path + QueryString.Create(query);
+    }
+}
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="@L["Pages"]">
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-outline-primary" rel="prev" href="@LinkTo(Model.Page - 1)">@L["Previous"]</a>
+        }
+        <span>@L["PageOf", Model.Page, Model.TotalPages]</span>
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a class="btn btn-outline-primary" rel="next" href="@LinkTo(Model.Page + 1)">@L["Next"]</a>
+        }
+    </nav>
+}

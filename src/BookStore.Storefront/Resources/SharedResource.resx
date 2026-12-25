@@ -15,9 +15,6 @@
   <data name="AppName" xml:space="preserve">
     <value>BookStore</value>
   </data>
-  <data name="Home" xml:space="preserve">
-    <value>Home</value>
-  </data>
   <data name="Welcome" xml:space="preserve">
     <value>Welcome to BookStore</value>
   </data>
@@ -32,5 +29,374 @@
   </data>
   <data name="SwitchLanguageCulture" xml:space="preserve">
     <value>ar-EG</value>
+  </data>
+  <data name="Books" xml:space="preserve">
+    <value>Books</value>
+  </data>
+  <data name="Cart" xml:space="preserve">
+    <value>Cart</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Title, author or ISBN</value>
+  </data>
+  <data name="ShowAllBooks" xml:space="preserve">
+    <value>Show all books</value>
+  </data>
+  <data name="NoBooksFound" xml:space="preserve">
+    <value>No books were found.</value>
+  </data>
+  <data name="BackToBooks" xml:space="preserve">
+    <value>Browse the books</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="AddToCart" xml:space="preserve">
+    <value>Add to cart</value>
+  </data>
+  <data name="AddedToCart" xml:space="preserve">
+    <value>Added to your cart.</value>
+  </data>
+  <data name="CartIsFull" xml:space="preserve">
+    <value>The cart can hold {0} different books. Order these first.</value>
+  </data>
+  <data name="CartIsEmpty" xml:space="preserve">
+    <value>Your cart is empty.</value>
+  </data>
+  <data name="OutOfStock" xml:space="preserve">
+    <value>Out of stock</value>
+  </data>
+  <data name="PriceOnRequest" xml:space="preserve">
+    <value>Not sold in this currency</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="PageOf" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="Series" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="UnknownBook" xml:space="preserve">
+    <value>This book is gone</value>
+  </data>
+  <data name="OnlySomeAvailable" xml:space="preserve">
+    <value>Only {0} available. Lower the quantity.</value>
+  </data>
+  <data name="CartProblem_book.insufficient_stock" xml:space="preserve">
+    <value>Out of stock. Remove it to continue.</value>
+  </data>
+  <data name="CartProblem_order.book_not_sold" xml:space="preserve">
+    <value>No longer sold. Remove it to continue.</value>
+  </data>
+  <data name="CartProblem_book.not_found" xml:space="preserve">
+    <value>No longer sold. Remove it to continue.</value>
+  </data>
+  <data name="CartProblem_currency.no_rate" xml:space="preserve">
+    <value>Not sold in this currency. Choose another currency or remove it.</value>
+  </data>
+  <data name="FixCartFirst" xml:space="preserve">
+    <value>Fix the marked books to continue.</value>
+  </data>
+  <data name="YourDiscount" xml:space="preserve">
+    <value>Your discount</value>
+  </data>
+  <data name="BooksAfterDiscount" xml:space="preserve">
+    <value>Books after discount</value>
+  </data>
+  <data name="Shipping" xml:space="preserve">
+    <value>Shipping</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Checkout" xml:space="preserve">
+    <value>Checkout</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Delivery address</value>
+  </data>
+  <data name="AddressHelp" xml:space="preserve">
+    <value>Country, city, street, building and floor</value>
+  </data>
+  <data name="NotesOptional" xml:space="preserve">
+    <value>Notes (optional)</value>
+  </data>
+  <data name="PaymentNote" xml:space="preserve">
+    <value>You pay nothing now. You pay when you receive the books, or as agreed with us.</value>
+  </data>
+  <data name="PlaceOrder" xml:space="preserve">
+    <value>Place order</value>
+  </data>
+  <data name="OrderPlaced" xml:space="preserve">
+    <value>We received your order. Thank you!</value>
+  </data>
+  <data name="MyOrders" xml:space="preserve">
+    <value>My orders</value>
+  </data>
+  <data name="NoOrders" xml:space="preserve">
+    <value>You have no orders yet.</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="OrderStatus_Pending" xml:space="preserve">
+    <value>Waiting for confirmation</value>
+  </data>
+  <data name="OrderStatus_Confirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="OrderStatus_PartiallyShipped" xml:space="preserve">
+    <value>Partly shipped</value>
+  </data>
+  <data name="OrderStatus_Shipped" xml:space="preserve">
+    <value>Shipped</value>
+  </data>
+  <data name="OrderStatus_Delivered" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="OrderStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="OrderNext_Pending" xml:space="preserve">
+    <value>We are checking your order. You can still cancel it.</value>
+  </data>
+  <data name="OrderNext_Confirmed" xml:space="preserve">
+    <value>We are preparing your books. To change the order, contact us.</value>
+  </data>
+  <data name="OrderNext_PartiallyShipped" xml:space="preserve">
+    <value>Some of your books are on their way. The rest will follow.</value>
+  </data>
+  <data name="OrderNext_Shipped" xml:space="preserve">
+    <value>Your books are on their way.</value>
+  </data>
+  <data name="OrderNext_Delivered" xml:space="preserve">
+    <value>Your books were delivered. Enjoy reading!</value>
+  </data>
+  <data name="OrderNext_Cancelled" xml:space="preserve">
+    <value>This order was cancelled.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Shipment" xml:space="preserve">
+    <value>Shipment</value>
+  </data>
+  <data name="Carrier" xml:space="preserve">
+    <value>Carrier</value>
+  </data>
+  <data name="TrackingNumber" xml:space="preserve">
+    <value>Tracking number</value>
+  </data>
+  <data name="ShippedOn" xml:space="preserve">
+    <value>Shipped on</value>
+  </data>
+  <data name="DeliveredOn" xml:space="preserve">
+    <value>Delivered on</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="ToPay" xml:space="preserve">
+    <value>Still to pay</value>
+  </data>
+  <data name="CancelOrder" xml:space="preserve">
+    <value>Cancel order</value>
+  </data>
+  <data name="CancelOrderQuestion" xml:space="preserve">
+    <value>Cancel this order?</value>
+  </data>
+  <data name="OrderCancelled" xml:space="preserve">
+    <value>The order was cancelled.</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Create an account</value>
+  </data>
+  <data name="NoAccountYet" xml:space="preserve">
+    <value>No account yet?</value>
+  </data>
+  <data name="HaveAccount" xml:space="preserve">
+    <value>Already have an account?</value>
+  </data>
+  <data name="MyAccount" xml:space="preserve">
+    <value>My account</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="CustomerType" xml:space="preserve">
+    <value>I am buying for</value>
+  </data>
+  <data name="CustomerType_Individual" xml:space="preserve">
+    <value>Myself</value>
+  </data>
+  <data name="CustomerType_Bookstore" xml:space="preserve">
+    <value>A bookstore</value>
+  </data>
+  <data name="CustomerType_Library" xml:space="preserve">
+    <value>A library or school</value>
+  </data>
+  <data name="ForgotPassword" xml:space="preserve">
+    <value>Forgot your password?</value>
+  </data>
+  <data name="ForgotPasswordText" xml:space="preserve">
+    <value>Enter your email and we will send you a link to choose a new password.</value>
+  </data>
+  <data name="SendLink" xml:space="preserve">
+    <value>Send the link</value>
+  </data>
+  <data name="ResetSent" xml:space="preserve">
+    <value>If there is an account with this email, a link is on its way. It works for an hour.</value>
+  </data>
+  <data name="SendAnotherLink" xml:space="preserve">
+    <value>Send another link</value>
+  </data>
+  <data name="ChooseNewPassword" xml:space="preserve">
+    <value>Choose a new password</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>Your password was changed.</value>
+  </data>
+  <data name="PasswordChangedSignIn" xml:space="preserve">
+    <value>Your password was changed. Sign in with the new one.</value>
+  </data>
+  <data name="Validation_Required" xml:space="preserve">
+    <value>This field is required.</value>
+  </data>
+  <data name="Validation_TooLong" xml:space="preserve">
+    <value>This text is too long.</value>
+  </data>
+  <data name="Validation_Email" xml:space="preserve">
+    <value>Enter an email such as name@example.com.</value>
+  </data>
+  <data name="Validation_Password" xml:space="preserve">
+    <value>At least 8 characters.</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="NotFoundText" xml:space="preserve">
+    <value>The page or book you asked for is not here.</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="Error_unavailable" xml:space="preserve">
+    <value>We couldn't do that right now. Try again in a moment.</value>
+  </data>
+  <data name="Error_invalid_input" xml:space="preserve">
+    <value>Some values are not right. Check them and try again.</value>
+  </data>
+  <data name="Error_concurrency" xml:space="preserve">
+    <value>This changed at the same moment. Check it and try again.</value>
+  </data>
+  <data name="Error_auth.wrong_credentials" xml:space="preserve">
+    <value>The email or password is wrong. After five wrong attempts, wait 15 minutes.</value>
+  </data>
+  <data name="Error_account.email_taken" xml:space="preserve">
+    <value>There is already an account with this email. Sign in instead.</value>
+  </data>
+  <data name="Error_account.weak_password" xml:space="preserve">
+    <value>Choose a password of at least 8 characters.</value>
+  </data>
+  <data name="Error_account.wrong_password" xml:space="preserve">
+    <value>The current password is wrong.</value>
+  </data>
+  <data name="Error_account.reset_expired" xml:space="preserve">
+    <value>This link was already used or is too old. Ask for another one.</value>
+  </data>
+  <data name="Error_order.price_changed" xml:space="preserve">
+    <value>The total changed. Check the new total, then place the order.</value>
+  </data>
+  <data name="Error_order.wrong_status" xml:space="preserve">
+    <value>We already confirmed this order. Contact us to change it.</value>
+  </data>
+  <data name="Error_customer.not_found" xml:space="preserve">
+    <value>Your account could not be found.</value>
+  </data>
+  <data name="Error_book.not_found" xml:space="preserve">
+    <value>One of the books is no longer sold.</value>
+  </data>
+  <data name="Error_order.book_not_sold" xml:space="preserve">
+    <value>One of the books is no longer sold.</value>
+  </data>
+  <data name="Error_book.insufficient_stock" xml:space="preserve">
+    <value>There are not enough copies of one of the books.</value>
+  </data>
+  <data name="Error_currency.no_rate" xml:space="preserve">
+    <value>This currency is not available now. Choose another one.</value>
+  </data>
+  <data name="ReturnedBooks" xml:space="preserve">
+    <value>Returned books</value>
+  </data>
+  <data name="RefundDue" xml:space="preserve">
+    <value>We will refund</value>
+  </data>
+  <data name="Vat" xml:space="preserve">
+    <value>VAT</value>
   </data>
 </root>

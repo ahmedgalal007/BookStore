@@ -1,0 +1,18 @@
+@model Book
+@* One copy from the list of books. The book's own page asks how many. *@
+@if (Model.Price is null)
+{
+    <span class="text-secondary small">@L["PriceOnRequest"]</span>
+}
+else if (!Model.IsInStock)
+{
+    <span class="text-secondary small">@L["OutOfStock"]</span>
+}
+else
+{
+    <form method="post" asp-page="/Cart" asp-page-handler="Add">
+        <input type="hidden" name="bookId" value="@Model.Id" />
+        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+        <button class="btn btn-sm btn-outline-primary" aria-label="@L["AddToCart"]: @Model.Title">@L["Add"]</button>
+    </form>
+}

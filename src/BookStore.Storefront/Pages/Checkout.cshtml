@@ -1,0 +1,43 @@
+@page "/checkout"
+@model CheckoutModel
+@{
+    ViewData["Title"] = L["Checkout"];
+    var quote = Model.Quote;
+}
+
+<h1>@L["Checkout"]</h1>
+
+<form method="post" class="with-summary">
+    <div class="form-card">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" name="CheckoutId" value="@Model.CheckoutId" />
+        <input type="hidden" name="ExpectedTotal" value="@Model.QuotedTotal" />
+        <div>
+            <label asp-for="Input.Phone" class="form-label"></label>
+            <input asp-for="Input.Phone" class="form-control" type="tel" dir="ltr" autocomplete="tel" required />
+            <span asp-validation-for="Input.Phone" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Input.Address" class="form-label"></label>
+            <textarea asp-for="Input.Address" class="form-control" rows="3" autocomplete="street-address" aria-describedby="address-help" required></textarea>
+            <span asp-validation-for="Input.Address" class="text-danger"></span>
+            <div id="address-help" class="form-text">@L["AddressHelp"]</div>
+        </div>
+        <div>
+            <label asp-for="Input.Notes" class="form-label"></label>
+            <textarea asp-for="Input.Notes" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Input.Notes" class="text-danger"></span>
+        </div>
+    </div>
+    <aside class="summary">
+        <ul class="summary-lines">
+            @foreach (var line in quote.Lines)
+            {
+                <li><span><bdi>@line.Title</bdi> × @line.Quantity</span> <span class="ltr">@Display.Money(line.Total ?? 0, quote.Currency)</span></li>
+            }
+        </ul>
+        <partial name="_Totals" model="(quote.DiscountPercent, quote.Subtotal, quote.ShippingFee, quote.Vat, quote.Total, quote.Currency)" />
+        <p class="small">@L["PaymentNote"]</p>
+        <button class="btn btn-primary w-100">@L["PlaceOrder"]</button>
+    </aside>
+</form>

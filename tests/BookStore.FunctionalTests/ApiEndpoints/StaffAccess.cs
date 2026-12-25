@@ -33,14 +33,19 @@ public abstract class StaffAccess(DatabaseFixture fixture) : IAsyncLifetime
     return ValueTask.CompletedTask;
   }
 
+  // What visitors of the storefront need. Everything else asks for an account.
+  private static readonly string[] _publicRoutes = ["/Auth/SignIn", "/Shop/Currencies", "/Shop/Books",
+    "/Shop/Books/{Id:int:min(1)}", "/Shop/Quote", "/Shop/Auth/Register", "/Shop/Auth/SignIn",
+    "/Shop/Auth/ForgotPassword", "/Shop/Auth/ResetPassword"];
+
   [Fact]
-  public async Task OnlySignInWorksWithoutAnAccount()
+  public async Task OnlySignInAndTheShopWorkWithoutAnAccount()
   {
     using var anonymous = fixture.Factory.CreateClient();
     var endpoints = fixture.Factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
       .SelectMany(e => (e.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"])
         .Select(method => (Method: method, Route: "/" + e.RoutePattern.RawText!.TrimStart('/'))))
-      .Where(e => e.Route != "/Auth/SignIn")
+      .Where(e => !_publicRoutes.Contains(e.Route))
       .ToList();
     endpoints.Count.ShouldBeGreaterThan(40);
 

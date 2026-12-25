@@ -11,6 +11,7 @@ using BookStore.Core.PublisherAggregate;
 using BookStore.Core.ShipmentAggregate;
 using BookStore.Core.TaxAggregate;
 using BookStore.Infrastructure.Data.Config;
+using BookStore.Infrastructure.Shop;
 using BookStore.Infrastructure.Staff;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -34,6 +35,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<PublisherEarning> PublisherEarnings => Set<PublisherEarning>();
   public DbSet<Payout> Payouts => Set<Payout>();
   public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
+  public DbSet<CustomerAccount> CustomerAccounts => Set<CustomerAccount>();
+  public DbSet<CustomerSession> CustomerSessions => Set<CustomerSession>();
 
   protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
   {

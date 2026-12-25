@@ -9,6 +9,7 @@ public class BookQueryService(AppDbContext db) : IBookQueryService
   {
     var books = db.Books.AsNoTracking();
     if (filter.PublisherId is { } publisherId) books = books.Where(b => b.PublisherId == publisherId);
+    if (filter.SeriesId is { } seriesId) books = books.Where(b => b.SeriesId == seriesId);
     if (filter.OnlyActive) books = books.Where(b => b.IsActive);
     if (!string.IsNullOrWhiteSpace(filter.Search))
     {
@@ -18,7 +19,10 @@ public class BookQueryService(AppDbContext db) : IBookQueryService
         || (b.Isbn != null && b.Isbn.Contains(text)));
     }
 
-    return ToDto(books.OrderBy(b => b.Title).ThenBy(b => b.Id)).ToPagedResultAsync(page, perPage, ct);
+    var sorted = filter.SeriesId is null
+      ? books.OrderBy(b => b.Title)
+      : books.OrderBy(b => b.NumberInSeries).ThenBy(b => b.Title);
+    return ToDto(sorted.ThenBy(b => b.Id)).ToPagedResultAsync(page, perPage, ct);
   }
 
   public Task<BookDto?> GetAsync(BookId bookId, CancellationToken ct) =>

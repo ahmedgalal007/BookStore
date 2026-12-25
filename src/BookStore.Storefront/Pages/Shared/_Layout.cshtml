@@ -1,8 +1,12 @@
 @using System.Globalization
+@inject Cart Cart
+@inject CurrencyChoice CurrencyChoice
 @{
     var culture = CultureInfo.CurrentUICulture;
     var isRtl = culture.TextInfo.IsRightToLeft;
-    var returnUrl = Uri.EscapeDataString($"{Context.Request.Path}{Context.Request.QueryString}");
+    var here = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var currencies = await CurrencyChoice.ListAsync();
+    var currency = await CurrencyChoice.GetAsync();
 }
 <!DOCTYPE html>
 <html lang="@culture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")">
@@ -10,6 +14,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - @L["AppName"]</title>
+    @if (ViewData["Description"] is { } description)
+    {
+        <meta name="description" content="@description" />
+    }
     <script type="importmap"></script>
     @if (isRtl)
     {
@@ -20,41 +28,67 @@
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/BookStore.Storefront.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-md navbar-dark">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">@L["AppName"]</a>
+                <a class="navbar-brand" asp-page="/Index">@L["AppName"]</a>
+                <a class="cart-link order-md-last" asp-page="/Cart">@L["Cart"] <span class="cart-count">@Cart.CopyCount</span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav"
                         aria-expanded="false" aria-label="@L["ToggleNavigation"]">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div id="main-nav" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div id="main-nav" class="navbar-collapse collapse">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">@L["Home"]</a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Index">@L["Books"]</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Orders/Index">@L["MyOrders"]</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Account/Index" title="@User.Identity.Name">@L["MyAccount"]</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Account/SignIn">@L["SignIn"]</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Account/Register">@L["Register"]</a></li>
+                        }
                     </ul>
-                    <a class="nav-link text-dark" href="/culture/@L["SwitchLanguageCulture"]?returnUrl=@returnUrl">@L["SwitchLanguage"]</a>
+                    @if (currencies.Count > 1)
+                    {
+                        <form method="get" action="/currency" class="currency">
+                            <input type="hidden" name="returnUrl" value="@here" />
+                            <select class="form-select form-select-sm" name="currency" aria-label="@L["Currency"]" data-submit-on-change>
+                                @foreach (var name in currencies)
+                                {
+                                    <option value="@name" selected="@(name == currency)">@name</option>
+                                }
+                            </select>
+                            <button class="btn btn-sm btn-light" data-hide-with-script>@L["Update"]</button>
+                        </form>
+                    }
+                    <a class="nav-link text-white" href="/culture/@L["SwitchLanguageCulture"]?returnUrl=@Uri.EscapeDataString(here)">@L["SwitchLanguage"]</a>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <main class="container">
+        @if (TempData["Message"] is { } message)
+        {
+            <div class="alert alert-success" role="status">@message</div>
+        }
+        @if (TempData["Warning"] is { } warning)
+        {
+            <div class="alert alert-warning" role="alert">@warning</div>
+        }
+        @RenderBody()
+    </main>
 
-    <footer class="border-top footer text-muted">
+    <footer class="site-footer">
         <div class="container">
             &copy; @DateTime.UtcNow.Year @L["AppName"]
         </div>
     </footer>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 

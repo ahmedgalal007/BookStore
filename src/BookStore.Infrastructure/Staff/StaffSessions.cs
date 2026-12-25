@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Ardalis.Result;
 using BookStore.Core;
 using BookStore.Infrastructure.Data;
@@ -37,10 +35,10 @@ public class StaffSessions(AppDbContext db, UserManager<StaffUser> users, TimePr
     await db.StaffSessions.Where(session => session.StaffUserId == user.Id && session.ExpiresAtUtc <= now)
       .ExecuteDeleteAsync(ct);
 
-    var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+    var token = SessionToken.Create();
     db.StaffSessions.Add(new StaffSession
     {
-      TokenHash = Hash(token),
+      TokenHash = SessionToken.Hash(token),
       StaffUserId = user.Id,
       CreatedAtUtc = now,
       ExpiresAtUtc = now + StaffSession.IdleTime
@@ -52,7 +50,7 @@ public class StaffSessions(AppDbContext db, UserManager<StaffUser> users, TimePr
 
   public async Task<StaffSessionDto?> FindAsync(Secret token, CancellationToken ct)
   {
-    var hash = Hash(token.Reveal());
+    var hash = SessionToken.Hash(token.Reveal());
     var now = clock.GetUtcNow().UtcDateTime;
     var found = await (
       from session in db.StaffSessions.AsNoTracking()
@@ -92,8 +90,6 @@ public class StaffSessions(AppDbContext db, UserManager<StaffUser> users, TimePr
   private static CurrentStaffDto ToCurrentStaff(StaffUser user, List<string> roles) =>
     new(user.Id, user.Name, user.Email!, user.MustChangePassword, roles,
       user.MustChangePassword ? [] : StaffRole.PermissionsOf(roles));
-
-  private static string Hash(string token) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
   private static Result WrongCredentials() =>
     BusinessRule.Broken("auth.wrong_credentials", "The email or password is wrong, or the account is locked or off.");

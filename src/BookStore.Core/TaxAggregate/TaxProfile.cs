@@ -86,6 +86,7 @@ public class TaxProfile : EntityBase<TaxProfile, TaxProfileId>, IAggregateRoot
     return Result.Success();
   }
 
-  public VatRules RulesFor(Customer customer) =>
-    new(ChargesVat, StandardRate, IsShippingVatable, customer.TaxDetails?.Type == TaxpayerType.Foreigner);
+  /// <param name="customer">Null for a visitor of the storefront who hasn't signed in.</param>
+  public VatRules RulesFor(Customer? customer) =>
+    new(ChargesVat, StandardRate, IsShippingVatable, customer?.TaxDetails?.Type == TaxpayerType.Foreigner);
 }

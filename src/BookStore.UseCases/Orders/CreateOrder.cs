@@ -15,6 +15,7 @@ namespace BookStore.UseCases.Orders;
 /// <param name="DiscountPercent">The customer's own discount when null.</param>
 /// <param name="Notes">Free text.</param>
 /// <param name="Items">The books, each once.</param>
+/// <param name="CheckoutId">See <see cref="Order.CheckoutId"/>.</param>
 public record CreateOrderCommand(
   CustomerId CustomerId,
   Currency Currency,
@@ -22,7 +23,8 @@ public record CreateOrderCommand(
   string? ShippingAddress,
   decimal? DiscountPercent,
   string? Notes,
-  IReadOnlyList<BookQuantity> Items) : ICommand<Result<OrderId>>;
+  IReadOnlyList<BookQuantity> Items,
+  Guid? CheckoutId = null) : ICommand<Result<OrderId>>;
 
 public class CreateOrderHandler(
   IRepository<Order> orders,
@@ -51,7 +53,7 @@ public class CreateOrderHandler(
 
     var order = new Order(command.CustomerId, command.Currency, rate.Value,
       command.DiscountPercent ?? customer.DiscountPercent, command.ShippingFee, address, command.Notes,
-      clock.GetUtcNow().UtcDateTime);
+      clock.GetUtcNow().UtcDateTime, command.CheckoutId);
 
     var booksById = (await books.ListAsync(new BooksByIdsSpec(command.Items.Select(i => i.BookId)), ct))
       .ToDictionary(book => book.Id);

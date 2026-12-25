@@ -12,4 +12,5 @@ public interface IBookQueryService
 /// <param name="Search">Part of the title, author or ISBN.</param>
 /// <param name="PublisherId">Only this publisher's books.</param>
 /// <param name="OnlyActive">Leave out books that are no longer sold.</param>
-public record BookFilter(string? Search, PublisherId? PublisherId, bool OnlyActive);
+/// <param name="SeriesId">Only the books of this series, by their number in it.</param>
+public record BookFilter(string? Search, PublisherId? PublisherId, bool OnlyActive, BookSeriesId? SeriesId = null);

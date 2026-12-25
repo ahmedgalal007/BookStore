@@ -1,0 +1,46 @@
+@page "/account/register"
+@model BookStore.Storefront.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = L["Register"];
+}
+
+<div class="narrow">
+    <h1>@L["Register"]</h1>
+    <form method="post" class="form-card">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <div>
+            <label asp-for="Input.Type" class="form-label"></label>
+            <select asp-for="Input.Type" class="form-select">
+                @foreach (var type in RegisterModel.CustomerTypes)
+                {
+                    <option value="@type">@L[$"CustomerType_{type}"]</option>
+                }
+            </select>
+            <span asp-validation-for="Input.Type" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Input.Name" class="form-label"></label>
+            <input asp-for="Input.Name" class="form-control" autocomplete="name" required />
+            <span asp-validation-for="Input.Name" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Input.Phone" class="form-label"></label>
+            <input asp-for="Input.Phone" class="form-control" type="tel" dir="ltr" autocomplete="tel" required />
+            <span asp-validation-for="Input.Phone" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Input.Email" class="form-label"></label>
+            <input asp-for="Input.Email" class="form-control" dir="ltr" autocomplete="username" required />
+            <span asp-validation-for="Input.Email" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Input.Password" class="form-label"></label>
+            <input asp-for="Input.Password" class="form-control" type="password" dir="ltr" autocomplete="new-password" aria-describedby="password-help" required />
+            <span asp-validation-for="Input.Password" class="text-danger"></span>
+            <div id="password-help" class="form-text">@L["Validation_Password"]</div>
+        </div>
+        <button class="btn btn-primary w-100">@L["Register"]</button>
+    </form>
+    <p>@L["HaveAccount"] <a asp-page="/Account/SignIn" asp-route-returnUrl="@Model.ReturnUrl">@L["SignIn"]</a></p>
+</div>

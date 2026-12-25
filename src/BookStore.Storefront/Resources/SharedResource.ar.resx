@@ -15,9 +15,6 @@
   <data name="AppName" xml:space="preserve">
     <value>متجر الكتب</value>
   </data>
-  <data name="Home" xml:space="preserve">
-    <value>الرئيسية</value>
-  </data>
   <data name="Welcome" xml:space="preserve">
     <value>أهلًا بك في متجر الكتب</value>
   </data>
@@ -32,5 +29,374 @@
   </data>
   <data name="SwitchLanguageCulture" xml:space="preserve">
     <value>en-US</value>
+  </data>
+  <data name="Books" xml:space="preserve">
+    <value>الكتب</value>
+  </data>
+  <data name="Cart" xml:space="preserve">
+    <value>السلة</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>العملة</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>تم الحفظ</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>العنوان أو المؤلف أو الرقم الدولي ISBN</value>
+  </data>
+  <data name="ShowAllBooks" xml:space="preserve">
+    <value>عرض كل الكتب</value>
+  </data>
+  <data name="NoBooksFound" xml:space="preserve">
+    <value>لم نجد كتبًا مطابقة.</value>
+  </data>
+  <data name="BackToBooks" xml:space="preserve">
+    <value>تصفح الكتب</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>أضف</value>
+  </data>
+  <data name="AddToCart" xml:space="preserve">
+    <value>أضف إلى السلة</value>
+  </data>
+  <data name="AddedToCart" xml:space="preserve">
+    <value>أُضيف الكتاب إلى السلة.</value>
+  </data>
+  <data name="CartIsFull" xml:space="preserve">
+    <value>تتسع السلة إلى {0} كتاب مختلف. أرسل هذا الطلب أولًا.</value>
+  </data>
+  <data name="CartIsEmpty" xml:space="preserve">
+    <value>سلتك فارغة.</value>
+  </data>
+  <data name="OutOfStock" xml:space="preserve">
+    <value>غير متوفر حاليًا</value>
+  </data>
+  <data name="PriceOnRequest" xml:space="preserve">
+    <value>غير متاح بهذه العملة</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>الصفحات</value>
+  </data>
+  <data name="PageOf" xml:space="preserve">
+    <value>صفحة {0} من {1}</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>المؤلف</value>
+  </data>
+  <data name="Publisher" xml:space="preserve">
+    <value>الناشر</value>
+  </data>
+  <data name="Series" xml:space="preserve">
+    <value>السلسلة</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="UnknownBook" xml:space="preserve">
+    <value>هذا الكتاب لم يعد موجودًا</value>
+  </data>
+  <data name="OnlySomeAvailable" xml:space="preserve">
+    <value>المتاح {0} فقط. قلّل الكمية.</value>
+  </data>
+  <data name="CartProblem_book.insufficient_stock" xml:space="preserve">
+    <value>غير متوفر حاليًا. أزله للمتابعة.</value>
+  </data>
+  <data name="CartProblem_order.book_not_sold" xml:space="preserve">
+    <value>لم يعد متاحًا للبيع. أزله للمتابعة.</value>
+  </data>
+  <data name="CartProblem_book.not_found" xml:space="preserve">
+    <value>لم يعد متاحًا للبيع. أزله للمتابعة.</value>
+  </data>
+  <data name="CartProblem_currency.no_rate" xml:space="preserve">
+    <value>غير متاح بهذه العملة. اختر عملة أخرى أو أزله.</value>
+  </data>
+  <data name="FixCartFirst" xml:space="preserve">
+    <value>عدّل الكتب المشار إليها للمتابعة.</value>
+  </data>
+  <data name="YourDiscount" xml:space="preserve">
+    <value>خصمك</value>
+  </data>
+  <data name="BooksAfterDiscount" xml:space="preserve">
+    <value>الكتب بعد الخصم</value>
+  </data>
+  <data name="Shipping" xml:space="preserve">
+    <value>الشحن</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>مجاني</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الإجمالي</value>
+  </data>
+  <data name="Checkout" xml:space="preserve">
+    <value>إتمام الطلب</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>عنوان التوصيل</value>
+  </data>
+  <data name="AddressHelp" xml:space="preserve">
+    <value>الدولة والمدينة والشارع ورقم المبنى والدور</value>
+  </data>
+  <data name="NotesOptional" xml:space="preserve">
+    <value>ملاحظات (اختياري)</value>
+  </data>
+  <data name="PaymentNote" xml:space="preserve">
+    <value>لن تدفع شيئًا الآن. الدفع عند استلام الكتب، أو حسب الاتفاق معنا.</value>
+  </data>
+  <data name="PlaceOrder" xml:space="preserve">
+    <value>إرسال الطلب</value>
+  </data>
+  <data name="OrderPlaced" xml:space="preserve">
+    <value>استلمنا طلبك. شكرًا لك!</value>
+  </data>
+  <data name="MyOrders" xml:space="preserve">
+    <value>طلباتي</value>
+  </data>
+  <data name="NoOrders" xml:space="preserve">
+    <value>ليس لديك طلبات بعد.</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>طلب</value>
+  </data>
+  <data name="OrderStatus_Pending" xml:space="preserve">
+    <value>في انتظار التأكيد</value>
+  </data>
+  <data name="OrderStatus_Confirmed" xml:space="preserve">
+    <value>مؤكد</value>
+  </data>
+  <data name="OrderStatus_PartiallyShipped" xml:space="preserve">
+    <value>شُحن جزئيًا</value>
+  </data>
+  <data name="OrderStatus_Shipped" xml:space="preserve">
+    <value>تم الشحن</value>
+  </data>
+  <data name="OrderStatus_Delivered" xml:space="preserve">
+    <value>تم التسليم</value>
+  </data>
+  <data name="OrderStatus_Cancelled" xml:space="preserve">
+    <value>ملغي</value>
+  </data>
+  <data name="OrderNext_Pending" xml:space="preserve">
+    <value>نراجع طلبك الآن، وما زال بإمكانك إلغاؤه.</value>
+  </data>
+  <data name="OrderNext_Confirmed" xml:space="preserve">
+    <value>نجهز كتبك للشحن. لتعديل الطلب تواصل معنا.</value>
+  </data>
+  <data name="OrderNext_PartiallyShipped" xml:space="preserve">
+    <value>بعض كتبك في الطريق إليك، والباقي سيلحق بها.</value>
+  </data>
+  <data name="OrderNext_Shipped" xml:space="preserve">
+    <value>كتبك في الطريق إليك.</value>
+  </data>
+  <data name="OrderNext_Delivered" xml:space="preserve">
+    <value>تم تسليم كتبك. قراءة ممتعة!</value>
+  </data>
+  <data name="OrderNext_Cancelled" xml:space="preserve">
+    <value>أُلغي هذا الطلب.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Shipment" xml:space="preserve">
+    <value>شحنة</value>
+  </data>
+  <data name="Carrier" xml:space="preserve">
+    <value>شركة الشحن</value>
+  </data>
+  <data name="TrackingNumber" xml:space="preserve">
+    <value>رقم التتبع</value>
+  </data>
+  <data name="ShippedOn" xml:space="preserve">
+    <value>تاريخ الشحن</value>
+  </data>
+  <data name="DeliveredOn" xml:space="preserve">
+    <value>تاريخ التسليم</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>الفاتورة</value>
+  </data>
+  <data name="Paid" xml:space="preserve">
+    <value>المدفوع</value>
+  </data>
+  <data name="ToPay" xml:space="preserve">
+    <value>المتبقي</value>
+  </data>
+  <data name="CancelOrder" xml:space="preserve">
+    <value>إلغاء الطلب</value>
+  </data>
+  <data name="CancelOrderQuestion" xml:space="preserve">
+    <value>هل تريد إلغاء هذا الطلب؟</value>
+  </data>
+  <data name="OrderCancelled" xml:space="preserve">
+    <value>تم إلغاء الطلب.</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>إنشاء حساب</value>
+  </data>
+  <data name="NoAccountYet" xml:space="preserve">
+    <value>ليس لديك حساب؟</value>
+  </data>
+  <data name="HaveAccount" xml:space="preserve">
+    <value>لديك حساب بالفعل؟</value>
+  </data>
+  <data name="MyAccount" xml:space="preserve">
+    <value>حسابي</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="CustomerType" xml:space="preserve">
+    <value>أشتري لصالح</value>
+  </data>
+  <data name="CustomerType_Individual" xml:space="preserve">
+    <value>نفسي</value>
+  </data>
+  <data name="CustomerType_Bookstore" xml:space="preserve">
+    <value>مكتبة لبيع الكتب</value>
+  </data>
+  <data name="CustomerType_Library" xml:space="preserve">
+    <value>مكتبة عامة أو مدرسة</value>
+  </data>
+  <data name="ForgotPassword" xml:space="preserve">
+    <value>نسيت كلمة المرور؟</value>
+  </data>
+  <data name="ForgotPasswordText" xml:space="preserve">
+    <value>اكتب بريدك الإلكتروني وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.</value>
+  </data>
+  <data name="SendLink" xml:space="preserve">
+    <value>إرسال الرابط</value>
+  </data>
+  <data name="ResetSent" xml:space="preserve">
+    <value>إذا كان هناك حساب بهذا البريد، فسيصلك رابط صالح لمدة ساعة.</value>
+  </data>
+  <data name="SendAnotherLink" xml:space="preserve">
+    <value>إرسال رابط آخر</value>
+  </data>
+  <data name="ChooseNewPassword" xml:space="preserve">
+    <value>اختر كلمة مرور جديدة</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>كلمة المرور الجديدة</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>تم تغيير كلمة المرور.</value>
+  </data>
+  <data name="PasswordChangedSignIn" xml:space="preserve">
+    <value>تم تغيير كلمة المرور. سجّل الدخول بالكلمة الجديدة.</value>
+  </data>
+  <data name="Validation_Required" xml:space="preserve">
+    <value>هذا الحقل مطلوب.</value>
+  </data>
+  <data name="Validation_TooLong" xml:space="preserve">
+    <value>هذا النص طويل جدًا.</value>
+  </data>
+  <data name="Validation_Email" xml:space="preserve">
+    <value>اكتب بريدًا إلكترونيًا مثل name@example.com.</value>
+  </data>
+  <data name="Validation_Password" xml:space="preserve">
+    <value>8 أحرف على الأقل.</value>
+  </data>
+  <data name="NotFoundTitle" xml:space="preserve">
+    <value>الصفحة غير موجودة</value>
+  </data>
+  <data name="NotFoundText" xml:space="preserve">
+    <value>الصفحة أو الكتاب الذي طلبته غير موجود.</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>حدث خطأ</value>
+  </data>
+  <data name="Error_unavailable" xml:space="preserve">
+    <value>تعذر تنفيذ ذلك الآن. حاول مرة أخرى بعد قليل.</value>
+  </data>
+  <data name="Error_invalid_input" xml:space="preserve">
+    <value>بعض القيم غير صحيحة. راجعها ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Error_concurrency" xml:space="preserve">
+    <value>تغيّرت البيانات في اللحظة نفسها. راجعها ثم حاول مرة أخرى.</value>
+  </data>
+  <data name="Error_auth.wrong_credentials" xml:space="preserve">
+    <value>البريد الإلكتروني أو كلمة المرور غير صحيحة. بعد خمس محاولات خاطئة، انتظر 15 دقيقة.</value>
+  </data>
+  <data name="Error_account.email_taken" xml:space="preserve">
+    <value>يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول به.</value>
+  </data>
+  <data name="Error_account.weak_password" xml:space="preserve">
+    <value>اختر كلمة مرور من 8 أحرف على الأقل.</value>
+  </data>
+  <data name="Error_account.wrong_password" xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="Error_account.reset_expired" xml:space="preserve">
+    <value>هذا الرابط استُخدم أو انتهت صلاحيته. اطلب رابطًا آخر.</value>
+  </data>
+  <data name="Error_order.price_changed" xml:space="preserve">
+    <value>تغيّر الإجمالي. راجع الإجمالي الجديد ثم أرسل الطلب.</value>
+  </data>
+  <data name="Error_order.wrong_status" xml:space="preserve">
+    <value>أكدنا هذا الطلب بالفعل. تواصل معنا لتعديله.</value>
+  </data>
+  <data name="Error_customer.not_found" xml:space="preserve">
+    <value>تعذر العثور على حسابك.</value>
+  </data>
+  <data name="Error_book.not_found" xml:space="preserve">
+    <value>أحد الكتب لم يعد متاحًا للبيع.</value>
+  </data>
+  <data name="Error_order.book_not_sold" xml:space="preserve">
+    <value>أحد الكتب لم يعد متاحًا للبيع.</value>
+  </data>
+  <data name="Error_book.insufficient_stock" xml:space="preserve">
+    <value>لا توجد نسخ كافية من أحد الكتب.</value>
+  </data>
+  <data name="Error_currency.no_rate" xml:space="preserve">
+    <value>هذه العملة غير متاحة الآن. اختر عملة أخرى.</value>
+  </data>
+  <data name="ReturnedBooks" xml:space="preserve">
+    <value>كتب مُرتجعة</value>
+  </data>
+  <data name="RefundDue" xml:space="preserve">
+    <value>المبلغ الذي سنردّه لك</value>
+  </data>
+  <data name="Vat" xml:space="preserve">
+    <value>ضريبة القيمة المضافة</value>
   </data>
 </root>

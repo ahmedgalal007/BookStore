@@ -1,0 +1,56 @@
+@page "/account"
+@model BookStore.Storefront.Pages.Account.IndexModel
+@{
+    ViewData["Title"] = L["MyAccount"];
+}
+
+<div class="narrow">
+    <h1>@L["MyAccount"]</h1>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <p>
+        <span class="ltr">@Model.Account.Email</span><br />
+        <span class="text-secondary">@L[$"CustomerType_{Model.Account.Type}"]</span>
+        @if (Model.Account.DiscountPercent > 0)
+        {
+            <br /><span>@L["YourDiscount"]: @Display.Number(Model.Account.DiscountPercent)%</span>
+        }
+    </p>
+
+    <form method="post" asp-page-handler="Contact" class="form-card">
+        <div>
+            <label asp-for="Contact.Name" class="form-label"></label>
+            <input asp-for="Contact.Name" class="form-control" autocomplete="name" required />
+            <span asp-validation-for="Contact.Name" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Contact.Phone" class="form-label"></label>
+            <input asp-for="Contact.Phone" class="form-control" type="tel" dir="ltr" autocomplete="tel" />
+            <span asp-validation-for="Contact.Phone" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Contact.Address" class="form-label"></label>
+            <textarea asp-for="Contact.Address" class="form-control" rows="3" autocomplete="street-address"></textarea>
+            <span asp-validation-for="Contact.Address" class="text-danger"></span>
+        </div>
+        <button class="btn btn-primary">@L["Save"]</button>
+    </form>
+
+    <h2>@L["ChangePassword"]</h2>
+    <form method="post" asp-page-handler="Password" class="form-card">
+        <div>
+            <label asp-for="Password.Current" class="form-label"></label>
+            <input asp-for="Password.Current" class="form-control" type="password" dir="ltr" autocomplete="current-password" required />
+            <span asp-validation-for="Password.Current" class="text-danger"></span>
+        </div>
+        <div>
+            <label asp-for="Password.New" class="form-label"></label>
+            <input asp-for="Password.New" class="form-control" type="password" dir="ltr" autocomplete="new-password" required />
+            <span asp-validation-for="Password.New" class="text-danger"></span>
+        </div>
+        <button class="btn btn-primary">@L["ChangePassword"]</button>
+    </form>
+
+    <form method="post" asp-page-handler="SignOut">
+        <button class="btn btn-outline-primary">@L["SignOut"]</button>
+    </form>
+</div>
