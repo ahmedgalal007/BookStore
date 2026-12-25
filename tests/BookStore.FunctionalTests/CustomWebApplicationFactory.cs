@@ -17,6 +17,7 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
 {
   public const string AdministratorEmail = "admin@example.com";
   public const string AdministratorPassword = "administrator-password";
+  public const string StorefrontUrl = "https://shop.example.com";
   private const string FirstPassword = "first-administrator-password";
 
   /// <summary>Answers instead of the tax authority, which must never be called from tests.</summary>
@@ -27,6 +28,9 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
 
   /// <summary>The emails that the API sent.</summary>
   public ConcurrentQueue<(string To, string Body)> Emails { get; } = new();
+
+  /// <summary>The mail server refuses emails to these addresses.</summary>
+  public ConcurrentDictionary<string, bool> RefusedAddresses { get; } = new();
 
   /// <summary>A client with every permission.</summary>
   public async Task<HttpClient> CreateAdministratorClientAsync(CancellationToken ct)
@@ -69,6 +73,10 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
     builder.UseSetting("FirstAdministrator:Email", AdministratorEmail);
     builder.UseSetting("FirstAdministrator:Password", FirstPassword);
     builder.UseSetting("Shop:ShippingFee", "50");
+    builder.UseSetting("Shop:StorefrontUrl", StorefrontUrl);
+
+    // Tests send the emails about orders themselves.
+    builder.UseSetting("Shop:OrderEmailInterval", "1.00:00:00");
     builder.UseSetting("ElectronicInvoicing:ClientId", FakeTaxAuthority.ClientId);
     builder.UseSetting("ElectronicInvoicing:ClientSecret", FakeTaxAuthority.ClientSecret);
     builder.UseSetting("ElectronicInvoicing:CertificateFile", TaxAuthority.CertificateFile);
@@ -78,13 +86,15 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
     builder.UseSetting("ElectronicInvoicing:StatusCheckInterval", "1.00:00:00");
     builder.ConfigureServices(services =>
       services.AddHttpClient(EtaClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => TaxAuthority));
-    builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(new EmailRecorder(Emails)));
+    builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(new EmailRecorder(Emails, RefusedAddresses)));
   }
 
-  private class EmailRecorder(ConcurrentQueue<(string To, string Body)> emails) : IEmailSender
+  private class EmailRecorder(ConcurrentQueue<(string To, string Body)> emails,
+    ConcurrentDictionary<string, bool> refusedAddresses) : IEmailSender
   {
-    public Task SendEmailAsync(string to, string from, string subject, string body)
+    public Task SendEmailAsync(string to, string from, string subject, string body, string? htmlBody = null)
     {
+      if (refusedAddresses.ContainsKey(to)) throw new IOException("The mail server is down.");
       emails.Enqueue((to, body));
       return Task.CompletedTask;
     }

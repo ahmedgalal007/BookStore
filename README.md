@@ -79,10 +79,33 @@ Settings of the API:
 | --- | --- |
 | `Shop:ShippingFee` | Shipping for each storefront order, in EGP. It is 0 until you change it, and customers then see "Free" |
 | `Shop:StorefrontUrl` | The storefront's public address, for links in emails. Aspire sets it |
-| `Shop:EmailFrom` | The sender of emails to customers |
-| `Mailserver:Hostname`, `Mailserver:Port` | The mail server. Signing in to it is not supported yet, so use a local relay |
+| `Shop:EmailFrom` | The sender of emails to customers: an address, or `Name <address>` |
+| `Mailserver:Hostname`, `Mailserver:Port` | The mail server. Port 465 is encrypted from the start; other ports switch to encryption when the server offers it |
+| `Mailserver:Username`, `Mailserver:Password` | For a mail server that needs a sign-in. The API then refuses a connection without encryption. Signing in with OAuth is not supported |
 
 Serve the storefront over HTTPS, because its cookies need it, and [keep its data protection keys](https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview) as for Admin. Limit the number of requests per visitor to the sign-in and registration pages at your proxy.
+
+### Emails about orders
+
+Customers get an email when staff confirm their order, and one for each parcel that leaves, with its carrier and tracking number. Each email is in Arabic and then English. It goes to the email in the customer's record, so also to the customers that staff entered; a customer without an email gets nothing. Customers with a storefront account also get a link to the order.
+
+- The email is saved with the order and sent within seconds. Staff can go on working while the mail server is down.
+- A failed email is tried again five times over almost a day. After that the API logs an error and gives up.
+- Nothing is sent about an order that was cancelled, or a parcel that was delivered, before its email went out.
+- In Development, the emails arrive in the test mailbox.
+
+To change the texts, edit `OrderEmailText` in `BookStore.UseCases/Shop/OrderEmails`.
+
+For real emails, use the SMTP details of your mail provider and keep the password outside the repository:
+
+```sh
+dotnet user-secrets set "Mailserver:Hostname" "smtp.example.com" --project src/BookStore.Web
+dotnet user-secrets set "Mailserver:Port" "587" --project src/BookStore.Web
+dotnet user-secrets set "Mailserver:Username" "..." --project src/BookStore.Web
+dotnet user-secrets set "Mailserver:Password" "..." --project src/BookStore.Web
+```
+
+User secrets are only read in Development. Elsewhere, set environment variables such as `Mailserver__Password`. Providers usually refuse a sender that isn't yours, so set `Shop:EmailFrom` to an address that the account may send from.
 
 ## Publisher payouts
 
