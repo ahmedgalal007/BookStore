@@ -5,6 +5,9 @@ public static class BusinessCalendar
 {
   private static readonly TimeZoneInfo TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
 
+  /// <summary>The business day at the given time.</summary>
+  public static DateOnly DayOf(DateTime utc) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utc, TimeZone));
+
   public static DateTime StartOfDayUtc(DateOnly day)
   {
     var midnight = day.ToDateTime(TimeOnly.MinValue);

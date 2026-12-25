@@ -336,6 +336,93 @@
   <data name="SalesNote" xml:space="preserve">
     <value>المبالغ بالجنيه المصري حسب سعر الصرف في كل طلب. لا تشمل الجداول رسوم الشحن، وتُخصم منها الكتب المرتجعة خلال الفترة. المبلغ المستحق يشمل كل الفواتير وليس هذه الفترة فقط.</value>
   </data>
+  <data name="Payouts" xml:space="preserve">
+    <value>مستحقات الناشرين</value>
+  </data>
+  <data name="PublisherShare" xml:space="preserve">
+    <value>نصيب الناشر</value>
+  </data>
+  <data name="OwedToPublisher" xml:space="preserve">
+    <value>المستحق للناشر</value>
+  </data>
+  <data name="DueNow" xml:space="preserve">
+    <value>واجب السداد الآن</value>
+  </data>
+  <data name="PublisherStatement" xml:space="preserve">
+    <value>كشف حساب الناشر</value>
+  </data>
+  <data name="RecordPayout" xml:space="preserve">
+    <value>تسجيل سداد</value>
+  </data>
+  <data name="PayoutRecorded" xml:space="preserve">
+    <value>تم تسجيل السداد.</value>
+  </data>
+  <data name="CancelPayout" xml:space="preserve">
+    <value>إلغاء السداد</value>
+  </data>
+  <data name="CancelPayoutQuestion" xml:space="preserve">
+    <value>هل تريد إلغاء هذا السداد؟ سيبقى في الكشف ويعود مبلغه مستحقًا للناشر.</value>
+  </data>
+  <data name="PayoutCancelled" xml:space="preserve">
+    <value>تم إلغاء السداد.</value>
+  </data>
+  <data name="PayoutStatus_Cancelled" xml:space="preserve">
+    <value>ملغى</value>
+  </data>
+  <data name="PaidOn" xml:space="preserve">
+    <value>تاريخ السداد</value>
+  </data>
+  <data name="PayoutTerms" xml:space="preserve">
+    <value>شروط المحاسبة</value>
+  </data>
+  <data name="EditPayoutTerms" xml:space="preserve">
+    <value>تعديل الشروط</value>
+  </data>
+  <data name="PayoutTermsText" xml:space="preserve">
+    <value>{0}% من {1}، وتُستحق بعد {2} يومًا من الفاتورة</value>
+  </data>
+  <data name="PayoutTermsNote" xml:space="preserve">
+    <value>تسري الشروط الجديدة على الطلبات التي تؤكَّد من الآن، ولا تغيّر المبيعات السابقة.</value>
+  </data>
+  <data name="SharePercent" xml:space="preserve">
+    <value>نسبة الناشر %</value>
+  </data>
+  <data name="ShareBasis" xml:space="preserve">
+    <value>تُحسب النسبة من</value>
+  </data>
+  <data name="ShareBasis_SalePrice" xml:space="preserve">
+    <value>سعر البيع بعد الخصم</value>
+  </data>
+  <data name="ShareBasis_CoverPrice" xml:space="preserve">
+    <value>سعر الغلاف قبل الخصم</value>
+  </data>
+  <data name="PaymentDays" xml:space="preserve">
+    <value>أيام الاستحقاق بعد الفاتورة</value>
+  </data>
+  <data name="OpeningBalance" xml:space="preserve">
+    <value>الرصيد أول الفترة</value>
+  </data>
+  <data name="ShareOfSales" xml:space="preserve">
+    <value>نصيبه من المبيعات</value>
+  </data>
+  <data name="ShareOfReturns" xml:space="preserve">
+    <value>نصيبه من المرتجعات</value>
+  </data>
+  <data name="ClosingBalance" xml:space="preserve">
+    <value>الرصيد آخر الفترة</value>
+  </data>
+  <data name="Error_payout.more_than_owed" xml:space="preserve">
+    <value>المبلغ أكبر من المستحق للناشر.</value>
+  </data>
+  <data name="Error_payout.too_many_decimals" xml:space="preserve">
+    <value>عدد الكسور العشرية أكبر من المسموح لهذه العملة.</value>
+  </data>
+  <data name="Error_payout.future_date" xml:space="preserve">
+    <value>تاريخ السداد في المستقبل.</value>
+  </data>
+  <data name="Error_payout.already_cancelled" xml:space="preserve">
+    <value>هذا السداد ملغى بالفعل.</value>
+  </data>
   <data name="PendingOrders" xml:space="preserve">
     <value>طلبات تنتظر التأكيد</value>
   </data>

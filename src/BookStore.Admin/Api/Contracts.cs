@@ -66,6 +66,21 @@ public record SalesReport(string Currency, int InvoiceCount, int CopiesSold, dec
 
 public record SalesRow(int Id, string Name, int Copies, decimal Amount);
 
+public record PublisherBalance(int PublisherId, string PublisherName, string Currency, decimal Earned, decimal Paid,
+  decimal Balance, decimal Due);
+
+public record PayoutTerms(decimal SharePercent, string ShareBasis, int PaymentDays);
+
+public record PublisherStatement(PublisherBalance Publisher, PayoutTerms Terms, decimal OpeningBalance, decimal Sold,
+  decimal Returned, decimal Paid, decimal ClosingBalance, IReadOnlyList<StatementBook> Books,
+  IReadOnlyList<Payout> Payouts);
+
+public record StatementBook(int BookId, string Title, int CopiesSold, int CopiesReturned, decimal Amount);
+
+public record Payout(int Id, decimal Amount, string Method, string? Reference, DateOnly PaidOn, bool IsCancelled);
+
+public record PayoutInput(decimal Amount, string Method, string? Reference, DateOnly PaidOn);
+
 public record BookQuantity(int BookId, int Quantity);
 
 public record NewOrder(int CustomerId, string Currency, decimal ShippingFee, string? ShippingAddress,
@@ -123,6 +138,7 @@ public static class Names
   public const string BaseCurrency = "EGP";
   public static readonly string[] CustomerTypes = ["Bookstore", "Library", "Individual"];
   public static readonly string[] PaymentMethods = ["Cash", "BankTransfer", "Card", "Cheque", "MobileWallet"];
+  public static readonly string[] ShareBases = ["SalePrice", "CoverPrice"];
   public static readonly string[] StaffRoles =
     ["Administrator", "Manager", "CatalogEditor", "Sales", "Warehouse", "Accountant"];
   public static readonly string[] OrderStatuses =

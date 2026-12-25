@@ -8,6 +8,7 @@ using BookStore.UseCases.Contributors.List;
 using BookStore.UseCases.Customers;
 using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
+using BookStore.UseCases.Payouts;
 using BookStore.UseCases.Publishers;
 using BookStore.UseCases.Returns;
 using BookStore.UseCases.Sales;
@@ -48,6 +49,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped<IReturnQueryService, ReturnQueryService>()
            .AddScoped<IInvoiceQueryService, InvoiceQueryService>()
            .AddScoped<ISalesReportQueryService, SalesReportQueryService>()
+           .AddScoped<IPayoutQueryService, PayoutQueryService>()
            .AddSingleton(TimeProvider.System)
            .AddScoped<IDeleteContributorService, DeleteContributorService>();
 
