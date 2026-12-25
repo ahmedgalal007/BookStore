@@ -37,6 +37,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
   public DbSet<CustomerAccount> CustomerAccounts => Set<CustomerAccount>();
   public DbSet<CustomerSession> CustomerSessions => Set<CustomerSession>();
+  public DbSet<OrderEmail> OrderEmails => Set<OrderEmail>();
 
   protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
   {

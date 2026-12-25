@@ -1,4 +1,6 @@
 using BookStore.Core.CustomerAggregate;
+using BookStore.Core.OrderAggregate;
+using BookStore.Core.ShipmentAggregate;
 using BookStore.Infrastructure.Shop;
 
 namespace BookStore.Infrastructure.Data.Config;
@@ -27,5 +29,15 @@ public class CustomerSessionConfiguration : IEntityTypeConfiguration<CustomerSes
     builder.HasIndex(session => session.TokenHash).IsUnique();
     builder.HasOne<CustomerAccount>().WithMany().HasForeignKey(session => session.AccountId)
       .OnDelete(DeleteBehavior.Cascade);
+  }
+}
+
+public class OrderEmailConfiguration : IEntityTypeConfiguration<OrderEmail>
+{
+  public void Configure(EntityTypeBuilder<OrderEmail> builder)
+  {
+    builder.HasIndex(email => email.NextAttemptAtUtc);
+    builder.HasOne<Order>().WithMany().HasForeignKey(email => email.OrderId).OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne<Shipment>().WithMany().HasForeignKey(email => email.ShipmentId).OnDelete(DeleteBehavior.Restrict);
   }
 }

@@ -18,6 +18,7 @@ using BookStore.UseCases.Sales;
 using BookStore.UseCases.Shipments;
 using BookStore.UseCases.Shop;
 using BookStore.UseCases.Shop.Accounts;
+using BookStore.UseCases.Shop.OrderEmails;
 using BookStore.UseCases.Staff;
 using BookStore.UseCases.Tax;
 using Microsoft.AspNetCore.Identity;
@@ -90,7 +91,10 @@ public static class InfrastructureServiceExtensions
     Guard.Against.Negative(shop.ShippingFee, message: "Shop:ShippingFee can't be negative.");
     services.AddSingleton(shop)
             .AddScoped<ICustomerAccounts, CustomerAccounts>()
-            .AddScoped<ICustomerSessions, CustomerSessions>();
+            .AddScoped<ICustomerSessions, CustomerSessions>()
+            .AddScoped<IOrderEmails, OrderEmails>()
+            .AddSingleton<OrderEmailSender>()
+            .AddHostedService(provider => provider.GetRequiredService<OrderEmailSender>());
 
     logger.LogInformation("{Project} services registered with the {DatabaseProvider} database provider",
       "Infrastructure", provider);

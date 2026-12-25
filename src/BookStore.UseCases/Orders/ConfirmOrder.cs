@@ -5,12 +5,14 @@ using BookStore.Core.OrderAggregate;
 using BookStore.Core.PayoutAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.TaxAggregate;
+using BookStore.UseCases.Shop.OrderEmails;
 using BookStore.UseCases.Tax;
 
 namespace BookStore.UseCases.Orders;
 
 /// <summary>
-/// Accepts a pending order: takes its copies out of the stock, issues the invoice and adds the publishers' shares.
+/// Accepts a pending order: takes its copies out of the stock, issues the invoice, adds the publishers' shares and
+/// tells the customer.
 /// </summary>
 public record ConfirmOrderCommand(OrderId OrderId) : ICommand<Result<InvoiceId>>;
 
@@ -21,6 +23,7 @@ public class ConfirmOrderHandler(
   IReadRepository<TaxProfile> taxProfiles,
   IReadRepository<Publisher> publishers,
   IRepository<PublisherEarning> earnings,
+  IOrderEmails emails,
   TimeProvider clock) : ICommandHandler<ConfirmOrderCommand, Result<InvoiceId>>
 {
   public async ValueTask<Result<InvoiceId>> Handle(ConfirmOrderCommand command, CancellationToken ct)
@@ -52,8 +55,10 @@ public class ConfirmOrderHandler(
     var invoice = new Invoice(order, clock.GetUtcNow().UtcDateTime);
     var soldOn = BusinessCalendar.DayOf(invoice.IssuedAtUtc);
 
-    // The repositories share one database context, so this saves the order, the stock, the invoice and the
-    // publishers' shares together or not at all.
+    emails.AddConfirmed(order.Id);
+
+    // The repositories share one database context, so this saves the order, the stock, the invoice, the
+    // publishers' shares and the email together or not at all.
     await earnings.AddRangeAsync(invoice.Lines.Select(line =>
       new PublisherEarning(publishersById[booksById[line.BookId].PublisherId], invoice, line, soldOn)), ct);
     return invoice.Id;

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225123520_AddStorefrontOrdering";
+    public override string LastMigrationId => "20261225124912_AddOrderEmails";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -742,6 +742,43 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("CustomerSessions");
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Shop.OrderEmail", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime?>("NextAttemptAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("OrderId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("SentAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int?>("ShipmentId")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NextAttemptAtUtc");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("ShipmentId");
+
+                b.ToTable("OrderEmails");
             });
 
         modelBuilder.Entity("BookStore.Infrastructure.Staff.StaffSession", b =>
@@ -1528,6 +1565,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("AccountId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Shop.OrderEmail", b =>
+            {
+                b.HasOne("BookStore.Core.OrderAggregate.Order", null)
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.ShipmentAggregate.Shipment", null)
+                    .WithMany()
+                    .HasForeignKey("ShipmentId")
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("BookStore.Infrastructure.Staff.StaffSession", b =>
