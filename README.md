@@ -57,6 +57,15 @@ The API answers a broken business rule with a 400 problem that has a `code`, suc
 
 In Development, the database starts with a few made-up publishers, books and customers.
 
+## Publisher payouts
+
+Confirming an order also saves each publisher's share of it, in EGP at the order's exchange rate. Admin's Publisher payouts page shows what every publisher is owed, how much of it is due, and a statement for any period.
+
+- **Terms** are set per publisher: a percentage, whether it is taken from the sale price (after the customer's discount) or the cover price (before it), and the days from the invoice until it is due. A new publisher starts with 60% of the sale price after 30 days. New terms apply only to orders confirmed later.
+- The share is owed from the invoice on, whether or not the customer has paid. Shipping fees are not shared, and a cancelled order is not owed.
+- **Payouts** are records of money already paid; nothing is sent to a bank. A payout can't be more than what is owed. One recorded by mistake can be cancelled, and stays on the statement.
+- Returned copies take their share back through `PublisherEarning.Return`. If the publisher was already paid for them, the balance goes below zero and later sales make up for it.
+
 ## Staff accounts and roles
 
 Admin and the API need a staff account. In Development, sign in to Admin as `admin@bookstore.local` with the password `first-sign-in`, and choose your own password. Then add the others on the Staff page. Each gets a temporary password that they must replace when they first sign in.
@@ -70,7 +79,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 | CatalogEditor | Change books, publishers and series |
 | Sales | Change customers and orders, see invoices |
 | Warehouse | Adjust stock, prepare and send shipments |
-| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates |
+| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, set publishers' terms and record payouts |
 
 - To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.
 - Every API endpoint needs an account, except `POST /Auth/SignIn`. It returns a token to send as `Authorization: Bearer <token>`.

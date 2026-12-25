@@ -336,6 +336,96 @@
   <data name="SalesNote" xml:space="preserve">
     <value>Amounts are in EGP at each order's exchange rate. The tables leave out shipping fees. The amount owed covers all invoices, not only this period.</value>
   </data>
+  <data name="Payouts" xml:space="preserve">
+    <value>Publisher payouts</value>
+  </data>
+  <data name="PublisherShare" xml:space="preserve">
+    <value>Publisher's share</value>
+  </data>
+  <data name="OwedToPublisher" xml:space="preserve">
+    <value>Owed to publisher</value>
+  </data>
+  <data name="DueNow" xml:space="preserve">
+    <value>Due now</value>
+  </data>
+  <data name="PublisherStatement" xml:space="preserve">
+    <value>Publisher statement</value>
+  </data>
+  <data name="RecordPayout" xml:space="preserve">
+    <value>Record payout</value>
+  </data>
+  <data name="PayoutRecorded" xml:space="preserve">
+    <value>The payout was recorded.</value>
+  </data>
+  <data name="CancelPayout" xml:space="preserve">
+    <value>Cancel payout</value>
+  </data>
+  <data name="CancelPayoutQuestion" xml:space="preserve">
+    <value>Cancel this payout? It stays on the statement, and its amount is owed again.</value>
+  </data>
+  <data name="PayoutCancelled" xml:space="preserve">
+    <value>The payout was cancelled.</value>
+  </data>
+  <data name="PayoutStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="PaidOn" xml:space="preserve">
+    <value>Paid on</value>
+  </data>
+  <data name="PayoutTerms" xml:space="preserve">
+    <value>Terms</value>
+  </data>
+  <data name="EditPayoutTerms" xml:space="preserve">
+    <value>Edit terms</value>
+  </data>
+  <data name="PayoutTermsText" xml:space="preserve">
+    <value>{0}% of the {1}, due {2} days after the invoice</value>
+  </data>
+  <data name="PayoutTermsNote" xml:space="preserve">
+    <value>New terms apply to orders confirmed from now on. Earlier sales don't change.</value>
+  </data>
+  <data name="SharePercent" xml:space="preserve">
+    <value>Publisher's share %</value>
+  </data>
+  <data name="ShareBasis" xml:space="preserve">
+    <value>Share of</value>
+  </data>
+  <data name="ShareBasis_SalePrice" xml:space="preserve">
+    <value>sale price after the discount</value>
+  </data>
+  <data name="ShareBasis_CoverPrice" xml:space="preserve">
+    <value>cover price before the discount</value>
+  </data>
+  <data name="PaymentDays" xml:space="preserve">
+    <value>Days from invoice to due date</value>
+  </data>
+  <data name="CopiesReturned" xml:space="preserve">
+    <value>Copies returned</value>
+  </data>
+  <data name="OpeningBalance" xml:space="preserve">
+    <value>Opening balance</value>
+  </data>
+  <data name="ShareOfSales" xml:space="preserve">
+    <value>Share of sales</value>
+  </data>
+  <data name="ShareOfReturns" xml:space="preserve">
+    <value>Share of returns</value>
+  </data>
+  <data name="ClosingBalance" xml:space="preserve">
+    <value>Closing balance</value>
+  </data>
+  <data name="Error_payout.more_than_owed" xml:space="preserve">
+    <value>The amount is more than the publisher is owed.</value>
+  </data>
+  <data name="Error_payout.too_many_decimals" xml:space="preserve">
+    <value>The amount has too many decimals for this currency.</value>
+  </data>
+  <data name="Error_payout.future_date" xml:space="preserve">
+    <value>The payment date is in the future.</value>
+  </data>
+  <data name="Error_payout.already_cancelled" xml:space="preserve">
+    <value>This payout is already cancelled.</value>
+  </data>
   <data name="PendingOrders" xml:space="preserve">
     <value>Orders to confirm</value>
   </data>

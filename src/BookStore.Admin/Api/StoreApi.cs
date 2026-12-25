@@ -81,11 +81,23 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
     SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/Refunds", refund);
 
   public Task<SalesReport> GetSalesReportAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
-    GetAsync<SalesReport>(QueryHelpers.AddQueryString("/Sales/Report", new Dictionary<string, string?>
-    {
-      ["from"] = from.ToString("O"),
-      ["to"] = to.ToString("O")
-    }), ct);
+    GetAsync<SalesReport>(Url("/Sales/Report", from, to), ct);
+
+  public Task<PagedList<PublisherBalance>> ListPublisherBalancesAsync(string? search, int page, int perPage,
+    CancellationToken ct = default) =>
+    GetAsync<PagedList<PublisherBalance>>(Url("/Publishers/Balances", page, perPage, ("search", search)), ct);
+
+  public Task<PublisherStatement> GetPublisherStatementAsync(int publisherId, DateOnly from, DateOnly to,
+    CancellationToken ct = default) =>
+    GetAsync<PublisherStatement>(Url($"/Publishers/{publisherId}/Statement", from, to), ct);
+
+  public Task SetPayoutTermsAsync(int publisherId, PayoutTerms terms) =>
+    SendAsync(HttpMethod.Put, $"/Publishers/{publisherId}/PayoutTerms", terms);
+
+  public Task RecordPayoutAsync(int publisherId, PayoutInput payout) =>
+    CreateAsync($"/Publishers/{publisherId}/Payouts", payout);
+
+  public Task CancelPayoutAsync(int id) => SendAsync(HttpMethod.Post, $"/Payouts/{id}/Cancel");
 
   public Task<PagedList<StaffMember>> ListStaffAsync(string? search, int page, int perPage, CancellationToken ct = default) =>
     GetAsync<PagedList<StaffMember>>(Url("/Staff", page, perPage, ("search", search)), ct);
@@ -97,6 +109,13 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
 
   public Task ResetStaffPasswordAsync(int id, string temporaryPassword) =>
     SendAsync(HttpMethod.Post, $"/Staff/{id}/ResetPassword", new { temporaryPassword });
+
+  private static string Url(string path, DateOnly from, DateOnly to) =>
+    QueryHelpers.AddQueryString(path, new Dictionary<string, string?>
+    {
+      ["from"] = from.ToString("O"),
+      ["to"] = to.ToString("O")
+    });
 
   private static string Url(string path, int page, int perPage, params (string Name, string? Value)[] filters)
   {

@@ -4,6 +4,7 @@ using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.PayoutAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.ShipmentAggregate;
 using BookStore.Infrastructure.Data.Config;
@@ -24,6 +25,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<Order> Orders => Set<Order>();
   public DbSet<Invoice> Invoices => Set<Invoice>();
   public DbSet<Shipment> Shipments => Set<Shipment>();
+  public DbSet<PublisherEarning> PublisherEarnings => Set<PublisherEarning>();
+  public DbSet<Payout> Payouts => Set<Payout>();
   public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
 
   protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -34,6 +37,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     configurationBuilder.Properties<OrderStatus>().HaveConversion<SmartEnumConverter<OrderStatus>>();
     configurationBuilder.Properties<InvoiceStatus>().HaveConversion<SmartEnumConverter<InvoiceStatus>>();
     configurationBuilder.Properties<PaymentMethod>().HaveConversion<SmartEnumConverter<PaymentMethod>>();
+    configurationBuilder.Properties<ShareBasis>().HaveConversion<SmartEnumConverter<ShareBasis>>();
     configurationBuilder.Properties<ShipmentStatus>().HaveConversion<SmartEnumConverter<ShipmentStatus>>();
     configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 

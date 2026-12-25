@@ -1,0 +1,22 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => new PayoutTerms(SharePercent!.Value, ShareBasis, PaymentDays!.Value)">
+    <MudNumericField @bind-Value="SharePercent" Label="@L["SharePercent"]" Format="0.##" Min="0" Max="100" Required="true"
+                     RequiredError="@L["Required"]" HideSpinButtons="true" Culture="CultureInfo.InvariantCulture" />
+    <MudSelect @bind-Value="ShareBasis" Label="@L["ShareBasis"]" ToStringFunc="@(basis => L[$"ShareBasis_{basis}"])">
+        @foreach (var basis in Names.ShareBases)
+        {
+            <MudSelectItem Value="@basis">@L[$"ShareBasis_{basis}"]</MudSelectItem>
+        }
+    </MudSelect>
+    <MudNumericField @bind-Value="PaymentDays" Label="@L["PaymentDays"]" Min="0" Max="365" Required="true"
+                     RequiredError="@L["Required"]" HideSpinButtons="true" Culture="CultureInfo.InvariantCulture" />
+    <MudText Typo="Typo.body2">@L["PayoutTermsNote"]</MudText>
+</FormDialog>
+
+@code {
+    [Parameter] public decimal? SharePercent { get; set; }
+    [Parameter] public string ShareBasis { get; set; } = "";
+    [Parameter] public int? PaymentDays { get; set; }
+}
