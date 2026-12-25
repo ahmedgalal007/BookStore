@@ -6,6 +6,7 @@ using BookStore.Core.CustomerReturnAggregate;
 using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.PayoutAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.ShipmentAggregate;
 using BookStore.Core.TaxAggregate;
@@ -30,6 +31,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<TaxProfile> TaxProfiles => Set<TaxProfile>();
   public DbSet<ElectronicInvoice> ElectronicInvoices => Set<ElectronicInvoice>();
   public DbSet<CustomerReturn> CustomerReturns => Set<CustomerReturn>();
+  public DbSet<PublisherEarning> PublisherEarnings => Set<PublisherEarning>();
+  public DbSet<Payout> Payouts => Set<Payout>();
   public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
 
   protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -40,6 +43,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     configurationBuilder.Properties<OrderStatus>().HaveConversion<SmartEnumConverter<OrderStatus>>();
     configurationBuilder.Properties<InvoiceStatus>().HaveConversion<SmartEnumConverter<InvoiceStatus>>();
     configurationBuilder.Properties<PaymentMethod>().HaveConversion<SmartEnumConverter<PaymentMethod>>();
+    configurationBuilder.Properties<ShareBasis>().HaveConversion<SmartEnumConverter<ShareBasis>>();
     configurationBuilder.Properties<ShipmentStatus>().HaveConversion<SmartEnumConverter<ShipmentStatus>>();
     configurationBuilder.Properties<TaxpayerType>().HaveConversion<SmartEnumConverter<TaxpayerType>>();
     configurationBuilder.Properties<VatTreatment>().HaveConversion<SmartEnumConverter<VatTreatment>>();

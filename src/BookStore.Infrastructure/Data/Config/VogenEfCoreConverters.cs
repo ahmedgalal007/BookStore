@@ -6,6 +6,7 @@ using BookStore.Core.CustomerReturnAggregate;
 using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.PayoutAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.ShipmentAggregate;
 using BookStore.Core.TaxAggregate;
@@ -26,4 +27,6 @@ namespace BookStore.Infrastructure.Data.Config;
 [EfCoreConverter<TaxProfileId>]
 [EfCoreConverter<ElectronicInvoiceId>]
 [EfCoreConverter<CustomerReturnId>]
+[EfCoreConverter<PublisherEarningId>]
+[EfCoreConverter<PayoutId>]
 internal partial class VogenEfCoreConverters;

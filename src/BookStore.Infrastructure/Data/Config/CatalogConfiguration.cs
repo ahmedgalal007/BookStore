@@ -21,6 +21,8 @@ public class PublisherConfiguration : IEntityTypeConfiguration<Publisher>
   {
     builder.Property(publisher => publisher.Id).ValueGeneratedOnAdd();
     builder.Property(publisher => publisher.Name).HasMaxLength(Publisher.NameMaxLength);
+    builder.Property(publisher => publisher.SharePercent).HasPrecision(5, 2);
+    builder.Property(publisher => publisher.PayoutVersion).IsConcurrencyToken();
   }
 }
 

@@ -1,12 +1,13 @@
 using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace BookStore.Migrations.SqlServer.Migrations;
+namespace BookStore.Migrations.Postgres.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
+public partial class _20261225122933_AddTaxAndElectronicInvoices : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -14,7 +15,7 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<decimal>(
             name: "ShippingVat",
             table: "Orders",
-            type: "decimal(18,3)",
+            type: "numeric(18,3)",
             precision: 18,
             scale: 3,
             nullable: false,
@@ -23,7 +24,7 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<decimal>(
             name: "ShippingVatRate",
             table: "Orders",
-            type: "decimal(5,2)",
+            type: "numeric(5,2)",
             precision: 5,
             scale: 2,
             nullable: false,
@@ -32,14 +33,14 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<int>(
             name: "ShippingVatTreatment",
             table: "Orders",
-            type: "int",
+            type: "integer",
             nullable: false,
             defaultValue: 0);
 
         migrationBuilder.AddColumn<decimal>(
             name: "Vat",
             table: "OrderLines",
-            type: "decimal(18,3)",
+            type: "numeric(18,3)",
             precision: 18,
             scale: 3,
             nullable: false,
@@ -48,7 +49,7 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<decimal>(
             name: "VatRate",
             table: "OrderLines",
-            type: "decimal(5,2)",
+            type: "numeric(5,2)",
             precision: 5,
             scale: 2,
             nullable: false,
@@ -57,14 +58,14 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<int>(
             name: "VatTreatment",
             table: "OrderLines",
-            type: "int",
+            type: "integer",
             nullable: false,
             defaultValue: 0);
 
         migrationBuilder.AddColumn<decimal>(
             name: "ShippingVat",
             table: "Invoices",
-            type: "decimal(18,3)",
+            type: "numeric(18,3)",
             precision: 18,
             scale: 3,
             nullable: false,
@@ -73,7 +74,7 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<decimal>(
             name: "ShippingVatRate",
             table: "Invoices",
-            type: "decimal(5,2)",
+            type: "numeric(5,2)",
             precision: 5,
             scale: 2,
             nullable: false,
@@ -82,14 +83,14 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<int>(
             name: "ShippingVatTreatment",
             table: "Invoices",
-            type: "int",
+            type: "integer",
             nullable: false,
             defaultValue: 0);
 
         migrationBuilder.AddColumn<decimal>(
             name: "Vat",
             table: "Invoices",
-            type: "decimal(18,3)",
+            type: "numeric(18,3)",
             precision: 18,
             scale: 3,
             nullable: false,
@@ -98,7 +99,7 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<decimal>(
             name: "Vat",
             table: "InvoiceLines",
-            type: "decimal(18,3)",
+            type: "numeric(18,3)",
             precision: 18,
             scale: 3,
             nullable: false,
@@ -107,7 +108,7 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<decimal>(
             name: "VatRate",
             table: "InvoiceLines",
-            type: "decimal(5,2)",
+            type: "numeric(5,2)",
             precision: 5,
             scale: 2,
             nullable: false,
@@ -116,62 +117,62 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<int>(
             name: "VatTreatment",
             table: "InvoiceLines",
-            type: "int",
+            type: "integer",
             nullable: false,
             defaultValue: 0);
 
         migrationBuilder.AddColumn<string>(
             name: "TaxDetails_Address_BuildingNumber",
             table: "Customers",
-            type: "nvarchar(100)",
+            type: "character varying(100)",
             maxLength: 100,
             nullable: true);
 
         migrationBuilder.AddColumn<string>(
             name: "TaxDetails_Address_City",
             table: "Customers",
-            type: "nvarchar(100)",
+            type: "character varying(100)",
             maxLength: 100,
             nullable: true);
 
         migrationBuilder.AddColumn<string>(
             name: "TaxDetails_Address_Governorate",
             table: "Customers",
-            type: "nvarchar(100)",
+            type: "character varying(100)",
             maxLength: 100,
             nullable: true);
 
         migrationBuilder.AddColumn<string>(
             name: "TaxDetails_Address_Street",
             table: "Customers",
-            type: "nvarchar(100)",
+            type: "character varying(100)",
             maxLength: 100,
             nullable: true);
 
         migrationBuilder.AddColumn<string>(
             name: "TaxDetails_Country",
             table: "Customers",
-            type: "nvarchar(2)",
+            type: "character varying(2)",
             maxLength: 2,
             nullable: true);
 
         migrationBuilder.AddColumn<string>(
             name: "TaxDetails_TaxId",
             table: "Customers",
-            type: "nvarchar(30)",
+            type: "character varying(30)",
             maxLength: 30,
             nullable: true);
 
         migrationBuilder.AddColumn<int>(
             name: "TaxDetails_Type",
             table: "Customers",
-            type: "int",
+            type: "integer",
             nullable: true);
 
         migrationBuilder.AddColumn<decimal>(
             name: "CreditVat",
             table: "CustomerReturnLines",
-            type: "decimal(18,3)",
+            type: "numeric(18,3)",
             precision: 18,
             scale: 3,
             nullable: false,
@@ -180,14 +181,14 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.AddColumn<bool>(
             name: "IsVatable",
             table: "Books",
-            type: "bit",
+            type: "boolean",
             nullable: false,
             defaultValue: false);
 
         migrationBuilder.AddColumn<string>(
             name: "ItemCode",
             table: "Books",
-            type: "nvarchar(100)",
+            type: "character varying(100)",
             maxLength: 100,
             nullable: true);
 
@@ -195,19 +196,19 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
             name: "ElectronicInvoices",
             columns: table => new
             {
-                Id = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                InvoiceId = table.Column<int>(type: "int", nullable: false),
-                IsProduction = table.Column<bool>(type: "bit", nullable: false),
-                Status = table.Column<int>(type: "int", nullable: false),
-                Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                SentAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
-                CheckedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
-                Uuid = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                LongId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                Error = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                CancelReason = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                Version = table.Column<int>(type: "int", nullable: false)
+                Id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                InvoiceId = table.Column<int>(type: "integer", nullable: false),
+                IsProduction = table.Column<bool>(type: "boolean", nullable: false),
+                Status = table.Column<int>(type: "integer", nullable: false),
+                Content = table.Column<string>(type: "text", nullable: false),
+                SentAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                CheckedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                Uuid = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                LongId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                Error = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                CancelReason = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                Version = table.Column<int>(type: "integer", nullable: false)
             },
             constraints: table =>
             {
@@ -224,21 +225,21 @@ public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
             name: "TaxProfiles",
             columns: table => new
             {
-                Id = table.Column<int>(type: "int", nullable: false),
-                ChargesVat = table.Column<bool>(type: "bit", nullable: false),
-                StandardRate = table.Column<decimal>(type: "decimal(5,2)", precision: 5, scale: 2, nullable: false),
-                IsShippingVatable = table.Column<bool>(type: "bit", nullable: false),
-                CompanyName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                RegistrationNumber = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                BranchId = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                ActivityCode = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                Address_Governorate = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                Address_City = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                Address_Street = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                Address_BuildingNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                BookItemCode = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                ShippingItemCode = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                NationalIdThreshold = table.Column<decimal>(type: "decimal(18,3)", precision: 18, scale: 3, nullable: false)
+                Id = table.Column<int>(type: "integer", nullable: false),
+                ChargesVat = table.Column<bool>(type: "boolean", nullable: false),
+                StandardRate = table.Column<decimal>(type: "numeric(5,2)", precision: 5, scale: 2, nullable: false),
+                IsShippingVatable = table.Column<bool>(type: "boolean", nullable: false),
+                CompanyName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                RegistrationNumber = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                BranchId = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                ActivityCode = table.Column<string>(type: "character varying(10)", maxLength: 10, nullable: false),
+                Address_Governorate = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                Address_City = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                Address_Street = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                Address_BuildingNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                BookItemCode = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                ShippingItemCode = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                NationalIdThreshold = table.Column<decimal>(type: "numeric(18,3)", precision: 18, scale: 3, nullable: false)
             },
             constraints: table =>
             {

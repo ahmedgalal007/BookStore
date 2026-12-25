@@ -15,6 +15,9 @@ public static class StaffPermissions
   public const string SalesView = "sales.view";
   public const string ExchangeRatesManage = "exchange_rates.manage";
 
+  /// <summary>See what publishers are owed, set their share, and record what they were paid.</summary>
+  public const string PayoutsManage = "payouts.manage";
+
   /// <summary>Change the company's tax details, and send invoices to the tax authority.</summary>
   public const string TaxManage = "tax.manage";
   public const string StaffManage = "staff.manage";

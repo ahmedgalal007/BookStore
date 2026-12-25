@@ -60,6 +60,15 @@ The API answers a broken business rule with a 400 problem that has a `code`, suc
 
 In Development, the database starts with a few made-up publishers, books and customers.
 
+## Publisher payouts
+
+Confirming an order also saves each publisher's share of it, in EGP at the order's exchange rate. Admin's Publisher payouts page shows what every publisher is owed, how much of it is due, and a statement for any period.
+
+- **Terms** are set per publisher: a percentage, whether it is taken from the sale price (after the customer's discount) or the cover price (before it), and the days from the invoice until it is due. A new publisher starts with 60% of the sale price after 30 days. New terms apply only to orders confirmed later.
+- The share is owed from the invoice on, whether or not the customer has paid. Shipping fees are not shared, and a cancelled order is not owed.
+- **Payouts** are records of money already paid; nothing is sent to a bank. A payout can't be more than what is owed. One recorded by mistake can be cancelled, and stays on the statement.
+- Receiving a return takes back the publisher's share of its copies, damaged ones too. If the publisher was already paid for them, the balance goes below zero and later sales make up for it.
+
 ## Tax and e-invoicing
 
 **VAT** is off until you turn it on in Admin under Tax and e-invoicing. After that:
@@ -69,7 +78,6 @@ In Development, the database starts with a few made-up publishers, books and cus
 - Sales to a customer whose tax details say Foreigner are exports, at 0%.
 - An order gets its VAT when it is created, and again when it is confirmed, so the invoice follows the settings of its own day. Code that adds lines to an order must call `Order.ApplyVat`.
 - `Total` on order and invoice lines is before VAT. `Total` on the order and the invoice includes it.
-
 - A return gives back the VAT of the returned copies too. The VAT report subtracts it in the period the books came back.
 
 The VAT report has the sales side of the monthly return.
@@ -108,7 +116,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 | CatalogEditor | Change books, publishers and series |
 | Sales | Change customers and orders, open and cancel returns, see invoices |
 | Warehouse | Adjust stock, prepare and send shipments, receive returns |
-| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, change the tax settings, send e-invoices |
+| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, set publishers' terms and record payouts, change the tax settings, send e-invoices |
 
 - To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.
 - Every API endpoint needs an account, except `POST /Auth/SignIn`. It returns a token to send as `Authorization: Bearer <token>`.

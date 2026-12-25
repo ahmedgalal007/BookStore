@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225121729_AddTaxAndElectronicInvoices";
+    public override string LastMigrationId => "20261225122933_AddTaxAndElectronicInvoices";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -421,6 +421,88 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Orders");
             });
 
+        modelBuilder.Entity("BookStore.Core.PayoutAggregate.Payout", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<DateTime?>("CancelledAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Method")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly>("PaidOn")
+                    .HasColumnType("date");
+
+                b.Property<int>("PublisherId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("RecordedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Reference")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PublisherId");
+
+                b.ToTable("Payouts");
+            });
+
+        modelBuilder.Entity("BookStore.Core.PayoutAggregate.PublisherEarning", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<int>("BookId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Copies")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly>("DueOn")
+                    .HasColumnType("date");
+
+                b.Property<DateTime>("EarnedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("InvoiceId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("PublisherId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ReturnedCopies")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BookId");
+
+                b.HasIndex("InvoiceId");
+
+                b.HasIndex("PublisherId");
+
+                b.ToTable("PublisherEarnings");
+            });
+
         modelBuilder.Entity("BookStore.Core.PublisherAggregate.BookSeries", b =>
             {
                 var id = b.Property<int>("Id")
@@ -456,6 +538,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("character varying(200)");
+
+                b.Property<int>("PaymentDays")
+                    .HasColumnType("integer");
+
+                b.Property<int>("PayoutVersion")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.Property<int>("ShareBasis")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("SharePercent")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
 
                 b.HasKey("Id");
 
@@ -1200,6 +1296,38 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Lines");
+            });
+
+        modelBuilder.Entity("BookStore.Core.PayoutAggregate.Payout", b =>
+            {
+                b.HasOne("BookStore.Core.PublisherAggregate.Publisher", null)
+                    .WithMany()
+                    .HasForeignKey("PublisherId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BookStore.Core.PayoutAggregate.PublisherEarning", b =>
+            {
+                b.HasOne("BookStore.Core.BookAggregate.Book", null)
+                    .WithMany()
+                    .HasForeignKey("BookId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", "Invoice")
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.PublisherAggregate.Publisher", null)
+                    .WithMany()
+                    .HasForeignKey("PublisherId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Invoice");
             });
 
         modelBuilder.Entity("BookStore.Core.PublisherAggregate.BookSeries", b =>

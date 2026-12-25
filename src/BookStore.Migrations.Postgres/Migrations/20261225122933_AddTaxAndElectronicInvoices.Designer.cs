@@ -3,17 +3,17 @@ using System;
 using BookStore.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace BookStore.Migrations.SqlServer.Migrations;
+namespace BookStore.Migrations.Postgres.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261225121733_AddTaxAndElectronicInvoices")]
-partial class _20261225121733_AddTaxAndElectronicInvoices
+[Migration("20261225122933_AddTaxAndElectronicInvoices")]
+partial class _20261225122933_AddTaxAndElectronicInvoices
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -21,62 +21,62 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
 #pragma warning disable 612, 618
         modelBuilder
             .HasAnnotation("ProductVersion", "11.0.1")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("BookStore.Core.BookAggregate.Book", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("Author")
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<string>("Currency")
                     .IsRequired()
                     .HasMaxLength(3)
-                    .HasColumnType("nvarchar(3)");
+                    .HasColumnType("character varying(3)");
 
                 b.Property<bool>("IsActive")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<bool>("IsVatable")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<string>("Isbn")
                     .HasMaxLength(20)
-                    .HasColumnType("nvarchar(20)");
+                    .HasColumnType("character varying(20)");
 
                 b.Property<string>("ItemCode")
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.Property<int?>("NumberInSeries")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<decimal>("Price")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<int>("PublisherId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int?>("SeriesId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("StockQuantity")
                     .IsConcurrencyToken()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasMaxLength(300)
-                    .HasColumnType("nvarchar(300)");
+                    .HasColumnType("character varying(300)");
 
                 b.HasKey("Id");
 
@@ -91,17 +91,17 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.Property<int>("Status")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -112,21 +112,21 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("Currency")
                     .IsRequired()
                     .HasMaxLength(3)
-                    .HasColumnType("nvarchar(3)");
+                    .HasColumnType("character varying(3)");
 
                 b.Property<decimal>("RateToBase")
                     .HasPrecision(18, 6)
-                    .HasColumnType("decimal(18,6)");
+                    .HasColumnType("numeric(18,6)");
 
                 b.Property<DateTime>("UpdatedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
 
@@ -140,33 +140,33 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("Address")
                     .HasMaxLength(500)
-                    .HasColumnType("nvarchar(500)");
+                    .HasColumnType("character varying(500)");
 
                 b.Property<decimal>("DiscountPercent")
                     .HasPrecision(5, 2)
-                    .HasColumnType("decimal(5,2)");
+                    .HasColumnType("numeric(5,2)");
 
                 b.Property<string>("Email")
                     .HasMaxLength(254)
-                    .HasColumnType("nvarchar(254)");
+                    .HasColumnType("character varying(254)");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<string>("Phone")
                     .HasMaxLength(30)
-                    .HasColumnType("nvarchar(30)");
+                    .HasColumnType("character varying(30)");
 
                 b.Property<int>("Type")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -177,32 +177,32 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime>("CreatedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("InvoiceId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("Notes")
                     .HasMaxLength(1000)
-                    .HasColumnType("nvarchar(1000)");
+                    .HasColumnType("character varying(1000)");
 
                 b.Property<int>("OrderId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("Reason")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<DateTime?>("ReceivedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("Status")
                     .IsConcurrencyToken()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -219,48 +219,48 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("CancelReason")
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<DateTime?>("CheckedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Content")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<string>("Error")
                     .HasMaxLength(2000)
-                    .HasColumnType("nvarchar(2000)");
+                    .HasColumnType("character varying(2000)");
 
                 b.Property<int>("InvoiceId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<bool>("IsProduction")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<string>("LongId")
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.Property<DateTime>("SentAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("Status")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("Uuid")
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.Property<int>("Version")
                     .IsConcurrencyToken()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -276,69 +276,69 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<decimal>("CreditedAmount")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<string>("Currency")
                     .IsRequired()
                     .HasMaxLength(3)
-                    .HasColumnType("nvarchar(3)");
+                    .HasColumnType("character varying(3)");
 
                 b.Property<int>("CustomerId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<decimal>("DiscountPercent")
                     .HasPrecision(5, 2)
-                    .HasColumnType("decimal(5,2)");
+                    .HasColumnType("numeric(5,2)");
 
                 b.Property<decimal>("ExchangeRate")
                     .HasPrecision(18, 6)
-                    .HasColumnType("decimal(18,6)");
+                    .HasColumnType("numeric(18,6)");
 
                 b.Property<DateTime>("IssuedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("OrderId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<decimal>("PaidAmount")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<decimal>("ShippingFee")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<decimal>("ShippingVat")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<decimal>("ShippingVatRate")
                     .HasPrecision(5, 2)
-                    .HasColumnType("decimal(5,2)");
+                    .HasColumnType("numeric(5,2)");
 
                 b.Property<int>("ShippingVatTreatment")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("Status")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<decimal>("Total")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<decimal>("Vat")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<int>("Version")
                     .IsConcurrencyToken()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -356,59 +356,59 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime>("CreatedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Currency")
                     .IsRequired()
                     .HasMaxLength(3)
-                    .HasColumnType("nvarchar(3)");
+                    .HasColumnType("character varying(3)");
 
                 b.Property<int>("CustomerId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<decimal>("DiscountPercent")
                     .HasPrecision(5, 2)
-                    .HasColumnType("decimal(5,2)");
+                    .HasColumnType("numeric(5,2)");
 
                 b.Property<decimal>("ExchangeRate")
                     .HasPrecision(18, 6)
-                    .HasColumnType("decimal(18,6)");
+                    .HasColumnType("numeric(18,6)");
 
                 b.Property<string>("Notes")
                     .HasMaxLength(1000)
-                    .HasColumnType("nvarchar(1000)");
+                    .HasColumnType("character varying(1000)");
 
                 b.Property<string>("ShippingAddress")
                     .IsRequired()
                     .HasMaxLength(500)
-                    .HasColumnType("nvarchar(500)");
+                    .HasColumnType("character varying(500)");
 
                 b.Property<decimal>("ShippingFee")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<decimal>("ShippingVat")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<decimal>("ShippingVatRate")
                     .HasPrecision(5, 2)
-                    .HasColumnType("decimal(5,2)");
+                    .HasColumnType("numeric(5,2)");
 
                 b.Property<int>("ShippingVatTreatment")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("Status")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("Version")
                     .IsConcurrencyToken()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -419,21 +419,103 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                 b.ToTable("Orders");
             });
 
+        modelBuilder.Entity("BookStore.Core.PayoutAggregate.Payout", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<DateTime?>("CancelledAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Method")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly>("PaidOn")
+                    .HasColumnType("date");
+
+                b.Property<int>("PublisherId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("RecordedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Reference")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PublisherId");
+
+                b.ToTable("Payouts");
+            });
+
+        modelBuilder.Entity("BookStore.Core.PayoutAggregate.PublisherEarning", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<int>("BookId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Copies")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly>("DueOn")
+                    .HasColumnType("date");
+
+                b.Property<DateTime>("EarnedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("InvoiceId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("PublisherId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ReturnedCopies")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BookId");
+
+                b.HasIndex("InvoiceId");
+
+                b.HasIndex("PublisherId");
+
+                b.ToTable("PublisherEarnings");
+            });
+
         modelBuilder.Entity("BookStore.Core.PublisherAggregate.BookSeries", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<int>("PublisherId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -446,14 +528,28 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("PaymentDays")
+                    .HasColumnType("integer");
+
+                b.Property<int>("PayoutVersion")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.Property<int>("ShareBasis")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("SharePercent")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
 
                 b.HasKey("Id");
 
@@ -464,33 +560,33 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("Carrier")
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.Property<DateTime>("CreatedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime?>("DeliveredAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("OrderId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<DateTime?>("ShippedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("Status")
                     .IsConcurrencyToken()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("TrackingNumber")
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.HasKey("Id");
 
@@ -502,51 +598,51 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
         modelBuilder.Entity("BookStore.Core.TaxAggregate.TaxProfile", b =>
             {
                 b.Property<int>("Id")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("ActivityCode")
                     .IsRequired()
                     .HasMaxLength(10)
-                    .HasColumnType("nvarchar(10)");
+                    .HasColumnType("character varying(10)");
 
                 b.Property<string>("BookItemCode")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.Property<string>("BranchId")
                     .IsRequired()
                     .HasMaxLength(10)
-                    .HasColumnType("nvarchar(10)");
+                    .HasColumnType("character varying(10)");
 
                 b.Property<bool>("ChargesVat")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<string>("CompanyName")
                     .IsRequired()
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<bool>("IsShippingVatable")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<decimal>("NationalIdThreshold")
                     .HasPrecision(18, 3)
-                    .HasColumnType("decimal(18,3)");
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<string>("RegistrationNumber")
                     .IsRequired()
                     .HasMaxLength(10)
-                    .HasColumnType("nvarchar(10)");
+                    .HasColumnType("character varying(10)");
 
                 b.Property<string>("ShippingItemCode")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.Property<decimal>("StandardRate")
                     .HasPrecision(5, 2)
-                    .HasColumnType("decimal(5,2)");
+                    .HasColumnType("numeric(5,2)");
 
                 b.HasKey("Id");
 
@@ -557,23 +653,23 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<DateTime>("CreatedAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTime>("ExpiresAtUtc")
-                    .HasColumnType("datetime2");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int>("StaffUserId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("TokenHash")
                     .IsRequired()
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("Id");
 
@@ -589,79 +685,77 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<int>("AccessFailedCount")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<string>("Email")
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<bool>("EmailConfirmed")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<bool>("IsActive")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<bool>("LockoutEnabled")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<DateTimeOffset?>("LockoutEnd")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<bool>("MustChangePassword")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<string>("NormalizedEmail")
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("NormalizedUserName")
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("PasswordHash")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<string>("PhoneNumber")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<bool>("PhoneNumberConfirmed")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<string>("SecurityStamp")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<bool>("TwoFactorEnabled")
-                    .HasColumnType("bit");
+                    .HasColumnType("boolean");
 
                 b.Property<string>("UserName")
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.HasKey("Id");
 
                 b.HasIndex("NormalizedEmail")
                     .IsUnique()
-                    .HasDatabaseName("EmailIndex")
-                    .HasFilter("[NormalizedEmail] IS NOT NULL");
+                    .HasDatabaseName("EmailIndex");
 
                 b.HasIndex("NormalizedUserName")
                     .IsUnique()
-                    .HasDatabaseName("UserNameIndex")
-                    .HasFilter("[NormalizedUserName] IS NOT NULL");
+                    .HasDatabaseName("UserNameIndex");
 
                 b.ToTable("StaffUsers");
             });
@@ -670,28 +764,27 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<string>("Name")
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("NormalizedName")
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.HasKey("Id");
 
                 b.HasIndex("NormalizedName")
                     .IsUnique()
-                    .HasDatabaseName("RoleNameIndex")
-                    .HasFilter("[NormalizedName] IS NOT NULL");
+                    .HasDatabaseName("RoleNameIndex");
 
                 b.ToTable("StaffRoles");
 
@@ -744,18 +837,18 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("ClaimType")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<string>("ClaimValue")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<int>("RoleId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -768,18 +861,18 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<string>("ClaimType")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<string>("ClaimValue")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<int>("UserId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("Id");
 
@@ -791,16 +884,16 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
             {
                 b.Property<string>("LoginProvider")
-                    .HasColumnType("nvarchar(450)");
+                    .HasColumnType("text");
 
                 b.Property<string>("ProviderKey")
-                    .HasColumnType("nvarchar(450)");
+                    .HasColumnType("text");
 
                 b.Property<string>("ProviderDisplayName")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<int>("UserId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("LoginProvider", "ProviderKey");
 
@@ -812,10 +905,10 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
             {
                 b.Property<int>("UserId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("RoleId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("UserId", "RoleId");
 
@@ -827,16 +920,16 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
             {
                 b.Property<int>("UserId")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("LoginProvider")
-                    .HasColumnType("nvarchar(450)");
+                    .HasColumnType("text");
 
                 b.Property<string>("Name")
-                    .HasColumnType("nvarchar(450)");
+                    .HasColumnType("text");
 
                 b.Property<string>("Value")
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.HasKey("UserId", "LoginProvider", "Name");
 
@@ -862,18 +955,18 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                 b.OwnsOne("BookStore.Core.ContributorAggregate.PhoneNumber", "PhoneNumber", b1 =>
                     {
                         b1.Property<int>("ContributorId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<string>("CountryCode")
                             .IsRequired()
-                            .HasColumnType("nvarchar(max)");
+                            .HasColumnType("text");
 
                         b1.Property<string>("Extension")
-                            .HasColumnType("nvarchar(max)");
+                            .HasColumnType("text");
 
                         b1.Property<string>("Number")
                             .IsRequired()
-                            .HasColumnType("nvarchar(max)");
+                            .HasColumnType("text");
 
                         b1.HasKey("ContributorId");
 
@@ -891,19 +984,19 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                 b.OwnsOne("BookStore.Core.CustomerAggregate.CustomerTaxDetails", "TaxDetails", b1 =>
                     {
                         b1.Property<int>("CustomerId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<string>("Country")
                             .IsRequired()
                             .HasMaxLength(2)
-                            .HasColumnType("nvarchar(2)");
+                            .HasColumnType("character varying(2)");
 
                         b1.Property<string>("TaxId")
                             .HasMaxLength(30)
-                            .HasColumnType("nvarchar(30)");
+                            .HasColumnType("character varying(30)");
 
                         b1.Property<int>("Type")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.HasKey("CustomerId");
 
@@ -915,27 +1008,27 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                         b1.OwnsOne("BookStore.Core.TaxAggregate.PostalAddress", "Address", b2 =>
                             {
                                 b2.Property<int>("CustomerTaxDetailsCustomerId")
-                                    .HasColumnType("int");
+                                    .HasColumnType("integer");
 
                                 b2.Property<string>("BuildingNumber")
                                     .IsRequired()
                                     .HasMaxLength(100)
-                                    .HasColumnType("nvarchar(100)");
+                                    .HasColumnType("character varying(100)");
 
                                 b2.Property<string>("City")
                                     .IsRequired()
                                     .HasMaxLength(100)
-                                    .HasColumnType("nvarchar(100)");
+                                    .HasColumnType("character varying(100)");
 
                                 b2.Property<string>("Governorate")
                                     .IsRequired()
                                     .HasMaxLength(100)
-                                    .HasColumnType("nvarchar(100)");
+                                    .HasColumnType("character varying(100)");
 
                                 b2.Property<string>("Street")
                                     .IsRequired()
                                     .HasMaxLength(100)
-                                    .HasColumnType("nvarchar(100)");
+                                    .HasColumnType("character varying(100)");
 
                                 b2.HasKey("CustomerTaxDetailsCustomerId");
 
@@ -969,27 +1062,27 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                 b.OwnsMany("BookStore.Core.CustomerReturnAggregate.CustomerReturnLine", "Lines", b1 =>
                     {
                         b1.Property<int>("CustomerReturnId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("BookId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<decimal>("Credit")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<decimal>("CreditVat")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<int>("DamagedQuantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("Quantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("RestockedQuantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.HasKey("CustomerReturnId", "BookId");
 
@@ -1036,40 +1129,40 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                 b.OwnsMany("BookStore.Core.InvoiceAggregate.InvoiceLine", "Lines", b1 =>
                     {
                         b1.Property<int>("InvoiceId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("BookId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("CreditedQuantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("Quantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<string>("Title")
                             .IsRequired()
                             .HasMaxLength(300)
-                            .HasColumnType("nvarchar(300)");
+                            .HasColumnType("character varying(300)");
 
                         b1.Property<decimal>("Total")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<decimal>("UnitPrice")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<decimal>("Vat")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<decimal>("VatRate")
                             .HasPrecision(5, 2)
-                            .HasColumnType("decimal(5,2)");
+                            .HasColumnType("numeric(5,2)");
 
                         b1.Property<int>("VatTreatment")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.HasKey("InvoiceId", "BookId");
 
@@ -1091,26 +1184,26 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                     {
                         var id = b1.Property<int>("Id")
                             .ValueGeneratedOnAdd()
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
-                        SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+                        NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                         b1.Property<decimal>("Amount")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<int>("InvoiceId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("Method")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<DateTime>("PaidAtUtc")
-                            .HasColumnType("datetime2");
+                            .HasColumnType("timestamp with time zone");
 
                         b1.Property<string>("Reference")
                             .HasMaxLength(100)
-                            .HasColumnType("nvarchar(100)");
+                            .HasColumnType("character varying(100)");
 
                         b1.HasKey("Id");
 
@@ -1140,49 +1233,49 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                 b.OwnsMany("BookStore.Core.OrderAggregate.OrderLine", "Lines", b1 =>
                     {
                         b1.Property<int>("OrderId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("BookId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("AllocatedQuantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("DeliveredQuantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("Quantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("QuantityInReturns")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("ShippedQuantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<string>("Title")
                             .IsRequired()
                             .HasMaxLength(300)
-                            .HasColumnType("nvarchar(300)");
+                            .HasColumnType("character varying(300)");
 
                         b1.Property<decimal>("Total")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<decimal>("UnitPrice")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<decimal>("Vat")
                             .HasPrecision(18, 3)
-                            .HasColumnType("decimal(18,3)");
+                            .HasColumnType("numeric(18,3)");
 
                         b1.Property<decimal>("VatRate")
                             .HasPrecision(5, 2)
-                            .HasColumnType("decimal(5,2)");
+                            .HasColumnType("numeric(5,2)");
 
                         b1.Property<int>("VatTreatment")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.HasKey("OrderId", "BookId");
 
@@ -1201,6 +1294,38 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                     });
 
                 b.Navigation("Lines");
+            });
+
+        modelBuilder.Entity("BookStore.Core.PayoutAggregate.Payout", b =>
+            {
+                b.HasOne("BookStore.Core.PublisherAggregate.Publisher", null)
+                    .WithMany()
+                    .HasForeignKey("PublisherId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BookStore.Core.PayoutAggregate.PublisherEarning", b =>
+            {
+                b.HasOne("BookStore.Core.BookAggregate.Book", null)
+                    .WithMany()
+                    .HasForeignKey("BookId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", "Invoice")
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.PublisherAggregate.Publisher", null)
+                    .WithMany()
+                    .HasForeignKey("PublisherId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Invoice");
             });
 
         modelBuilder.Entity("BookStore.Core.PublisherAggregate.BookSeries", b =>
@@ -1223,13 +1348,13 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                 b.OwnsMany("BookStore.Core.ShipmentAggregate.ShipmentLine", "Lines", b1 =>
                     {
                         b1.Property<int>("ShipmentId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("BookId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<int>("Quantity")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.HasKey("ShipmentId", "BookId");
 
@@ -1255,27 +1380,27 @@ partial class _20261225121733_AddTaxAndElectronicInvoices
                 b.OwnsOne("BookStore.Core.TaxAggregate.PostalAddress", "Address", b1 =>
                     {
                         b1.Property<int>("TaxProfileId")
-                            .HasColumnType("int");
+                            .HasColumnType("integer");
 
                         b1.Property<string>("BuildingNumber")
                             .IsRequired()
                             .HasMaxLength(100)
-                            .HasColumnType("nvarchar(100)");
+                            .HasColumnType("character varying(100)");
 
                         b1.Property<string>("City")
                             .IsRequired()
                             .HasMaxLength(100)
-                            .HasColumnType("nvarchar(100)");
+                            .HasColumnType("character varying(100)");
 
                         b1.Property<string>("Governorate")
                             .IsRequired()
                             .HasMaxLength(100)
-                            .HasColumnType("nvarchar(100)");
+                            .HasColumnType("character varying(100)");
 
                         b1.Property<string>("Street")
                             .IsRequired()
                             .HasMaxLength(100)
-                            .HasColumnType("nvarchar(100)");
+                            .HasColumnType("character varying(100)");
 
                         b1.HasKey("TaxProfileId");
 

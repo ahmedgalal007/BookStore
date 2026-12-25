@@ -13,9 +13,11 @@ public static class Permission
   public const string PaymentsManage = "payments.manage";
   public const string SalesView = "sales.view";
   public const string ExchangeRatesManage = "exchange_rates.manage";
+  public const string PayoutsManage = "payouts.manage";
   public const string TaxManage = "tax.manage";
   public const string StaffManage = "staff.manage";
 
   public static readonly string[] All = [StoreView, CatalogManage, StockAdjust, CustomersManage, OrdersManage,
-    ShipmentsManage, InvoicesView, PaymentsManage, SalesView, ExchangeRatesManage, TaxManage, StaffManage];
+    ShipmentsManage, InvoicesView, PaymentsManage, SalesView, ExchangeRatesManage, PayoutsManage, TaxManage,
+    StaffManage];
 }

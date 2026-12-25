@@ -2,12 +2,16 @@ using BookStore.Core.BookAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.PayoutAggregate;
+using BookStore.Core.PublisherAggregate;
 using BookStore.Core.TaxAggregate;
 using BookStore.UseCases.Tax;
 
 namespace BookStore.UseCases.Orders;
 
-/// <summary>Accepts a pending order: takes its copies out of the stock and issues the invoice.</summary>
+/// <summary>
+/// Accepts a pending order: takes its copies out of the stock, issues the invoice and adds the publishers' shares.
+/// </summary>
 public record ConfirmOrderCommand(OrderId OrderId) : ICommand<Result<InvoiceId>>;
 
 public class ConfirmOrderHandler(
@@ -15,7 +19,8 @@ public class ConfirmOrderHandler(
   IReadRepository<Book> books,
   IReadRepository<Customer> customers,
   IReadRepository<TaxProfile> taxProfiles,
-  IRepository<Invoice> invoices,
+  IReadRepository<Publisher> publishers,
+  IRepository<PublisherEarning> earnings,
   TimeProvider clock) : ICommandHandler<ConfirmOrderCommand, Result<InvoiceId>>
 {
   public async ValueTask<Result<InvoiceId>> Handle(ConfirmOrderCommand command, CancellationToken ct)
@@ -41,9 +46,16 @@ public class ConfirmOrderHandler(
       if (!reserved.IsSuccess) return reserved;
     }
 
-    // The repositories share one database context, so this saves the order, the stock and the invoice
-    // together or not at all.
-    var invoice = await invoices.AddAsync(new Invoice(order, clock.GetUtcNow().UtcDateTime), ct);
+    var publishersById = (await publishers.ListAsync(
+        new PublishersByIdsSpec(booksById.Values.Select(book => book.PublisherId)), ct))
+      .ToDictionary(publisher => publisher.Id);
+    var invoice = new Invoice(order, clock.GetUtcNow().UtcDateTime);
+    var soldOn = BusinessCalendar.DayOf(invoice.IssuedAtUtc);
+
+    // The repositories share one database context, so this saves the order, the stock, the invoice and the
+    // publishers' shares together or not at all.
+    await earnings.AddRangeAsync(invoice.Lines.Select(line =>
+      new PublisherEarning(publishersById[booksById[line.BookId].PublisherId], invoice, line, soldOn)), ct);
     return invoice.Id;
   }
 }

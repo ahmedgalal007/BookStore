@@ -44,6 +44,9 @@
                 <Can Do="@Permission.TaxManage">
                     <MudNavLink Href="/tax" Icon="@Icons.Material.Filled.AccountBalance">@L["TaxSettings"]</MudNavLink>
                 </Can>
+                <Can Do="@Permission.PayoutsManage">
+                    <MudNavLink Href="/payouts" Icon="@Icons.Material.Filled.Payments">@L["Payouts"]</MudNavLink>
+                </Can>
                 <Can Do="@Permission.StoreView">
                     <MudDivider Class="my-2" />
                     <MudNavLink Href="/books" Icon="@Icons.Material.Filled.MenuBook">@L["Books"]</MudNavLink>
