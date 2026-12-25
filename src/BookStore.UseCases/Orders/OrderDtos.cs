@@ -17,6 +17,7 @@ public record OrderDto(
   string Number,
   int CustomerId,
   string CustomerName,
+  string? CustomerPhone,
   string Status,
   DateTime CreatedAtUtc,
   string Currency,

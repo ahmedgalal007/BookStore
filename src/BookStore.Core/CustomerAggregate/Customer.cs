@@ -32,6 +32,10 @@ public class Customer : EntityBase<Customer, CustomerId>, IAggregateRoot
     DiscountPercent = Guard.Against.OutOfRange(discountPercent, nameof(discountPercent), 0, 100);
   }
 
+  /// <summary>What customers can change by themselves. The type and discount are up to the distributor.</summary>
+  public void UpdateContact(string name, string? phone, string? address) =>
+    Update(name, Type, phone, Email, address, DiscountPercent);
+
   private static string? Clean(string? text, int maxLength) =>
     string.IsNullOrWhiteSpace(text) ? null : Guard.Against.StringTooLong(text.Trim(), maxLength);
 }

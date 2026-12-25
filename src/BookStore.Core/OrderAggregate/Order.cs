@@ -21,6 +21,12 @@ public class Order : EntityBase<Order, OrderId>, IAggregateRoot
   public decimal ShippingFee { get; private set; }
   public string ShippingAddress { get; private set; } = null!;
   public string? Notes { get; private set; }
+
+  /// <summary>
+  /// Identifies the checkout on the storefront that placed the order, so that sending it twice makes one order.
+  /// Null for orders that staff entered.
+  /// </summary>
+  public Guid? CheckoutId { get; private set; }
   public IReadOnlyList<OrderLine> Lines => _lines;
 
   /// <summary>
@@ -34,7 +40,8 @@ public class Order : EntityBase<Order, OrderId>, IAggregateRoot
   private Order() { }
 
   public Order(CustomerId customerId, Currency currency, decimal exchangeRate, decimal discountPercent,
-    decimal shippingFee, string shippingAddress, string? notes, DateTime nowUtc)
+    decimal shippingFee, string shippingAddress, string? notes, DateTime nowUtc,
+    Guid? checkoutId = null)
   {
     CustomerId = customerId;
     Currency = currency;
@@ -45,6 +52,7 @@ public class Order : EntityBase<Order, OrderId>, IAggregateRoot
       Guard.Against.NullOrWhiteSpace(shippingAddress).Trim(), Customer.AddressMaxLength);
     Notes = string.IsNullOrWhiteSpace(notes) ? null : Guard.Against.StringTooLong(notes.Trim(), NotesMaxLength);
     CreatedAtUtc = nowUtc;
+    CheckoutId = checkoutId;
   }
 
   /// <param name="book">The book to add. Each book has one line.</param>
@@ -67,11 +75,15 @@ public class Order : EntityBase<Order, OrderId>, IAggregateRoot
       return BusinessRule.Broken("order.duplicate_book", $"\"{book.Title}\" is in the order twice.");
     }
 
-    var total = Currency.Round(unitPrice * quantity * (1 - DiscountPercent / 100));
+    var total = GetLineTotal(Currency, unitPrice, quantity, DiscountPercent);
     _lines.Add(new OrderLine(book.Id, book.Title, unitPrice, quantity, total));
     Version++;
     return Result.Success();
   }
+
+  /// <summary>The price of the copies after the discount. The storefront's cart shows it before there is an order.</summary>
+  public static decimal GetLineTotal(Currency currency, decimal unitPrice, int quantity, decimal discountPercent) =>
+    currency.Round(unitPrice * quantity * (1 - discountPercent / 100));
 
   public Result Confirm()
   {

@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225105940_AddStaffAccounts";
+    public override string LastMigrationId => "20261225114502_AddStorefrontOrdering";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -237,6 +237,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
+                b.Property<Guid?>("CheckoutId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateTime>("CreatedAtUtc")
                     .HasColumnType("datetime2");
 
@@ -281,6 +284,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CustomerId");
 
                 b.HasIndex("Status");
+
+                b.HasIndex("CustomerId", "CheckoutId")
+                    .IsUnique()
+                    .HasFilter("[CheckoutId] IS NOT NULL");
 
                 b.ToTable("Orders");
             });
@@ -363,6 +370,92 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OrderId");
 
                 b.ToTable("Shipments");
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerAccount", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("CustomerId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(254)
+                    .HasColumnType("nvarchar(254)");
+
+                b.Property<int>("FailedSignIns")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("LockedUntilUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("NormalizedEmail")
+                    .IsRequired()
+                    .HasMaxLength(254)
+                    .HasColumnType("nvarchar(254)");
+
+                b.Property<string>("PasswordHash")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTime?>("ResetTokenCreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("ResetTokenHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CustomerId")
+                    .IsUnique();
+
+                b.HasIndex("NormalizedEmail")
+                    .IsUnique();
+
+                b.HasIndex("ResetTokenHash")
+                    .IsUnique()
+                    .HasFilter("[ResetTokenHash] IS NOT NULL");
+
+                b.ToTable("CustomerAccounts");
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerSession", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("AccountId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("nvarchar(64)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AccountId");
+
+                b.HasIndex("TokenHash")
+                    .IsUnique();
+
+                b.ToTable("CustomerSessions");
             });
 
         modelBuilder.Entity("BookStore.Infrastructure.Staff.StaffSession", b =>
@@ -899,6 +992,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Lines");
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerAccount", b =>
+            {
+                b.HasOne("BookStore.Core.CustomerAggregate.Customer", null)
+                    .WithMany()
+                    .HasForeignKey("CustomerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerSession", b =>
+            {
+                b.HasOne("BookStore.Infrastructure.Shop.CustomerAccount", null)
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("BookStore.Infrastructure.Staff.StaffSession", b =>

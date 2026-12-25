@@ -2,6 +2,7 @@ using BookStore.Core.Interfaces;
 using BookStore.Core.Services;
 using BookStore.Infrastructure.Data;
 using BookStore.Infrastructure.Data.Queries;
+using BookStore.Infrastructure.Shop;
 using BookStore.Infrastructure.Staff;
 using BookStore.UseCases.Books;
 using BookStore.UseCases.Contributors.List;
@@ -11,6 +12,8 @@ using BookStore.UseCases.Orders;
 using BookStore.UseCases.Publishers;
 using BookStore.UseCases.Sales;
 using BookStore.UseCases.Shipments;
+using BookStore.UseCases.Shop;
+using BookStore.UseCases.Shop.Accounts;
 using BookStore.UseCases.Staff;
 using Microsoft.AspNetCore.Identity;
 
@@ -68,6 +71,12 @@ public static class InfrastructureServiceExtensions
       .AddEntityFrameworkStores<AppDbContext>();
     services.AddScoped<IStaffAccounts, StaffAccounts>()
             .AddScoped<IStaffSessions, StaffSessions>();
+
+    var shop = config.GetSection("Shop").Get<ShopSettings>() ?? new ShopSettings();
+    Guard.Against.Negative(shop.ShippingFee, message: "Shop:ShippingFee can't be negative.");
+    services.AddSingleton(shop)
+            .AddScoped<ICustomerAccounts, CustomerAccounts>()
+            .AddScoped<ICustomerSessions, CustomerSessions>();
 
     logger.LogInformation("{Project} services registered with the {DatabaseProvider} database provider",
       "Infrastructure", provider);

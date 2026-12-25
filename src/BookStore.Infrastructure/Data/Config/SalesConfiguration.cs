@@ -31,6 +31,8 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
     builder.Property(order => order.Notes).HasMaxLength(Order.NotesMaxLength);
     builder.Property(order => order.Version).IsConcurrencyToken();
     builder.HasIndex(order => order.Status);
+    builder.HasIndex(order => order.CustomerId);
+    builder.HasIndex(order => new { order.CustomerId, order.CheckoutId }).IsUnique();
     builder.HasOne<Customer>().WithMany().HasForeignKey(order => order.CustomerId)
       .OnDelete(DeleteBehavior.Restrict);
 

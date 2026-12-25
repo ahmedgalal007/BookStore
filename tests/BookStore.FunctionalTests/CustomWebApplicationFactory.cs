@@ -1,6 +1,9 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Json;
+using BookStore.Core.Interfaces;
 using BookStore.Infrastructure.Data;
 using BookStore.Web.Auth;
+using Microsoft.AspNetCore.TestHost;
 
 namespace BookStore.FunctionalTests;
 
@@ -17,6 +20,9 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
 
   private readonly SemaphoreSlim _firstSignIn = new(1, 1);
   private bool _hasOwnPassword;
+
+  /// <summary>The emails that the API sent.</summary>
+  public ConcurrentQueue<(string To, string Body)> Emails { get; } = new();
 
   /// <summary>A client with every permission.</summary>
   public async Task<HttpClient> CreateAdministratorClientAsync(CancellationToken ct)
@@ -58,5 +64,16 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
     builder.UseSetting("ConnectionStrings:bookstore", connectionString);
     builder.UseSetting("FirstAdministrator:Email", AdministratorEmail);
     builder.UseSetting("FirstAdministrator:Password", FirstPassword);
+    builder.UseSetting("Shop:ShippingFee", "50");
+    builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(new EmailRecorder(Emails)));
+  }
+
+  private class EmailRecorder(ConcurrentQueue<(string To, string Body)> emails) : IEmailSender
+  {
+    public Task SendEmailAsync(string to, string from, string subject, string body)
+    {
+      emails.Enqueue((to, body));
+      return Task.CompletedTask;
+    }
   }
 }
