@@ -69,8 +69,21 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
 
   public Task CancelShipmentAsync(int shipmentId) => SendAsync(HttpMethod.Post, $"/Shipments/{shipmentId}/Cancel");
 
-  public Task<PagedList<InvoiceSummary>> ListInvoicesAsync(string? status, int page, int perPage, CancellationToken ct = default) =>
-    GetAsync<PagedList<InvoiceSummary>>(Url("/Invoices", page, perPage, ("status", status)), ct);
+  public Task OpenReturnAsync(int orderId, NewReturn customerReturn) =>
+    CreateAsync($"/Orders/{orderId}/Returns", customerReturn);
+
+  public Task<PagedList<CustomerReturn>> ListReturnsAsync(string? status, int page, int perPage, CancellationToken ct = default) =>
+    GetAsync<PagedList<CustomerReturn>>(Url("/Returns", page, perPage, ("status", status)), ct);
+
+  public Task ReceiveReturnAsync(int returnId, IReadOnlyList<ReceivedCopies> items) =>
+    SendAsync(HttpMethod.Post, $"/Returns/{returnId}/Receive", new { items });
+
+  public Task CancelReturnAsync(int returnId) => SendAsync(HttpMethod.Post, $"/Returns/{returnId}/Cancel");
+
+  public Task<PagedList<InvoiceSummary>> ListInvoicesAsync(string? status, bool onlyRefundDue, int page, int perPage,
+    CancellationToken ct = default) =>
+    GetAsync<PagedList<InvoiceSummary>>(
+      Url("/Invoices", page, perPage, ("status", status), ("only_refund_due", onlyRefundDue ? "true" : null)), ct);
 
   public Task<Invoice> GetInvoiceAsync(int id, CancellationToken ct = default) => GetAsync<Invoice>($"/Invoices/{id}", ct);
 

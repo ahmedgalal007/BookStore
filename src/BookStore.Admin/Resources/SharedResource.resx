@@ -334,7 +334,7 @@
     <value>Top books</value>
   </data>
   <data name="SalesNote" xml:space="preserve">
-    <value>Amounts are in EGP at each order's exchange rate. The tables leave out shipping fees. The amount owed covers all invoices, not only this period.</value>
+    <value>Amounts are in EGP at each order's exchange rate. The tables leave out shipping fees and subtract the books returned in the period. The amount owed covers all invoices, not only this period.</value>
   </data>
   <data name="PendingOrders" xml:space="preserve">
     <value>Orders to confirm</value>
@@ -677,5 +677,104 @@
   </data>
   <data name="Error_staff.own_access" xml:space="preserve">
     <value>You can't turn off your own account or administrator role.</value>
+  </data>
+  <data name="Returns" xml:space="preserve">
+    <value>Returns</value>
+  </data>
+  <data name="OpenReturn" xml:space="preserve">
+    <value>Return books</value>
+  </data>
+  <data name="ReceiveReturn" xml:space="preserve">
+    <value>Receive return</value>
+  </data>
+  <data name="CancelReturn" xml:space="preserve">
+    <value>Cancel return</value>
+  </data>
+  <data name="CopiesToReturn" xml:space="preserve">
+    <value>Up to {0} delivered copies can be returned</value>
+  </data>
+  <data name="ReturnReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ReturnReason_Unsold" xml:space="preserve">
+    <value>Unsold copies</value>
+  </data>
+  <data name="ReturnReason_Damaged" xml:space="preserve">
+    <value>Damaged</value>
+  </data>
+  <data name="ReturnReason_WrongBook" xml:space="preserve">
+    <value>Wrong book sent</value>
+  </data>
+  <data name="ReturnReason_ChangedMind" xml:space="preserve">
+    <value>Customer changed their mind</value>
+  </data>
+  <data name="ReturnReason_Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="ReceiveReturnText" xml:space="preserve">
+    <value>Count what came back. Good and damaged copies are both credited to the customer, but only good copies go back to the stock. Leave out copies that didn't come back or that you don't accept.</value>
+  </data>
+  <data name="ReturnRestocked" xml:space="preserve">
+    <value>Good copies</value>
+  </data>
+  <data name="ReturnDamaged" xml:space="preserve">
+    <value>Damaged copies</value>
+  </data>
+  <data name="ReturnLineResult" xml:space="preserve">
+    <value>Good: {0}, damaged: {1}</value>
+  </data>
+  <data name="Credit" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="Returned" xml:space="preserve">
+    <value>Returned</value>
+  </data>
+  <data name="CopiesReturned" xml:space="preserve">
+    <value>Copies returned</value>
+  </data>
+  <data name="RefundDue" xml:space="preserve">
+    <value>To refund</value>
+  </data>
+  <data name="RefundsDue" xml:space="preserve">
+    <value>To refund to customers</value>
+  </data>
+  <data name="ReturnsToReceive" xml:space="preserve">
+    <value>Returns to receive</value>
+  </data>
+  <data name="CancelReturnQuestion" xml:space="preserve">
+    <value>The books stay with the customer, who can return them later.</value>
+  </data>
+  <data name="ReturnOpened" xml:space="preserve">
+    <value>Return recorded. Receive it when the books arrive.</value>
+  </data>
+  <data name="ReturnReceived" xml:space="preserve">
+    <value>Return received and credited on the invoice</value>
+  </data>
+  <data name="ReturnCancelled" xml:space="preserve">
+    <value>Return cancelled</value>
+  </data>
+  <data name="ReturnStatus_Requested" xml:space="preserve">
+    <value>Waiting for the books</value>
+  </data>
+  <data name="ReturnStatus_Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="ReturnStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Error_return.empty" xml:space="preserve">
+    <value>Choose at least one copy to return.</value>
+  </data>
+  <data name="Error_return.not_delivered" xml:space="preserve">
+    <value>These are more copies than were delivered and not yet returned.</value>
+  </data>
+  <data name="Error_return.too_many_copies" xml:space="preserve">
+    <value>These are more copies than the return has.</value>
+  </data>
+  <data name="Error_return.nothing_received" xml:space="preserve">
+    <value>If no copies came back, cancel the return instead.</value>
+  </data>
+  <data name="Error_return.wrong_status" xml:space="preserve">
+    <value>The return's status doesn't allow this any more.</value>
   </data>
 </root>

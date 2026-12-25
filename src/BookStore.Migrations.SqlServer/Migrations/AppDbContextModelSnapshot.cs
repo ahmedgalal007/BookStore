@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225105940_AddStaffAccounts";
+    public override string LastMigrationId => "20261225114349_AddCustomerReturns";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -168,6 +168,48 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Customers");
             });
 
+        modelBuilder.Entity("BookStore.Core.CustomerReturnAggregate.CustomerReturn", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("InvoiceId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<int>("OrderId")
+                    .HasColumnType("int");
+
+                b.Property<int>("Reason")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("ReceivedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .IsConcurrencyToken()
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InvoiceId");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("ReceivedAtUtc");
+
+                b.ToTable("CustomerReturns");
+            });
+
         modelBuilder.Entity("BookStore.Core.InvoiceAggregate.Invoice", b =>
             {
                 var id = b.Property<int>("Id")
@@ -175,6 +217,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<decimal>("CreditedAmount")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
 
                 b.Property<string>("Currency")
                     .IsRequired()
@@ -698,6 +744,60 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("PhoneNumber");
             });
 
+        modelBuilder.Entity("BookStore.Core.CustomerReturnAggregate.CustomerReturn", b =>
+            {
+                b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.OrderAggregate.Order", null)
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.OwnsMany("BookStore.Core.CustomerReturnAggregate.CustomerReturnLine", "Lines", b1 =>
+                    {
+                        b1.Property<int>("CustomerReturnId")
+                            .HasColumnType("int");
+
+                        b1.Property<int>("BookId")
+                            .HasColumnType("int");
+
+                        b1.Property<decimal>("Credit")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("decimal(18,3)");
+
+                        b1.Property<int>("DamagedQuantity")
+                            .HasColumnType("int");
+
+                        b1.Property<int>("Quantity")
+                            .HasColumnType("int");
+
+                        b1.Property<int>("RestockedQuantity")
+                            .HasColumnType("int");
+
+                        b1.HasKey("CustomerReturnId", "BookId");
+
+                        b1.HasIndex("BookId");
+
+                        b1.ToTable("CustomerReturnLines");
+
+                        b1.HasOne("BookStore.Core.BookAggregate.Book", null)
+                            .WithMany()
+                            .HasForeignKey("BookId")
+                            .OnDelete(DeleteBehavior.Restrict)
+                            .IsRequired();
+
+                        b1.WithOwner()
+                            .HasForeignKey("CustomerReturnId");
+                    });
+
+                b.Navigation("Lines");
+            });
+
         modelBuilder.Entity("BookStore.Core.InvoiceAggregate.Invoice", b =>
             {
                 b.HasOne("BookStore.Core.CustomerAggregate.Customer", null)
@@ -718,6 +818,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("int");
 
                         b1.Property<int>("BookId")
+                            .HasColumnType("int");
+
+                        b1.Property<int>("CreditedQuantity")
                             .HasColumnType("int");
 
                         b1.Property<int>("Quantity")
@@ -817,6 +920,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("int");
 
                         b1.Property<int>("Quantity")
+                            .HasColumnType("int");
+
+                        b1.Property<int>("QuantityInReturns")
                             .HasColumnType("int");
 
                         b1.Property<int>("ShippedQuantity")

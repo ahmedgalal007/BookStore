@@ -4,6 +4,7 @@ using System.Text.Json;
 using BookStore.UseCases.Books;
 using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
+using BookStore.UseCases.Returns;
 using BookStore.UseCases.Sales;
 using BookStore.UseCases.Shipments;
 using BookStore.Web.Extensions;
@@ -84,6 +85,92 @@ public abstract class OrderFlow(DatabaseFixture fixture) : IAsyncLifetime
       .ShouldContain(i => i.Id == invoiceId);
     (await GetAsync<BookStore.UseCases.PagedResult<ShipmentDto>>("/Shipments?status=Delivered")).Items
       .Count(s => s.OrderId == orderId).ShouldBe(2);
+  }
+
+  [Fact]
+  public async Task ReturnedBooksGoBackToTheStockAndAreCreditedAndRefunded()
+  {
+    var publisherId = await CreatePublisherAsync();
+    var firstId = await CreateBookAsync(publisherId, 100, 10);
+    var secondId = await CreateBookAsync(publisherId, 40, 5);
+    var orderId = await CreateOrderAsync([(firstId, 4), (secondId, 1)], shippingFee: 20);
+    var invoiceId = await CreateAsync($"/Orders/{orderId}/Confirm");
+    var twoCopies = new { items = new[] { new { bookId = firstId, quantity = 2 } }, reason = "Unsold", notes = "لم تُبع" };
+    (await PostForErrorAsync($"/Orders/{orderId}/Returns", twoCopies))
+      .ShouldBe((HttpStatusCode.BadRequest, "return.not_delivered"));
+
+    var shipmentId = await CreateAsync($"/Orders/{orderId}/Shipments", new { });
+    await SendAsync($"/Shipments/{shipmentId}/Ship", new { carrier = "البريد المصري" });
+    await SendAsync($"/Shipments/{shipmentId}/Deliver");
+    await SendAsync($"/Invoices/{invoiceId}/Payments", new { amount = 350, method = "Cash" });
+
+    // Of the four copies, two are returned and then two more, and one of those doesn't come back.
+    var firstReturnId = await CreateAsync($"/Orders/{orderId}/Returns", twoCopies);
+    var secondReturnId = await CreateAsync($"/Orders/{orderId}/Returns", twoCopies);
+    (await PostForErrorAsync($"/Orders/{orderId}/Returns", twoCopies))
+      .ShouldBe((HttpStatusCode.BadRequest, "return.not_delivered"));
+    (await GetAsync<InvoiceDto>($"/Invoices/{invoiceId}")).CreditedAmount.ShouldBe(0);
+
+    await SendAsync($"/Returns/{firstReturnId}/Receive",
+      new { items = new[] { new { bookId = firstId, restocked = 1, damaged = 1 } } });
+    await SendAsync($"/Returns/{secondReturnId}/Receive",
+      new { items = new[] { new { bookId = firstId, restocked = 1, damaged = 0 } } });
+    (await PostForErrorAsync($"/Returns/{firstReturnId}/Cancel"))
+      .ShouldBe((HttpStatusCode.BadRequest, "return.wrong_status"));
+
+    // 6 stayed in the stock and 2 good copies came back. Three copies at 75 are credited.
+    (await GetBookAsync(firstId)).StockQuantity.ShouldBe(8);
+    var invoice = await GetAsync<InvoiceDto>($"/Invoices/{invoiceId}");
+    (invoice.Total, invoice.CreditedAmount, invoice.Balance, invoice.RefundDue).ShouldBe((350m, 225m, 0m, 225m));
+    (await GetAsync<BookStore.UseCases.PagedResult<InvoiceSummaryDto>>("/Invoices?only_refund_due=true")).Items
+      .Single(i => i.Id == invoiceId).RefundDue.ShouldBe(225);
+
+    var order = await GetAsync<OrderDto>($"/Orders/{orderId}");
+    order.Status.ShouldBe("Delivered");
+    order.Returns.Select(r => r.Credit).ShouldBe([150, 75]);
+    order.Lines.Single(l => l.BookId == firstId).QuantityInReturns.ShouldBe(3);
+    var line = (await GetAsync<BookStore.UseCases.PagedResult<ReturnDto>>("/Returns?status=Received")).Items
+      .Single(r => r.Id == firstReturnId).Lines.Single();
+    (line.Quantity, line.RestockedQuantity, line.DamagedQuantity, line.Credit).ShouldBe((2, 1, 1, 150m));
+
+    var from = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1)).ToString("yyyy-MM-dd");
+    var to = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)).ToString("yyyy-MM-dd");
+    var report = await GetAsync<SalesReportDto>($"/Sales/Report?from={from}&to={to}");
+    var publisherSales = report.ByPublisher.Single(p => p.Id == publisherId);
+    (publisherSales.Copies, publisherSales.Amount).ShouldBe((2, 105m));
+    report.CopiesReturned.ShouldBeGreaterThanOrEqualTo(3);
+    report.Returned.ShouldBeGreaterThanOrEqualTo(225);
+    report.RefundsDue.ShouldBeGreaterThanOrEqualTo(225);
+
+    await SendAsync($"/Invoices/{invoiceId}/Refunds", new { amount = 225, method = "Cash" });
+    invoice = await GetAsync<InvoiceDto>($"/Invoices/{invoiceId}");
+    (invoice.Status, invoice.RefundDue).ShouldBe(("Paid", 0m));
+
+    // The copy that didn't come back can still be returned, and a cancelled return gives it back again.
+    var oneCopy = new { items = new[] { new { bookId = firstId, quantity = 1 } }, reason = "Other" };
+    await SendAsync($"/Returns/{await CreateAsync($"/Orders/{orderId}/Returns", oneCopy)}/Cancel");
+    await CreateAsync($"/Orders/{orderId}/Returns", oneCopy);
+  }
+
+  [Fact]
+  public async Task AReturnReceivedTwiceAtOnceIsCreditedOnce()
+  {
+    var bookId = await CreateBookAsync(await CreatePublisherAsync(), 100, 5);
+    var orderId = await CreateOrderAsync([(bookId, 2)]);
+    var invoiceId = await CreateAsync($"/Orders/{orderId}/Confirm");
+    var shipmentId = await CreateAsync($"/Orders/{orderId}/Shipments", new { });
+    await SendAsync($"/Shipments/{shipmentId}/Ship", new { carrier = "البريد المصري" });
+    await SendAsync($"/Shipments/{shipmentId}/Deliver");
+    var returnId = await CreateAsync($"/Orders/{orderId}/Returns",
+      new { items = new[] { new { bookId, quantity = 2 } }, reason = "Unsold" });
+
+    var received = new { items = new[] { new { bookId, restocked = 2, damaged = 0 } } };
+    var responses = await Task.WhenAll(
+      Enumerable.Range(0, 4).Select(_ => PostAsync($"/Returns/{returnId}/Receive", received)));
+
+    responses.Count(r => r.StatusCode == HttpStatusCode.NoContent).ShouldBe(1);
+    (await GetBookAsync(bookId)).StockQuantity.ShouldBe(5);
+    (await GetAsync<InvoiceDto>($"/Invoices/{invoiceId}")).CreditedAmount.ShouldBe(150);
   }
 
   [Fact]

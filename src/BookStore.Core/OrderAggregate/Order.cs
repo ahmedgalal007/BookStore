@@ -128,6 +128,30 @@ public class Order : EntityBase<Order, OrderId>, IAggregateRoot
   public void MarkDelivered(IEnumerable<BookQuantity> items) =>
     ForEachLine(items, (line, quantity) => line.Deliver(quantity));
 
+  /// <summary>Puts delivered copies aside for a return, so that nobody can return them twice.</summary>
+  public Result PutInReturn(IReadOnlyCollection<BookQuantity> items)
+  {
+    if (items.Count == 0) return BusinessRule.Broken("return.empty", "The return has no books.");
+
+    foreach (var item in items)
+    {
+      Guard.Against.NegativeOrZero(item.Quantity);
+      var line = _lines.SingleOrDefault(l => l.BookId == item.BookId);
+      if (line is null || items.Count(i => i.BookId == item.BookId) > 1 || item.Quantity > line.QuantityToReturn)
+      {
+        return BusinessRule.Broken("return.not_delivered",
+          "The return has more copies than were delivered and not yet returned.");
+      }
+    }
+
+    ForEachLine(items, (line, quantity) => line.PutInReturn(quantity));
+    return Result.Success();
+  }
+
+  /// <summary>Takes back copies that didn't come back with a return, so the customer can still return them.</summary>
+  public void TakeOutOfReturn(IEnumerable<BookQuantity> items) =>
+    ForEachLine(items, (line, quantity) => line.TakeOutOfReturn(quantity));
+
   private void ForEachLine(IEnumerable<BookQuantity> items, Action<OrderLine, int> change)
   {
     foreach (var item in items)

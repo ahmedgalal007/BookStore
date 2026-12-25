@@ -25,6 +25,12 @@ else
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="PrepareShipmentAsync">@L["PrepareShipment"]</MudButton>
             </Can>
         }
+        @if (_order.Lines.Any(line => line.QuantityToReturn > 0))
+        {
+            <Can Do="@Permission.OrdersManage">
+                <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="OpenReturnAsync">@L["OpenReturn"]</MudButton>
+            </Can>
+        }
         @if (_order.InvoiceId is not null)
         {
             <Can Do="@Permission.InvoicesView">
@@ -77,6 +83,27 @@ else
                         {
                             <MudText Typo="Typo.body2"><bdi>@line.Title</bdi> × @line.Quantity</MudText>
                         }
+                    </MudPaper>
+                }
+            }
+
+            @if (_order.Returns.Count > 0)
+            {
+                <MudText Typo="Typo.h6" HtmlTag="h2" Class="mt-6 mb-2">@L["Returns"]</MudText>
+                @foreach (var customerReturn in _order.Returns)
+                {
+                    <MudPaper @key="customerReturn.Id" Class="pa-4 mb-3">
+                        <div class="page-header mb-2">
+                            <span class="ltr">@customerReturn.Number</span>
+                            <StatusChip Kind="Return" Status="@customerReturn.Status" />
+                            @if (customerReturn.Status == "Received")
+                            {
+                                <span>@L["Credit"]: <span class="ltr">@Display.Money(customerReturn.Credit, customerReturn.Currency)</span></span>
+                            }
+                            <ReturnActions Return="customerReturn" OnChanged="ReloadAsync" />
+                        </div>
+                        <MudText Typo="Typo.body2">@L[$"ReturnReason_{customerReturn.Reason}"] <bdi>@customerReturn.Notes</bdi></MudText>
+                        <ReturnLines Return="customerReturn" />
                     </MudPaper>
                 }
             }
@@ -145,6 +172,16 @@ else
         if (items is null) return;
 
         await RunAsync(() => Api.CreateShipmentAsync(Id, items), "ShipmentPrepared");
+        await ReloadAsync();
+    }
+
+    private async Task OpenReturnAsync()
+    {
+        var customerReturn = await AskAsync<NewReturnDialog, NewReturn>(L["OpenReturn"],
+            new() { { d => d.Lines, _order!.Lines.Where(line => line.QuantityToReturn > 0).ToList() } });
+        if (customerReturn is null) return;
+
+        await RunAsync(() => Api.OpenReturnAsync(Id, customerReturn), "ReturnOpened");
         await ReloadAsync();
     }
 }

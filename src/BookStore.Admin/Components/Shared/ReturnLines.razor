@@ -1,0 +1,17 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* The books in a return, and what came back of them. *@
+@foreach (var line in Return.Lines)
+{
+    <MudText Typo="Typo.body2">
+        <bdi>@line.Title</bdi> × @line.Quantity
+        @if (Return.Status == "Received")
+        {
+            <MudText Typo="Typo.caption" Class="d-block">@string.Format(L["ReturnLineResult"], line.RestockedQuantity, line.DamagedQuantity)</MudText>
+        }
+    </MudText>
+}
+
+@code {
+    [Parameter, EditorRequired] public CustomerReturn Return { get; set; } = null!;
+}

@@ -1,0 +1,39 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="GetItems" Validate="Validate" SaveText="@L["ReceiveReturn"]">
+    <MudText Typo="Typo.body2">@L["ReceiveReturnText"]</MudText>
+    @foreach (var copies in _copies)
+    {
+        <div>
+            <MudText Typo="Typo.subtitle2"><bdi>@copies.Line.Title</bdi> × @copies.Line.Quantity</MudText>
+            <div class="d-flex gap-4">
+                <MudNumericField T="int" @bind-Value="copies.Restocked" Label="@L["ReturnRestocked"]" Min="0" Max="copies.Line.Quantity" />
+                <MudNumericField T="int" @bind-Value="copies.Damaged" Label="@L["ReturnDamaged"]" Min="0" Max="copies.Line.Quantity" />
+            </div>
+        </div>
+    }
+</FormDialog>
+
+@code {
+    private List<Copies> _copies = [];
+
+    [Parameter] public IReadOnlyList<ReturnLine> Lines { get; set; } = [];
+
+    protected override void OnInitialized() =>
+        _copies = Lines.Select(line => new Copies { Line = line, Restocked = line.Quantity }).ToList();
+
+    private string? Validate() =>
+        _copies.Any(c => c.Restocked + c.Damaged > c.Line.Quantity) ? L["Error_return.too_many_copies"].Value
+        : _copies.Sum(c => c.Restocked + c.Damaged) == 0 ? L["Error_return.nothing_received"].Value
+        : null;
+
+    private List<ReceivedCopies> GetItems() =>
+        _copies.Select(c => new ReceivedCopies(c.Line.BookId, c.Restocked, c.Damaged)).ToList();
+
+    private class Copies
+    {
+        public required ReturnLine Line { get; init; }
+        public int Restocked { get; set; }
+        public int Damaged { get; set; }
+    }
+}
