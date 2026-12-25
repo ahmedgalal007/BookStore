@@ -1,6 +1,9 @@
+using BookStore.Core;
 using BookStore.Core.BookAggregate;
+using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.UseCases.ElectronicInvoices;
 
 namespace BookStore.UseCases.Orders;
 
@@ -13,7 +16,9 @@ public record CancelOrderCommand(OrderId OrderId) : ICommand<Result>;
 public class CancelOrderHandler(
   IRepository<Order> orders,
   IReadRepository<Book> books,
-  IReadRepository<Invoice> invoices) : ICommandHandler<CancelOrderCommand, Result>
+  IReadRepository<Invoice> invoices,
+  IReadRepository<ElectronicInvoice> electronicInvoices,
+  ITaxAuthority taxAuthority) : ICommandHandler<CancelOrderCommand, Result>
 {
   public async ValueTask<Result> Handle(CancelOrderCommand command, CancellationToken ct)
   {
@@ -28,6 +33,16 @@ public class CancelOrderHandler(
     {
       var invoice = await invoices.SingleOrDefaultAsync(new InvoiceByOrderSpec(order.Id), ct)
         ?? throw new InvalidOperationException($"Confirmed order {order.Id.Value} has no invoice.");
+
+      // A test document must not hold up real work once the company sends real ones.
+      var isProduction = taxAuthority.Connection == TaxAuthorityConnection.Production;
+      if ((await electronicInvoices.ListAsync(new ElectronicInvoicesByInvoiceSpec(invoice.Id), ct))
+        .Any(document => document.Status.IsActive && (document.IsProduction || !isProduction)))
+      {
+        return BusinessRule.Broken("order.has_electronic_invoice",
+          "Cancel the invoice at the tax authority first.");
+      }
+
       var voided = invoice.Void();
       if (!voided.IsSuccess) return voided;
 

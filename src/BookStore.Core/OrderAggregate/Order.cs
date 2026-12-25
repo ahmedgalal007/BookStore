@@ -1,6 +1,7 @@
 using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
+using BookStore.Core.TaxAggregate;
 
 namespace BookStore.Core.OrderAggregate;
 
@@ -19,6 +20,9 @@ public class Order : EntityBase<Order, OrderId>, IAggregateRoot
   public decimal ExchangeRate { get; private set; }
   public decimal DiscountPercent { get; private set; }
   public decimal ShippingFee { get; private set; }
+  public VatTreatment ShippingVatTreatment { get; private set; } = VatTreatment.NotCharged;
+  public decimal ShippingVatRate { get; private set; }
+  public decimal ShippingVat { get; private set; }
   public string ShippingAddress { get; private set; } = null!;
   public string? Notes { get; private set; }
   public IReadOnlyList<OrderLine> Lines => _lines;
@@ -29,7 +33,10 @@ public class Order : EntityBase<Order, OrderId>, IAggregateRoot
   public int Version { get; private set; }
 
   public decimal Subtotal => _lines.Sum(line => line.Total);
-  public decimal Total => Subtotal + ShippingFee;
+
+  /// <summary>On the books and the shipping. It is added to the prices, which don't include it.</summary>
+  public decimal Vat => _lines.Sum(line => line.Vat) + ShippingVat;
+  public decimal Total => Subtotal + ShippingFee + Vat;
 
   private Order() { }
 
@@ -69,6 +76,29 @@ public class Order : EntityBase<Order, OrderId>, IAggregateRoot
 
     var total = Currency.Round(unitPrice * quantity * (1 - DiscountPercent / 100));
     _lines.Add(new OrderLine(book.Id, book.Title, unitPrice, quantity, total));
+    Version++;
+    return Result.Success();
+  }
+
+  /// <summary>
+  /// Works out the VAT of every line and of the shipping. Call it after the lines are added, and again just
+  /// before confirming, because the invoice needs the rules of its own day.
+  /// </summary>
+  /// <param name="rules">How to tax this customer.</param>
+  /// <param name="books">Every book in the order.</param>
+  public Result ApplyVat(VatRules rules, IEnumerable<Book> books)
+  {
+    if (Status != OrderStatus.Pending) return WrongStatus("changed");
+
+    var vatableIds = books.Where(book => book.IsVatable).Select(book => book.Id).ToHashSet();
+    foreach (var line in _lines)
+    {
+      var (treatment, rate) = rules.For(vatableIds.Contains(line.BookId));
+      line.SetVat(treatment, rate, Currency.Round(line.Total * rate / 100));
+    }
+
+    (ShippingVatTreatment, ShippingVatRate) = rules.For(rules.IsShippingVatable);
+    ShippingVat = Currency.Round(ShippingFee * ShippingVatRate / 100);
     Version++;
     return Result.Success();
   }

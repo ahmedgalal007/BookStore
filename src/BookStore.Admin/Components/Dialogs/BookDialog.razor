@@ -26,6 +26,8 @@
                          Culture="CultureInfo.InvariantCulture" />
         <CurrencySelect @bind-Value="Input.Currency" />
     </MudStack>
+    <MudSwitch @bind-Value="Input.IsVatable" Label="@L["IsVatable"]" Color="Color.Primary" />
+    <MudTextField @bind-Value="Input.ItemCode" Label="@L["ItemCode"]" MaxLength="100" HelperText="@L["ItemCodeHelp"]" />
     @if (IsNew)
     {
         <MudNumericField @bind-Value="Input.StockQuantity" Label="@L["Stock"]" Min="0" Max="1_000_000" HideSpinButtons="true" />

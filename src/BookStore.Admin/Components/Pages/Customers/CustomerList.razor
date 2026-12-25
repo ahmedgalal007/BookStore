@@ -28,7 +28,10 @@
         <MudTd DataLabel="@L["Address"]"><bdi>@context.Address</bdi></MudTd>
         <MudTd DataLabel="@L["DiscountPercent"]">@Display.Number(context.DiscountPercent)</MudTd>
         <Can Do="@Permission.CustomersManage">
-            <MudTd><MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditAsync(context)">@L["Edit"]</MudButton></MudTd>
+            <MudTd>
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditAsync(context)">@L["Edit"]</MudButton>
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditTaxDetailsAsync(context)">@L["TaxDetails"]</MudButton>
+            </MudTd>
         </Can>
     </RowTemplate>
     <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
@@ -77,6 +80,30 @@
         if (input is null) return;
 
         await RunAsync(() => Api.UpdateCustomerAsync(customer.Id, input), "Saved");
+        await _table.ReloadServerData();
+    }
+
+    private async Task EditTaxDetailsAsync(Customer customer)
+    {
+        var details = customer.TaxDetails;
+        var input = await AskAsync<CustomerTaxDialog, CustomerTaxInput>($"{L["TaxDetails"]}: {customer.Name}", new()
+        {
+            {
+                d => d.Input, new CustomerTaxInput
+                {
+                    Type = details?.Type ?? (customer.Type == "Individual" ? "Person" : "Business"),
+                    TaxId = details?.TaxId,
+                    Country = details?.Country ?? Names.Egypt,
+                    Governorate = details?.Governorate,
+                    City = details?.City,
+                    Street = details?.Street,
+                    BuildingNumber = details?.BuildingNumber
+                }
+            }
+        });
+        if (input is null) return;
+
+        await RunAsync(() => Api.SetCustomerTaxDetailsAsync(customer.Id, input), "Saved");
         await _table.ReloadServerData();
     }
 }

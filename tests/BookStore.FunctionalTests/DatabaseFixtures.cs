@@ -44,6 +44,7 @@ public abstract class DatabaseFixture : IAsyncLifetime
     if (_factory is not null)
     {
       await _factory.DisposeAsync();
+      _factory.TaxAuthority.DeleteCertificate();
     }
 
     await StopDatabaseAsync();

@@ -37,7 +37,9 @@ public class Update(IMediator mediator)
       request.NumberInSeries,
       request.Price,
       Currency.FromName(request.Currency),
-      request.IsActive), ct);
+      request.IsActive,
+      request.IsVatable,
+      request.ItemCode), ct);
     return result.ToNoContent();
   }
 }
@@ -53,6 +55,12 @@ public class UpdateBookRequest
   public decimal Price { get; set; }
   public string Currency { get; set; } = Core.CurrencyAggregate.Currency.Base.Name;
   public bool IsActive { get; set; } = true;
+
+  /// <summary>False for books, which the law exempts. True for other goods, such as stationery</summary>
+  public bool IsVatable { get; set; }
+
+  /// <summary>The tax authority's code for it. Leave empty to use the company's code for books</summary>
+  public string? ItemCode { get; set; }
 }
 
 public class UpdateBookValidator : Validator<UpdateBookRequest>
@@ -65,6 +73,7 @@ public class UpdateBookValidator : Validator<UpdateBookRequest>
     RuleFor(x => x.SeriesId).GreaterThan(0);
     RuleFor(x => x.NumberInSeries).GreaterThan(0);
     RuleFor(x => x.Price).InclusiveBetween(0, ValidationRules.MaxAmount);
+    RuleFor(x => x.ItemCode).MaximumLength(Core.TaxAggregate.ItemCode.MaxLength);
     RuleFor(x => x.Currency).NotEmpty().NameOf<UpdateBookRequest, Currency>();
   }
 }

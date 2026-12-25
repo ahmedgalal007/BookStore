@@ -24,6 +24,7 @@ public record OrderDto(
   decimal DiscountPercent,
   decimal Subtotal,
   decimal ShippingFee,
+  decimal Vat,
   decimal Total,
   string ShippingAddress,
   string? Notes,
@@ -37,6 +38,7 @@ public record OrderLineDto(
   decimal UnitPrice,
   int Quantity,
   decimal Total,
+  decimal Vat,
   int AllocatedQuantity,
   int ShippedQuantity,
   int DeliveredQuantity);

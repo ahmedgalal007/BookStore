@@ -39,6 +39,9 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
   public Task UpdateCustomerAsync(int id, CustomerInput customer) =>
     SendAsync(HttpMethod.Put, $"/Customers/{id}", customer);
 
+  public Task SetCustomerTaxDetailsAsync(int id, CustomerTaxInput details) =>
+    SendAsync(HttpMethod.Put, $"/Customers/{id}/TaxDetails", details);
+
   public Task<IReadOnlyList<ExchangeRate>> ListExchangeRatesAsync(CancellationToken ct = default) =>
     GetAsync<IReadOnlyList<ExchangeRate>>("/ExchangeRates", ct);
 
@@ -80,12 +83,24 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
   public Task RefundAsync(int invoiceId, PaymentInput refund) =>
     SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/Refunds", refund);
 
+  public Task SendElectronicInvoiceAsync(int invoiceId) =>
+    SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicInvoice");
+
+  public Task RefreshElectronicInvoiceAsync(int invoiceId) =>
+    SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicInvoice/Refresh");
+
+  public Task CancelElectronicInvoiceAsync(int invoiceId, string reason) =>
+    SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicInvoice/Cancel", new { reason });
+
+  public Task<TaxProfile> GetTaxProfileAsync(CancellationToken ct = default) => GetAsync<TaxProfile>("/Tax/Profile", ct);
+
+  public Task UpdateTaxProfileAsync(TaxProfile profile) => SendAsync(HttpMethod.Put, "/Tax/Profile", profile);
+
+  public Task<VatReport> GetVatReportAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
+    GetAsync<VatReport>(PeriodUrl("/Tax/VatReport", from, to), ct);
+
   public Task<SalesReport> GetSalesReportAsync(DateOnly from, DateOnly to, CancellationToken ct = default) =>
-    GetAsync<SalesReport>(QueryHelpers.AddQueryString("/Sales/Report", new Dictionary<string, string?>
-    {
-      ["from"] = from.ToString("O"),
-      ["to"] = to.ToString("O")
-    }), ct);
+    GetAsync<SalesReport>(PeriodUrl("/Sales/Report", from, to), ct);
 
   public Task<PagedList<StaffMember>> ListStaffAsync(string? search, int page, int perPage, CancellationToken ct = default) =>
     GetAsync<PagedList<StaffMember>>(Url("/Staff", page, perPage, ("search", search)), ct);
@@ -97,6 +112,13 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
 
   public Task ResetStaffPasswordAsync(int id, string temporaryPassword) =>
     SendAsync(HttpMethod.Post, $"/Staff/{id}/ResetPassword", new { temporaryPassword });
+
+  private static string PeriodUrl(string path, DateOnly from, DateOnly to) =>
+    QueryHelpers.AddQueryString(path, new Dictionary<string, string?>
+    {
+      ["from"] = from.ToString("O"),
+      ["to"] = to.ToString("O")
+    });
 
   private static string Url(string path, int page, int perPage, params (string Name, string? Value)[] filters)
   {

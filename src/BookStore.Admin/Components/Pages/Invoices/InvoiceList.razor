@@ -18,6 +18,7 @@
         <MudTh>@L["Status"]</MudTh>
         <MudTh>@L["Total"]</MudTh>
         <MudTh>@L["Balance"]</MudTh>
+        <MudTh>@L["ElectronicInvoice"]</MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="@L["Number"]"><MudLink Href="@($"/invoices/{context.Id}")" Class="ltr">@context.Number</MudLink></MudTd>
@@ -27,6 +28,12 @@
         <MudTd DataLabel="@L["Status"]"><StatusChip Kind="Invoice" Status="@context.Status" /></MudTd>
         <MudTd DataLabel="@L["Total"]"><span class="ltr">@Display.Money(context.Total, context.Currency)</span></MudTd>
         <MudTd DataLabel="@L["Balance"]"><span class="ltr">@Display.Money(context.Balance, context.Currency)</span></MudTd>
+        <MudTd DataLabel="@L["ElectronicInvoice"]">
+            @if (context.ElectronicInvoiceStatus is { } status)
+            {
+                <StatusChip Kind="ElectronicInvoice" Status="@status" />
+            }
+        </MudTd>
     </RowTemplate>
     <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
     <PagerContent><TablePager /></PagerContent>

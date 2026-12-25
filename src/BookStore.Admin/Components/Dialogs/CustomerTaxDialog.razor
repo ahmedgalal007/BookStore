@@ -1,0 +1,32 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => Input">
+    <MudSelect T="string" Value="Input.Type" ValueChanged="SetType" Label="@L["TaxpayerType"]" ToStringFunc="@(type => L[$"TaxpayerType_{type}"])">
+        @foreach (var type in Names.TaxpayerTypes)
+        {
+            <MudSelectItem Value="@type">@L[$"TaxpayerType_{type}"]</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField @bind-Value="Input.TaxId" Label="@L[$"TaxId_{Input.Type}"]" MaxLength="30" Required="@(Input.Type == "Business")"
+                  RequiredError="@L["Required"]" />
+    @if (Input.Type == "Foreigner")
+    {
+        <MudTextField @bind-Value="Input.Country" Label="@L["CountryCode"]" MaxLength="2" Required="true" RequiredError="@L["Required"]" />
+    }
+    <MudTextField @bind-Value="Input.Governorate" Label="@L["Governorate"]" MaxLength="100" Required="NeedsAddress" RequiredError="@L["Required"]" />
+    <MudTextField @bind-Value="Input.City" Label="@L["City"]" MaxLength="100" Required="NeedsAddress" RequiredError="@L["Required"]" />
+    <MudTextField @bind-Value="Input.Street" Label="@L["Street"]" MaxLength="100" Required="NeedsAddress" RequiredError="@L["Required"]" />
+    <MudTextField @bind-Value="Input.BuildingNumber" Label="@L["BuildingNumber"]" MaxLength="100" Required="NeedsAddress" RequiredError="@L["Required"]" />
+</FormDialog>
+
+@code {
+    [Parameter] public CustomerTaxInput Input { get; set; } = new();
+
+    private bool NeedsAddress => Input.Type != "Person";
+
+    private void SetType(string type)
+    {
+        Input.Type = type;
+        Input.Country = type == "Foreigner" ? null : Names.Egypt;
+    }
+}

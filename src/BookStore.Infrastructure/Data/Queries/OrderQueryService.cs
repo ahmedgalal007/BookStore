@@ -24,7 +24,7 @@ public class OrderQueryService(AppDbContext db) : IOrderQueryService
         o.Status.Name,
         o.CreatedAtUtc,
         o.Currency.Name,
-        o.Lines.Sum(l => l.Total) + o.ShippingFee))
+        o.Lines.Sum(l => l.Total + l.Vat) + o.ShippingFee + o.ShippingVat))
       .ToPagedResultAsync(page, perPage, ct);
   }
 
@@ -51,12 +51,13 @@ public class OrderQueryService(AppDbContext db) : IOrderQueryService
       order.DiscountPercent,
       order.Subtotal,
       order.ShippingFee,
+      order.Vat,
       order.Total,
       order.ShippingAddress,
       order.Notes,
       invoiceId,
       order.Lines.Select(l => new OrderLineDto(l.BookId.Value, l.Title, l.UnitPrice, l.Quantity, l.Total,
-        l.AllocatedQuantity, l.ShippedQuantity, l.DeliveredQuantity)).ToList(),
+        l.Vat, l.AllocatedQuantity, l.ShippedQuantity, l.DeliveredQuantity)).ToList(),
       shipments.Select(s => ShipmentQueryService.ToDto(s, order, customerName)).ToList());
   }
 }

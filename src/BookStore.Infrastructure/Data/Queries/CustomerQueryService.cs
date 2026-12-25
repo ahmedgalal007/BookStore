@@ -1,5 +1,6 @@
 using BookStore.Core.CustomerAggregate;
 using BookStore.UseCases.Customers;
+using BookStore.UseCases.Tax;
 
 namespace BookStore.Infrastructure.Data.Queries;
 
@@ -23,5 +24,5 @@ public class CustomerQueryService(AppDbContext db) : ICustomerQueryService
 
   private static IQueryable<CustomerDto> ToDto(IQueryable<Customer> customers) =>
     customers.Select(c => new CustomerDto(c.Id.Value, c.Name, c.Type.Name, c.Phone, c.Email, c.Address,
-      c.DiscountPercent));
+      c.DiscountPercent, CustomerTaxDetailsDto.From(c.TaxDetails)));
 }

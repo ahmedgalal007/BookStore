@@ -39,12 +39,29 @@ else
                     <MudTh>@L["Price"]</MudTh>
                     <MudTh>@L["Quantity"]</MudTh>
                     <MudTh>@L["Total"]</MudTh>
+                    @if (HasVat)
+                    {
+                        <MudTh>@L["Vat"]</MudTh>
+                    }
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd DataLabel="@L["Book"]"><bdi>@context.Title</bdi></MudTd>
                     <MudTd DataLabel="@L["Price"]"><span class="ltr">@Display.Money(context.UnitPrice, _invoice.Currency)</span></MudTd>
                     <MudTd DataLabel="@L["Quantity"]">@context.Quantity</MudTd>
                     <MudTd DataLabel="@L["Total"]"><span class="ltr">@Display.Money(context.Total, _invoice.Currency)</span></MudTd>
+                    @if (HasVat)
+                    {
+                        <MudTd DataLabel="@L["Vat"]">
+                            @if (context.VatTreatment == "Standard")
+                            {
+                                <span class="ltr">@Display.Money(context.Vat, _invoice.Currency) (@Display.Number(context.VatRate)%)</span>
+                            }
+                            else
+                            {
+                                @L[$"VatTreatment_{context.VatTreatment}"]
+                            }
+                        </MudTd>
+                    }
                 </RowTemplate>
             </MudTable>
 
@@ -79,11 +96,16 @@ else
                     }
                     <dt>@L["DiscountPercent"]</dt><dd>@Display.Number(_invoice.DiscountPercent)</dd>
                     <dt>@L["ShippingFee"]</dt><dd><span class="ltr">@Display.Money(_invoice.ShippingFee, _invoice.Currency)</span></dd>
+                    @if (HasVat)
+                    {
+                        <dt>@L["Vat"]</dt><dd><span class="ltr">@Display.Money(_invoice.Vat, _invoice.Currency)</span></dd>
+                    }
                     <dt class="total">@L["Total"]</dt><dd class="total"><span class="ltr">@Display.Money(_invoice.Total, _invoice.Currency)</span></dd>
                     <dt>@L["Paid"]</dt><dd><span class="ltr">@Display.Money(_invoice.PaidAmount, _invoice.Currency)</span></dd>
                     <dt class="total">@L["Balance"]</dt><dd class="total"><span class="ltr">@Display.Money(_invoice.Balance, _invoice.Currency)</span></dd>
                 </dl>
             </MudPaper>
+            <ElectronicInvoiceCard Invoice="_invoice" OnChanged="ReloadAsync" />
         </MudItem>
     </MudGrid>
 }
@@ -91,6 +113,9 @@ else
 @code {
     private Invoice? _invoice;
     private bool _loaded;
+
+    /// <summary>False for invoices from before the company charged VAT.</summary>
+    private bool HasVat => _invoice!.Lines.Any(line => line.VatTreatment != "NotCharged");
 
     [Parameter] public int Id { get; set; }
 

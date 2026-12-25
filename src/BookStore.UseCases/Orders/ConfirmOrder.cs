@@ -1,6 +1,9 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CustomerAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.TaxAggregate;
+using BookStore.UseCases.Tax;
 
 namespace BookStore.UseCases.Orders;
 
@@ -10,6 +13,8 @@ public record ConfirmOrderCommand(OrderId OrderId) : ICommand<Result<InvoiceId>>
 public class ConfirmOrderHandler(
   IReadRepository<Order> orders,
   IReadRepository<Book> books,
+  IReadRepository<Customer> customers,
+  IReadRepository<TaxProfile> taxProfiles,
   IRepository<Invoice> invoices,
   TimeProvider clock) : ICommandHandler<ConfirmOrderCommand, Result<InvoiceId>>
 {
@@ -18,11 +23,17 @@ public class ConfirmOrderHandler(
     var order = await orders.GetByIdAsync(command.OrderId, ct);
     if (order is null) return Result.NotFound();
 
-    var confirmed = order.Confirm();
-    if (!confirmed.IsSuccess) return confirmed;
-
     var booksById = (await books.ListAsync(new BooksByIdsSpec(order.Lines.Select(l => l.BookId)), ct))
       .ToDictionary(book => book.Id);
+
+    var customer = await customers.GetByIdAsync(order.CustomerId, ct)
+      ?? throw new InvalidOperationException($"Order {order.Id.Value} has no customer.");
+    var taxProfile = await taxProfiles.GetOrDefaultAsync(ct);
+    var taxed = order.ApplyVat(taxProfile.RulesFor(customer), booksById.Values);
+    if (!taxed.IsSuccess) return taxed;
+
+    var confirmed = order.Confirm();
+    if (!confirmed.IsSuccess) return confirmed;
 
     foreach (var line in order.Lines)
     {

@@ -1,6 +1,7 @@
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.TaxAggregate;
 
 namespace BookStore.Core.InvoiceAggregate;
 
@@ -18,6 +19,12 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
   public decimal ExchangeRate { get; private set; }
   public decimal DiscountPercent { get; private set; }
   public decimal ShippingFee { get; private set; }
+  public VatTreatment ShippingVatTreatment { get; private set; } = VatTreatment.NotCharged;
+  public decimal ShippingVatRate { get; private set; }
+  public decimal ShippingVat { get; private set; }
+
+  /// <summary>On the books and the shipping. The total includes it.</summary>
+  public decimal Vat { get; private set; }
   public decimal Total { get; private set; }
   public decimal PaidAmount { get; private set; }
 
@@ -44,6 +51,10 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
     ExchangeRate = order.ExchangeRate;
     DiscountPercent = order.DiscountPercent;
     ShippingFee = order.ShippingFee;
+    ShippingVatTreatment = order.ShippingVatTreatment;
+    ShippingVatRate = order.ShippingVatRate;
+    ShippingVat = order.ShippingVat;
+    Vat = order.Vat;
     Total = order.Total;
     _lines.AddRange(order.Lines.Select(line => new InvoiceLine(line)));
     UpdateStatus();
@@ -87,6 +98,18 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
     }
 
     Status = InvoiceStatus.Void;
+    Version++;
+    return Result.Success();
+  }
+
+  /// <summary>
+  /// Checks that the invoice may go to the tax authority. It also changes the version, so the invoice can't
+  /// become void at the same moment.
+  /// </summary>
+  public Result StartSendingToTaxAuthority()
+  {
+    if (Status == InvoiceStatus.Void) return IsVoid();
+
     Version++;
     return Result.Success();
   }

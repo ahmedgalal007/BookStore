@@ -256,7 +256,7 @@
     <value>ملاحظات</value>
   </data>
   <data name="EstimatedTotal" xml:space="preserve">
-    <value>الإجمالي التقديري</value>
+    <value>الإجمالي التقديري قبل الضريبة</value>
   </data>
   <data name="NoBooksYet" xml:space="preserve">
     <value>ابحث عن كتاب بالأعلى لإضافته.</value>
@@ -334,7 +334,7 @@
     <value>الكتب الأكثر مبيعًا</value>
   </data>
   <data name="SalesNote" xml:space="preserve">
-    <value>المبالغ بالجنيه المصري حسب سعر الصرف في كل طلب. لا تشمل الجداول رسوم الشحن. المبلغ المستحق يشمل كل الفواتير وليس هذه الفترة فقط.</value>
+    <value>المبالغ بالجنيه المصري حسب سعر الصرف في كل طلب. لا تشمل الجداول رسوم الشحن والضريبة. المبلغ المستحق يشمل كل الفواتير وليس هذه الفترة فقط.</value>
   </data>
   <data name="PendingOrders" xml:space="preserve">
     <value>طلبات تنتظر التأكيد</value>
@@ -725,5 +725,260 @@
   </data>
   <data name="Error_staff.own_access" xml:space="preserve">
     <value>لا يمكنك إيقاف حسابك أو إزالة دور مدير النظام عن نفسك.</value>
+  </data>
+  <data name="Vat" xml:space="preserve">
+    <value>ضريبة القيمة المضافة</value>
+  </data>
+  <data name="VatReport" xml:space="preserve">
+    <value>تقرير ضريبة القيمة المضافة</value>
+  </data>
+  <data name="TaxSettings" xml:space="preserve">
+    <value>الضرائب والفاتورة الإلكترونية</value>
+  </data>
+  <data name="TaxDetails" xml:space="preserve">
+    <value>البيانات الضريبية</value>
+  </data>
+  <data name="IsVatable" xml:space="preserve">
+    <value>خاضع لضريبة القيمة المضافة</value>
+  </data>
+  <data name="ItemCode" xml:space="preserve">
+    <value>كود الصنف لدى مصلحة الضرائب</value>
+  </data>
+  <data name="ItemCodeHelp" xml:space="preserve">
+    <value>الكتب معفاة من الضريبة. اترك الكود فارغًا لاستخدام كود الكتب الخاص بالشركة.</value>
+  </data>
+  <data name="TaxpayerType" xml:space="preserve">
+    <value>نوع المشتري</value>
+  </data>
+  <data name="TaxpayerType_Business" xml:space="preserve">
+    <value>شركة أو جهة مسجلة في مصر</value>
+  </data>
+  <data name="TaxpayerType_Person" xml:space="preserve">
+    <value>فرد</value>
+  </data>
+  <data name="TaxpayerType_Foreigner" xml:space="preserve">
+    <value>مشترٍ من خارج مصر</value>
+  </data>
+  <data name="TaxId_Business" xml:space="preserve">
+    <value>رقم التسجيل الضريبي (9 أرقام)</value>
+  </data>
+  <data name="TaxId_Person" xml:space="preserve">
+    <value>الرقم القومي (14 رقمًا)</value>
+  </data>
+  <data name="TaxId_Foreigner" xml:space="preserve">
+    <value>الرقم الضريبي في بلده</value>
+  </data>
+  <data name="CountryCode" xml:space="preserve">
+    <value>رمز الدولة من حرفين، مثل SA</value>
+  </data>
+  <data name="Governorate" xml:space="preserve">
+    <value>المحافظة</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>المدينة أو الحي</value>
+  </data>
+  <data name="Street" xml:space="preserve">
+    <value>الشارع</value>
+  </data>
+  <data name="BuildingNumber" xml:space="preserve">
+    <value>رقم المبنى</value>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="ElectronicInvoice" xml:space="preserve">
+    <value>الفاتورة الإلكترونية</value>
+  </data>
+  <data name="ElectronicInvoiceNotSent" xml:space="preserve">
+    <value>لم تُرسل إلى مصلحة الضرائب.</value>
+  </data>
+  <data name="ElectronicInvoiceIsTest" xml:space="preserve">
+    <value>أُرسلت إلى النظام التجريبي لمصلحة الضرائب، ولا أثر قانوني لها.</value>
+  </data>
+  <data name="SentAt" xml:space="preserve">
+    <value>تاريخ الإرسال</value>
+  </data>
+  <data name="Uuid" xml:space="preserve">
+    <value>رقمها لدى المصلحة</value>
+  </data>
+  <data name="SendToTaxAuthority" xml:space="preserve">
+    <value>إرسال إلى مصلحة الضرائب</value>
+  </data>
+  <data name="SendAgain" xml:space="preserve">
+    <value>إرسال مرة أخرى</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="SendToTaxAuthorityQuestion" xml:space="preserve">
+    <value>سيتم توقيع الفاتورة وإرسالها إلى مصلحة الضرائب. هل تريد المتابعة؟</value>
+  </data>
+  <data name="CheckStatus" xml:space="preserve">
+    <value>تحديث الحالة</value>
+  </data>
+  <data name="CancelElectronicInvoice" xml:space="preserve">
+    <value>إلغاء لدى المصلحة</value>
+  </data>
+  <data name="CancelElectronicInvoiceText" xml:space="preserve">
+    <value>يرى المشتري السبب. تسمح المصلحة بالإلغاء لأيام محدودة بعد الإرسال.</value>
+  </data>
+  <data name="ElectronicInvoiceSent" xml:space="preserve">
+    <value>أُرسلت الفاتورة، وتراجعها المصلحة الآن.</value>
+  </data>
+  <data name="StatusChecked" xml:space="preserve">
+    <value>تم تحديث الحالة.</value>
+  </data>
+  <data name="ElectronicInvoiceCancelRequested" xml:space="preserve">
+    <value>طُلب إلغاء الفاتورة لدى المصلحة.</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Sending" xml:space="preserve">
+    <value>لم يصل رد</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Submitted" xml:space="preserve">
+    <value>قيد المراجعة</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Valid" xml:space="preserve">
+    <value>مقبولة</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Invalid" xml:space="preserve">
+    <value>بها أخطاء</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_CancellationRequested" xml:space="preserve">
+    <value>طُلب إلغاؤها</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Cancelled" xml:space="preserve">
+    <value>ملغاة</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Rejected" xml:space="preserve">
+    <value>رفضها المشتري</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Failed" xml:space="preserve">
+    <value>لم تُقبل</value>
+  </data>
+  <data name="ElectronicInvoicing_NotConfigured" xml:space="preserve">
+    <value>الإرسال إلى مصلحة الضرائب متوقف لأن بيانات الربط غير مضافة على الخادم. يمكنك استكمال البيانات أدناه الآن.</value>
+  </data>
+  <data name="ElectronicInvoicing_Test" xml:space="preserve">
+    <value>النظام متصل بالنظام التجريبي لمصلحة الضرائب. لا أثر قانوني لما يُرسل إليه.</value>
+  </data>
+  <data name="ElectronicInvoicing_Production" xml:space="preserve">
+    <value>النظام متصل بمصلحة الضرائب، والفواتير المرسلة رسمية.</value>
+  </data>
+  <data name="ChargesVat" xml:space="preserve">
+    <value>الشركة مسجلة في ضريبة القيمة المضافة وتحصّلها</value>
+  </data>
+  <data name="StandardRate" xml:space="preserve">
+    <value>نسبة الضريبة %</value>
+  </data>
+  <data name="IsShippingVatable" xml:space="preserve">
+    <value>تُفرض الضريبة على رسوم الشحن</value>
+  </data>
+  <data name="VatText" xml:space="preserve">
+    <value>الأسعار لا تشمل الضريبة، وتُضاف إلى الأصناف الخاضعة فقط. الكتب والصحف والمجلات معفاة. اسأل محاسبك عن رسوم الشحن.</value>
+  </data>
+  <data name="ItemCodes" xml:space="preserve">
+    <value>أكواد الأصناف</value>
+  </data>
+  <data name="BookItemCode" xml:space="preserve">
+    <value>كود الكتب</value>
+  </data>
+  <data name="ShippingItemCode" xml:space="preserve">
+    <value>كود الشحن</value>
+  </data>
+  <data name="ItemCodesText" xml:space="preserve">
+    <value>سجّل الأكواد أولًا على بوابة الفاتورة الإلكترونية، بصيغة EG-رقم التسجيل-الكود.</value>
+  </data>
+  <data name="NationalIdThreshold" xml:space="preserve">
+    <value>قيمة الفاتورة بالجنيه التي يلزم عندها الرقم القومي للأفراد</value>
+  </data>
+  <data name="Company" xml:space="preserve">
+    <value>بيانات الشركة</value>
+  </data>
+  <data name="CompanyName" xml:space="preserve">
+    <value>الاسم في البطاقة الضريبية</value>
+  </data>
+  <data name="ActivityCode" xml:space="preserve">
+    <value>كود النشاط، مثل 4761</value>
+  </data>
+  <data name="BranchId" xml:space="preserve">
+    <value>رقم الفرع (0 للمركز الرئيسي)</value>
+  </data>
+  <data name="SalesBeforeVat" xml:space="preserve">
+    <value>المبيعات قبل الضريبة</value>
+  </data>
+  <data name="VatTreatment" xml:space="preserve">
+    <value>المعاملة الضريبية</value>
+  </data>
+  <data name="VatTreatment_NotCharged" xml:space="preserve">
+    <value>بدون ضريبة</value>
+  </data>
+  <data name="VatTreatment_Exempt" xml:space="preserve">
+    <value>معفاة</value>
+  </data>
+  <data name="VatTreatment_Standard" xml:space="preserve">
+    <value>خاضعة للضريبة</value>
+  </data>
+  <data name="VatTreatment_Export" xml:space="preserve">
+    <value>تصدير</value>
+  </data>
+  <data name="VatReportNote" xml:space="preserve">
+    <value>حسب تاريخ إصدار الفاتورة، بالجنيه المصري، وبدون الفواتير الملغاة. لا يشمل ضريبة المشتريات.</value>
+  </data>
+  <data name="Error_tax.wrong_registration_number" xml:space="preserve">
+    <value>رقم التسجيل الضريبي يتكون من 9 أرقام.</value>
+  </data>
+  <data name="Error_tax.wrong_national_id" xml:space="preserve">
+    <value>الرقم القومي يتكون من 14 رقمًا.</value>
+  </data>
+  <data name="Error_tax.wrong_country" xml:space="preserve">
+    <value>اختر دولة غير مصر للمشتري من الخارج فقط، برمز من حرفين مثل SA.</value>
+  </data>
+  <data name="Error_tax.address_incomplete" xml:space="preserve">
+    <value>أكمل المحافظة والمدينة والشارع ورقم المبنى.</value>
+  </data>
+  <data name="Error_tax.wrong_item_code" xml:space="preserve">
+    <value>كود الصنف يكون بصيغة EG-رقم التسجيل-الكود، أو رقم باركود دولي بدون شرطات.</value>
+  </data>
+  <data name="Error_order.has_electronic_invoice" xml:space="preserve">
+    <value>ألغِ الفاتورة لدى مصلحة الضرائب أولًا.</value>
+  </data>
+  <data name="Error_einvoice.not_configured" xml:space="preserve">
+    <value>بيانات الربط مع مصلحة الضرائب غير مضافة على الخادم.</value>
+  </data>
+  <data name="Error_einvoice.company_incomplete" xml:space="preserve">
+    <value>أكمل بيانات الشركة في صفحة الضرائب والفاتورة الإلكترونية أولًا.</value>
+  </data>
+  <data name="Error_einvoice.customer_incomplete" xml:space="preserve">
+    <value>أضف البيانات الضريبية للعميل من صفحة العملاء أولًا.</value>
+  </data>
+  <data name="Error_einvoice.national_id_needed" xml:space="preserve">
+    <value>يلزم الرقم القومي للعميل في فاتورة بهذه القيمة.</value>
+  </data>
+  <data name="Error_einvoice.item_code_missing" xml:space="preserve">
+    <value>أضف أكواد الكتب والشحن في صفحة الضرائب والفاتورة الإلكترونية أولًا.</value>
+  </data>
+  <data name="Error_einvoice.already_sent" xml:space="preserve">
+    <value>أُرسلت الفاتورة من قبل. حدّث حالتها.</value>
+  </data>
+  <data name="Error_einvoice.no_answer" xml:space="preserve">
+    <value>لم ترد مصلحة الضرائب. حدّث الحالة لمعرفة هل وصلت الفاتورة.</value>
+  </data>
+  <data name="Error_einvoice.refused" xml:space="preserve">
+    <value>لم تقبل مصلحة الضرائب الفاتورة. السبب مذكور في بطاقة الفاتورة الإلكترونية.</value>
+  </data>
+  <data name="Error_einvoice.signing_failed" xml:space="preserve">
+    <value>تعذر التوقيع. تأكد من توصيل الختم الإلكتروني وصلاحيته.</value>
+  </data>
+  <data name="Error_einvoice.unavailable" xml:space="preserve">
+    <value>لم ترد مصلحة الضرائب بشكل صحيح. حاول مرة أخرى بعد قليل.</value>
+  </data>
+  <data name="Error_einvoice.wrong_status" xml:space="preserve">
+    <value>حالة الفاتورة الإلكترونية لا تسمح بهذا الإجراء.</value>
+  </data>
+  <data name="Error_einvoice.cancel_too_late" xml:space="preserve">
+    <value>انتهت مدة الإلغاء لدى المصلحة. يلزم إشعار خصم.</value>
+  </data>
+  <data name="Error_einvoice.cancel_refused" xml:space="preserve">
+    <value>رفضت مصلحة الضرائب الإلغاء.</value>
   </data>
 </root>

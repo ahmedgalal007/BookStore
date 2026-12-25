@@ -1,3 +1,5 @@
+using BookStore.UseCases.ElectronicInvoices;
+
 namespace BookStore.UseCases.Invoices;
 
 public record InvoiceSummaryDto(
@@ -12,7 +14,8 @@ public record InvoiceSummaryDto(
   string Currency,
   decimal Total,
   decimal PaidAmount,
-  decimal Balance);
+  decimal Balance,
+  string? ElectronicInvoiceStatus);
 
 public record InvoiceDto(
   int Id,
@@ -27,13 +30,16 @@ public record InvoiceDto(
   decimal ExchangeRate,
   decimal DiscountPercent,
   decimal ShippingFee,
+  decimal Vat,
   decimal Total,
   decimal PaidAmount,
   decimal Balance,
   IReadOnlyList<InvoiceLineDto> Lines,
-  IReadOnlyList<PaymentDto> Payments);
+  IReadOnlyList<PaymentDto> Payments,
+  ElectronicInvoiceDto? ElectronicInvoice);
 
-public record InvoiceLineDto(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total);
+public record InvoiceLineDto(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,
+  string VatTreatment, decimal VatRate, decimal Vat);
 
 /// <param name="Amount">Negative for a refund.</param>
 /// <param name="Method">How it was paid.</param>

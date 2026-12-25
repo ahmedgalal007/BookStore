@@ -2,10 +2,12 @@
 using BookStore.Core.ContributorAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
+using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.ShipmentAggregate;
+using BookStore.Core.TaxAggregate;
 using BookStore.Infrastructure.Data.Config;
 using BookStore.Infrastructure.Staff;
 using Microsoft.AspNetCore.Identity;
@@ -24,6 +26,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<Order> Orders => Set<Order>();
   public DbSet<Invoice> Invoices => Set<Invoice>();
   public DbSet<Shipment> Shipments => Set<Shipment>();
+  public DbSet<TaxProfile> TaxProfiles => Set<TaxProfile>();
+  public DbSet<ElectronicInvoice> ElectronicInvoices => Set<ElectronicInvoice>();
   public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
 
   protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -35,6 +39,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     configurationBuilder.Properties<InvoiceStatus>().HaveConversion<SmartEnumConverter<InvoiceStatus>>();
     configurationBuilder.Properties<PaymentMethod>().HaveConversion<SmartEnumConverter<PaymentMethod>>();
     configurationBuilder.Properties<ShipmentStatus>().HaveConversion<SmartEnumConverter<ShipmentStatus>>();
+    configurationBuilder.Properties<TaxpayerType>().HaveConversion<SmartEnumConverter<TaxpayerType>>();
+    configurationBuilder.Properties<VatTreatment>().HaveConversion<SmartEnumConverter<VatTreatment>>();
+    configurationBuilder.Properties<ElectronicInvoiceStatus>()
+      .HaveConversion<SmartEnumConverter<ElectronicInvoiceStatus>>();
     configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 
     // Money: three decimals, because some Arab currencies have them.

@@ -57,6 +57,39 @@ The API answers a broken business rule with a 400 problem that has a `code`, suc
 
 In Development, the database starts with a few made-up publishers, books and customers.
 
+## Tax and e-invoicing
+
+**VAT** is off until you turn it on in Admin under Tax and e-invoicing. After that:
+
+- Books stay exempt, because Law 67 of 2016 exempts books, newspapers and magazines (exempt list, item 26). Turn on "VAT applies" for other goods, such as stationery.
+- VAT is added to the prices, which don't include it. Shipping has its own switch.
+- Sales to a customer whose tax details say Foreigner are exports, at 0%.
+- An order gets its VAT when it is created, and again when it is confirmed, so the invoice follows the settings of its own day. Code that adds lines to an order must call `Order.ApplyVat`.
+- `Total` on order and invoice lines is before VAT. `Total` on the order and the invoice includes it.
+
+The VAT report has the sales side of the monthly return.
+
+**E-invoices** go to the Egyptian Tax Authority's system from the invoice's page. The API signs the invoice, sends it, and then asks for its status every minute. If the answer to a sent invoice is lost, it is never sent again before the tax authority has been asked whether it arrived. An order can't be cancelled while its e-invoice is active.
+
+Before the first one, the company needs:
+
+1. An account on the e-invoicing portal, with this system registered there as an ERP. The portal gives a client ID and a client secret.
+2. An e-seal certificate, as a file or a USB token whose driver shows it in the certificate store of the computer that runs the API.
+3. Item codes for books and shipping, registered on the portal.
+4. The company's details under Tax and e-invoicing, and the tax details of each customer under Customers.
+
+Keep the credentials outside the repository:
+
+```sh
+dotnet user-secrets set "ElectronicInvoicing:ClientId" "..." --project src/BookStore.Web
+dotnet user-secrets set "ElectronicInvoicing:ClientSecret" "..." --project src/BookStore.Web
+dotnet user-secrets set "ElectronicInvoicing:CertificateThumbprint" "..." --project src/BookStore.Web
+```
+
+For a file, set `CertificateFile` and `CertificatePassword` instead of `CertificateThumbprint`. Everything goes to the tax authority's test system until `ElectronicInvoicing:IsProduction` is `true`. Without a certificate, the test system still gets unsigned invoices, so you can try the connection first.
+
+Not covered: credit and debit notes, e-receipts for retail customers, and VAT on purchases.
+
 ## Staff accounts and roles
 
 Admin and the API need a staff account. In Development, sign in to Admin as `admin@bookstore.local` with the password `first-sign-in`, and choose your own password. Then add the others on the Staff page. Each gets a temporary password that they must replace when they first sign in.
@@ -70,7 +103,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 | CatalogEditor | Change books, publishers and series |
 | Sales | Change customers and orders, see invoices |
 | Warehouse | Adjust stock, prepare and send shipments |
-| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates |
+| Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, change the tax settings, send e-invoices |
 
 - To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.
 - Every API endpoint needs an account, except `POST /Auth/SignIn`. It returns a token to send as `Authorization: Bearer <token>`.

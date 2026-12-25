@@ -1,3 +1,5 @@
+using BookStore.UseCases.Tax;
+
 namespace BookStore.UseCases.Customers;
 
 public record CustomerDto(
@@ -7,4 +9,5 @@ public record CustomerDto(
   string? Phone,
   string? Email,
   string? Address,
-  decimal DiscountPercent);
+  decimal DiscountPercent,
+  CustomerTaxDetailsDto? TaxDetails = null);
