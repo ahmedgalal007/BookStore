@@ -880,13 +880,13 @@
     <value>لم تُرسل إلى مصلحة الضرائب.</value>
   </data>
   <data name="ElectronicInvoiceIsTest" xml:space="preserve">
-    <value>أُرسلت إلى النظام التجريبي لمصلحة الضرائب، ولا أثر قانوني لها.</value>
+    <value>تم الإرسال إلى النظام التجريبي لمصلحة الضرائب، دون أثر قانوني.</value>
   </data>
   <data name="SentAt" xml:space="preserve">
     <value>تاريخ الإرسال</value>
   </data>
   <data name="Uuid" xml:space="preserve">
-    <value>رقمها لدى المصلحة</value>
+    <value>الرقم لدى المصلحة</value>
   </data>
   <data name="SendToTaxAuthority" xml:space="preserve">
     <value>إرسال إلى مصلحة الضرائب</value>
@@ -898,7 +898,7 @@
     <value>إرسال</value>
   </data>
   <data name="SendToTaxAuthorityQuestion" xml:space="preserve">
-    <value>سيتم التوقيع والإرسال إلى مصلحة الضرائب. هل تريد المتابعة؟</value>
+    <value>سيُرسل إلى مصلحة الضرائب. هل تريد المتابعة؟</value>
   </data>
   <data name="CheckStatus" xml:space="preserve">
     <value>تحديث الحالة</value>
@@ -1039,7 +1039,7 @@
     <value>أضف البيانات الضريبية للعميل من صفحة العملاء أولًا.</value>
   </data>
   <data name="Error_einvoice.national_id_needed" xml:space="preserve">
-    <value>يلزم الرقم القومي للعميل في فاتورة بهذه القيمة.</value>
+    <value>يلزم الرقم القومي للعميل في بيع بهذه القيمة.</value>
   </data>
   <data name="Error_einvoice.item_code_missing" xml:space="preserve">
     <value>أضف أكواد الكتب والشحن في صفحة الضرائب والفاتورة الإلكترونية أولًا.</value>
@@ -1178,5 +1178,74 @@
   </data>
   <data name="Error_einvoice.has_credit_note" xml:space="preserve">
     <value>ألغِ إشعارات الخصم الخاصة بهذه الفاتورة لدى المصلحة أولًا.</value>
+  </data>
+  <data name="TaxAuthority" xml:space="preserve">
+    <value>مصلحة الضرائب</value>
+  </data>
+  <data name="ElectronicReceipt" xml:space="preserve">
+    <value>الإيصال الإلكتروني</value>
+  </data>
+  <data name="ReturnReceipt" xml:space="preserve">
+    <value>إيصال المرتجع الإلكتروني</value>
+  </data>
+  <data name="ReceiptNotSent" xml:space="preserve">
+    <value>لم يُرسل بعد، ويُرسل تلقائيًا خلال دقائق. إذا بقي هكذا فأرسله من هنا لمعرفة ما ينقص.</value>
+  </data>
+  <data name="ReceiptAfterDelivery" xml:space="preserve">
+    <value>يُرسل تلقائيًا بعد تسليم الطلب كاملًا.</value>
+  </data>
+  <data name="ReceiptProblems" xml:space="preserve">
+    <value>مشكلات الإيصالات</value>
+  </data>
+  <data name="OpenAtTaxAuthority" xml:space="preserve">
+    <value>افتحه على موقع مصلحة الضرائب</value>
+  </data>
+  <data name="ElectronicInvoiceStatus_Missing" xml:space="preserve">
+    <value>لم يُرسل بعد</value>
+  </data>
+  <data name="ElectronicReceipts" xml:space="preserve">
+    <value>الإيصال الإلكتروني</value>
+  </data>
+  <data name="IssuesReceipts" xml:space="preserve">
+    <value>إصدار إيصال إلكتروني عن البيع للأفراد</value>
+  </data>
+  <data name="IssuesReceiptsText" xml:space="preserve">
+    <value>فعّل هذا الخيار بعد أن تُلزم المصلحة الشركة بالإيصال الإلكتروني أو تقبل انضمامها. من وقتها تُرسل مبيعات الأفراد تلقائيًا عند تسليم الطلب، وتبقى الفاتورة الإلكترونية للشركات والمشترين الأجانب.</value>
+  </data>
+  <data name="ElectronicReceipts_NotConfigured" xml:space="preserve">
+    <value>لا يُرسل شيء بعد، لأن بيانات نقطة البيع غير مضافة على الخادم.</value>
+  </data>
+  <data name="ElectronicReceipts_Test" xml:space="preserve">
+    <value>تُرسل الإيصالات إلى النظام التجريبي للمصلحة، ولا أثر قانوني لها.</value>
+  </data>
+  <data name="ElectronicReceipts_Production" xml:space="preserve">
+    <value>الإيصالات المرسلة رسمية.</value>
+  </data>
+  <data name="Error_einvoice.needs_receipt" xml:space="preserve">
+    <value>البيع للأفراد يصدر عنه إيصال إلكتروني وليس فاتورة إلكترونية.</value>
+  </data>
+  <data name="Error_einvoice.has_receipt" xml:space="preserve">
+    <value>صدر إيصال إلكتروني عن هذا البيع من قبل.</value>
+  </data>
+  <data name="Error_receipt.not_configured" xml:space="preserve">
+    <value>بيانات نقطة البيع لدى مصلحة الضرائب غير مضافة على الخادم.</value>
+  </data>
+  <data name="Error_receipt.turned_off" xml:space="preserve">
+    <value>الإيصال الإلكتروني متوقف في صفحة الضرائب والفاتورة الإلكترونية.</value>
+  </data>
+  <data name="Error_receipt.not_delivered" xml:space="preserve">
+    <value>يصدر الإيصال بعد تسليم الطلب كاملًا.</value>
+  </data>
+  <data name="Error_receipt.not_for_person" xml:space="preserve">
+    <value>الإيصال للأفراد فقط، ولهذا العميل فاتورة إلكترونية.</value>
+  </data>
+  <data name="Error_receipt.has_einvoice" xml:space="preserve">
+    <value>أُرسل هذا البيع كفاتورة إلكترونية من قبل.</value>
+  </data>
+  <data name="Error_receipt.sale_not_valid" xml:space="preserve">
+    <value>يجب أن تقبل المصلحة إيصال البيع أولًا.</value>
+  </data>
+  <data name="Error_receipt.sign_in_failed" xml:space="preserve">
+    <value>تعذّر الدخول إلى نظام المصلحة كنقطة بيع، ولم يُرسل شيء. راجع بيانات نقطة البيع أو حاول لاحقًا.</value>
   </data>
 </root>

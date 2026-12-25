@@ -11,7 +11,7 @@ public static class ElectronicDocument
 }
 
 /// <summary>
-/// An invoice or a credit note at the tax authority's e-invoicing system. Each has at most one in the real system
+/// An invoice, a credit note or a receipt at the tax authority's e-invoicing system. Each has at most one in the real system
 /// and one in the test system. Sending it again after a failure reuses the same record.
 /// </summary>
 public abstract class ElectronicDocument<TDocument, TId> : EntityBase<TDocument, TId>, IAggregateRoot
@@ -30,6 +30,9 @@ public abstract class ElectronicDocument<TDocument, TId> : EntityBase<TDocument,
   /// <summary>The tax authority's own number for the document.</summary>
   public string? Uuid { get; private set; }
   public string? LongId { get; private set; }
+
+  /// <summary>The tax authority's number for the delivery that it arrived in.</summary>
+  public string? SubmissionId { get; private set; }
 
   /// <summary>What the tax authority said was wrong.</summary>
   public string? Error { get; private set; }
@@ -57,10 +60,11 @@ public abstract class ElectronicDocument<TDocument, TId> : EntityBase<TDocument,
     return Result.Success();
   }
 
-  public void MarkReceived(string uuid, string? longId)
+  public void MarkReceived(string uuid, string? longId, string? submissionId)
   {
     Uuid = Guard.Against.StringTooLong(Guard.Against.NullOrWhiteSpace(uuid), ElectronicDocument.ReferenceMaxLength);
     LongId = longId;
+    SubmissionId = submissionId;
     ChangeTo(ElectronicInvoiceStatus.Submitted);
   }
 
@@ -80,6 +84,12 @@ public abstract class ElectronicDocument<TDocument, TId> : EntityBase<TDocument,
     Version++;
   }
 
+  /// <summary>
+  /// True when it may stand for the sale at the tax authority. A test document doesn't, once the company sends real
+  /// ones.
+  /// </summary>
+  public bool CountsFor(bool isProduction) => Status.IsActive && (IsProduction || !isProduction);
+
   public Result CanBeCancelled() =>
     Status == ElectronicInvoiceStatus.Valid
       ? Result.Success()
@@ -96,7 +106,7 @@ public abstract class ElectronicDocument<TDocument, TId> : EntityBase<TDocument,
     Content = Guard.Against.NullOrWhiteSpace(content);
     SentAtUtc = nowUtc;
     CheckedAtUtc = null;
-    Uuid = LongId = CancelReason = null;
+    Uuid = LongId = SubmissionId = CancelReason = null;
     ChangeTo(ElectronicInvoiceStatus.Sending);
   }
 

@@ -399,4 +399,7 @@
   <data name="Vat" xml:space="preserve">
     <value>VAT</value>
   </data>
+  <data name="OfficialReceipt" xml:space="preserve">
+    <value>Official receipt at the tax authority</value>
+  </data>
 </root>

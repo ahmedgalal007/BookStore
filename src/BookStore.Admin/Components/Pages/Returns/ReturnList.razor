@@ -18,7 +18,7 @@
         <MudTh>@L["ReturnReason"]</MudTh>
         <MudTh>@L["Status"]</MudTh>
         <MudTh>@L["Credit"]</MudTh>
-        <MudTh>@L["CreditNote"]</MudTh>
+        <MudTh>@L["TaxAuthority"]</MudTh>
         <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
@@ -38,12 +38,12 @@
                 <span class="ltr">@Display.Money(context.Credit, context.Currency)</span>
             }
         </MudTd>
-        <MudTd DataLabel="@L["CreditNote"]">
-            @if (context.CreditNote is { } creditNote)
+        <MudTd DataLabel="@L["TaxAuthority"]">
+            @if ((context.CreditNote ?? context.Receipt) is { } document)
             {
-                <StatusChip Kind="ElectronicInvoice" Status="@creditNote.Status" />
+                <StatusChip Kind="ElectronicInvoice" Status="@document.Status" />
             }
-            else if (context.NeedsCreditNote)
+            else if (context.NeedsCreditNote || context.NeedsReceipt)
             {
                 <MudLink Href="@($"/orders/{context.OrderId}")">@L["CreditNoteNeeded"]</MudLink>
             }

@@ -1,4 +1,4 @@
-﻿using BookStore.Core.BookAggregate;
+using BookStore.Core.BookAggregate;
 using BookStore.Core.ContributorAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
@@ -27,6 +27,7 @@ namespace BookStore.Infrastructure.Data.Config;
 [EfCoreConverter<TaxProfileId>]
 [EfCoreConverter<ElectronicInvoiceId>]
 [EfCoreConverter<ElectronicCreditNoteId>]
+[EfCoreConverter<ElectronicReceiptId>]
 [EfCoreConverter<CustomerReturnId>]
 [EfCoreConverter<PublisherEarningId>]
 [EfCoreConverter<PayoutId>]

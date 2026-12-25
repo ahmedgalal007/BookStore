@@ -9,7 +9,7 @@
 
     private Color ChipColor => Status switch
     {
-        "Pending" or "Unpaid" or "Preparing" or "Requested" => Color.Warning,
+        "Pending" or "Unpaid" or "Preparing" or "Requested" or "Missing" => Color.Warning,
         "Delivered" or "Paid" or "Received" or "Valid" => Color.Success,
         "Invalid" or "Rejected" or "Failed" => Color.Error,
         "Cancelled" or "Void" => Color.Default,

@@ -1,12 +1,15 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using BookStore.Infrastructure.Eta;
 using BookStore.UseCases.Customers;
 using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
 using BookStore.UseCases.Returns;
 using BookStore.UseCases.Tax;
 using BookStore.Web.Extensions;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace BookStore.FunctionalTests.ApiEndpoints;
 
@@ -16,7 +19,7 @@ public class TaxOnSqlServer(SqlServerFixture fixture) : TaxAndElectronicInvoices
 
 public class TaxOnSqlite(SqliteFixture fixture) : TaxAndElectronicInvoices(fixture), IClassFixture<SqliteFixture>;
 
-/// <summary>VAT on orders and invoices, and the invoices' way to the tax authority and back.</summary>
+/// <summary>VAT on orders and invoices, and the way of invoices and receipts to the tax authority and back.</summary>
 public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsyncLifetime
 {
   private HttpClient _client = null!;
@@ -119,7 +122,7 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
     await PostAsync($"{url}/Refresh");
     (await GetInvoiceAsync(invoiceId)).ElectronicInvoice!.Status.ShouldBe("Valid");
     (await GetAsync<BookStore.UseCases.PagedResult<InvoiceSummaryDto>>("/Invoices")).Items
-      .Single(i => i.Id == invoiceId).ElectronicInvoiceStatus.ShouldBe("Valid");
+      .Single(i => i.Id == invoiceId).ElectronicStatus.ShouldBe("Valid");
 
     (await ErrorOfAsync(await _client.PostAsync($"/Orders/{orderId}/Cancel", null, _ct)))
       .ShouldBe("order.has_electronic_invoice");
@@ -270,7 +273,188 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
     await PostAsync($"{invoiceUrl}/Cancel", new { reason = "x" });
   }
 
-  private static object Profile(string registrationNumber = "123456789") => new
+  [Fact]
+  public async Task ADeliveredSaleToAPersonGetsAReceiptByItself()
+  {
+    var personId = await CreateCustomerAsync("Individual");
+    var olderId = await CreateOrderAsync(personId);
+    await ConfirmAsync(olderId);
+    await DeliverAsync(olderId);
+    await PutAsync("/Tax/Profile", Profile(issuesReceipts: true));
+    (await GetAsync<TaxProfileDto>("/Tax/Profile")).ElectronicReceipts.ShouldBe("Test");
+
+    var orderId = await CreateOrderAsync(personId, shippingFee: 20);
+    var invoiceId = await ConfirmAsync(orderId);
+    var url = $"/Invoices/{invoiceId}/ElectronicReceipt";
+    (await ErrorOfAsync(await _client.PostAsync($"/Invoices/{invoiceId}/ElectronicInvoice", null, _ct)))
+      .ShouldBe("einvoice.needs_receipt");
+    (await ErrorOfAsync(await _client.PostAsync(url, null, _ct))).ShouldBe("receipt.not_delivered");
+    await SendDueReceiptsAsync();
+    TaxAuthority.ReceiptsOf(NumberOf(invoiceId)).ShouldBeEmpty();
+
+    await DeliverAsync(orderId);
+    (await GetInvoicesAsync("?only_receipt_problems=true")).Items.Single(i => i.Id == invoiceId)
+      .ElectronicStatus.ShouldBe("Missing");
+    TaxAuthority.TakesReceipts = false;
+    await SendDueReceiptsAsync();
+    (await ErrorOfAsync(await _client.PostAsync(url, null, _ct))).ShouldBe("receipt.sign_in_failed");
+    (await GetInvoiceAsync(invoiceId)).ElectronicReceipt.ShouldBeNull();
+
+    TaxAuthority.TakesReceipts = true;
+    await SendDueReceiptsAsync();
+    await SendDueReceiptsAsync();
+    var receipt = (await GetInvoiceAsync(invoiceId)).ElectronicReceipt!;
+    receipt.Status.ShouldBe("Valid");
+    receipt.PublicUrl.ShouldNotBeNull()
+      .ShouldStartWith($"https://preprod.invoicing.eta.gov.eg/receipts/search/{receipt.Uuid}/share/");
+    receipt.PublicUrl.ShouldEndWith("Z#Total:277,IssuerRIN:123456789");
+    (await GetInvoicesAsync("?only_receipt_problems=true")).Items.ShouldNotContain(i => i.Id == invoiceId);
+    (await ErrorOfAsync(await _client.PostAsync(url, null, _ct))).ShouldBe("einvoice.already_sent");
+
+    var sent = TaxAuthority.ReceiptsOf(NumberOf(invoiceId)).ShouldHaveSingleItem();
+    sent.GetProperty("documentType").GetProperty("receiptType").GetString().ShouldBe("s");
+    sent.GetProperty("buyer").GetProperty("type").GetString().ShouldBe("P");
+    sent.GetProperty("seller").GetProperty("deviceSerialNumber").GetString().ShouldBe(FakeTaxAuthority.PointOfSale);
+    sent.GetProperty("itemData").GetArrayLength().ShouldBe(3);
+    sent.GetProperty("netAmount").GetDecimal().ShouldBe(270);
+    sent.GetProperty("totalAmount").GetDecimal().ShouldBe(277);
+    sent.GetProperty("paymentMethod").GetString().ShouldBe("C");
+
+    // Sales from before the company issued receipts are left alone.
+    var olderInvoice = (await GetAsync<OrderDto>($"/Orders/{olderId}")).InvoiceId!.Value;
+    TaxAuthority.ReceiptsOf(NumberOf(olderInvoice)).ShouldBeEmpty();
+  }
+
+  [Fact]
+  public async Task AReturnGetsAReceiptThatNamesTheSale()
+  {
+    await PutAsync("/Tax/Profile", Profile(issuesReceipts: true));
+    var orderId = await CreateOrderAsync(await CreateCustomerAsync("Individual"), shippingFee: 20);
+    var invoiceId = await ConfirmAsync(orderId);
+    var returnId = await ReturnOneOfEachAsync(orderId);
+    var number = $"RET-{returnId:D6}";
+    (await ErrorOfAsync(await _client.PostAsync($"/Returns/{returnId}/ElectronicReceipt", null, _ct)))
+      .ShouldBe("receipt.sale_not_valid");
+
+    await PostAsync($"/Invoices/{invoiceId}/ElectronicReceipt");
+    await PostAsync($"/Invoices/{invoiceId}/ElectronicReceipt/Refresh");
+    var before = await GetReturnAsync(orderId);
+    before.NeedsReceipt.ShouldBeTrue();
+    before.NeedsCreditNote.ShouldBeFalse();
+
+    // The answer gets lost, so it asks before it would send again.
+    TaxAuthority.Behaviours[number] = FakeTaxAuthority.Behaviour.LoseAnswer;
+    await SendDueReceiptsAsync();
+    TaxAuthority.Behaviours.TryRemove(number, out _);
+    (await GetReturnAsync(orderId)).Receipt!.Status.ShouldBe("Sending");
+    await SendDueReceiptsAsync();
+    await SendDueReceiptsAsync();
+    var after = await GetReturnAsync(orderId);
+    after.Receipt!.Status.ShouldBe("Valid");
+    after.NeedsReceipt.ShouldBeFalse();
+
+    var receipt = TaxAuthority.ReceiptsOf(number).ShouldHaveSingleItem();
+    receipt.GetProperty("documentType").GetProperty("receiptType").GetString().ShouldBe("r");
+    receipt.GetProperty("header").GetProperty("referenceUUID").GetString()
+      .ShouldBe((await GetInvoiceAsync(invoiceId)).ElectronicReceipt!.Uuid);
+    receipt.GetProperty("itemData").GetArrayLength().ShouldBe(2);
+    receipt.GetProperty("totalAmount").GetDecimal().ShouldBe(157);
+    receipt.GetProperty("taxTotals")[0].GetProperty("amount").GetDecimal().ShouldBe(7);
+  }
+
+  [Fact]
+  public async Task ACorrectedReceiptKeepsItsPlaceInTheChain()
+  {
+    await PutAsync("/Tax/Profile", Profile(issuesReceipts: true));
+    var personId = await CreateCustomerAsync("Individual");
+    var ids = new List<int>();
+    foreach (var _ in Enumerable.Range(0, 4))
+    {
+      var orderId = await CreateOrderAsync(personId);
+      ids.Add(await ConfirmAsync(orderId));
+      await DeliverAsync(orderId);
+    }
+
+    var url = $"/Invoices/{ids[1]}/ElectronicReceipt";
+    TaxAuthority.Behaviours[NumberOf(ids[1])] = FakeTaxAuthority.Behaviour.FindMistakes;
+    foreach (var id in ids.Take(3)) await PostAsync($"/Invoices/{id}/ElectronicReceipt");
+    await PostAsync($"{url}/Refresh");
+    var invalid = (await GetInvoiceAsync(ids[1])).ElectronicReceipt!;
+    invalid.Status.ShouldBe("Invalid");
+    invalid.Error.ShouldBe("Unknown item code");
+    invalid.PublicUrl.ShouldBeNull();
+    (await GetInvoicesAsync("?only_receipt_problems=true")).Items.ShouldContain(i => i.Id == ids[1]);
+
+    // Someone has to correct it, so it isn't sent again by itself.
+    await SendDueReceiptsAsync();
+    TaxAuthority.ReceiptsOf(NumberOf(ids[1])).Count.ShouldBe(1);
+
+    // Refused before it was taken in.
+    TaxAuthority.Behaviours[NumberOf(ids[1])] = FakeTaxAuthority.Behaviour.Refuse;
+    (await ErrorOfAsync(await _client.PostAsync(url, null, _ct))).ShouldBe("einvoice.refused");
+    TaxAuthority.Behaviours.TryRemove(NumberOf(ids[1]), out _);
+    await PostAsync(url);
+
+    var first = HeaderOf(ids[0]);
+    var corrected = TaxAuthority.ReceiptsOf(NumberOf(ids[1]));
+    corrected.Count.ShouldBe(2);
+    corrected.Select(r => r.GetProperty("header").GetProperty("previousUUID").GetString())
+      .ShouldBe([Uuid(first), Uuid(first)]);
+    corrected[1].GetProperty("header").GetProperty("referenceOldUUID").GetString()!.Length.ShouldBe(64);
+    HeaderOf(ids[2]).GetProperty("previousUUID").GetString()
+      .ShouldBe(corrected[0].GetProperty("header").GetProperty("uuid").GetString());
+    HeaderOf(ids[3]).GetProperty("previousUUID").GetString().ShouldBe(Uuid(HeaderOf(ids[2])));
+
+    JsonElement HeaderOf(int invoiceId) => TaxAuthority.ReceiptsOf(NumberOf(invoiceId))[0].GetProperty("header");
+    static string? Uuid(JsonElement header) => header.GetProperty("uuid").GetString();
+  }
+
+  [Fact]
+  public async Task OnlySalesToPersonsGetAReceipt()
+  {
+    var personId = await CreateCustomerAsync("Individual");
+    var sentId = await CreateOrderAsync(personId);
+    var sentInvoiceId = await ConfirmAsync(sentId);
+    await PostAsync($"/Invoices/{sentInvoiceId}/ElectronicInvoice");
+    (await ErrorOfAsync(await _client.PostAsync($"/Invoices/{sentInvoiceId}/ElectronicReceipt", null, _ct)))
+      .ShouldBe("receipt.turned_off");
+
+    await PutAsync("/Tax/Profile", Profile(issuesReceipts: true));
+    await DeliverAsync(sentId);
+    (await ErrorOfAsync(await _client.PostAsync($"/Invoices/{sentInvoiceId}/ElectronicReceipt", null, _ct)))
+      .ShouldBe("receipt.has_einvoice");
+
+    var businessOrderId = await CreateOrderAsync(await CreateBusinessAsync());
+    var businessId = await ConfirmAsync(businessOrderId);
+    await DeliverAsync(businessOrderId);
+    (await ErrorOfAsync(await _client.PostAsync($"/Invoices/{businessId}/ElectronicReceipt", null, _ct)))
+      .ShouldBe("receipt.not_for_person");
+    await PostAsync($"/Invoices/{businessId}/ElectronicInvoice");
+
+    // 100,000 is below the limit for receipts, and 150,000 is on it.
+    var largeOrderId = await CreateOrderAsync(personId, copies: 1000);
+    var largeId = await ConfirmAsync(largeOrderId);
+    await DeliverAsync(largeOrderId);
+    await PostAsync($"/Invoices/{largeId}/ElectronicReceipt");
+    var tooLargeOrderId = await CreateOrderAsync(personId, copies: 1000, shippingFee: 50_000);
+    var tooLargeId = await ConfirmAsync(tooLargeOrderId);
+    await DeliverAsync(tooLargeOrderId);
+    (await ErrorOfAsync(await _client.PostAsync($"/Invoices/{tooLargeId}/ElectronicReceipt", null, _ct)))
+      .ShouldBe("einvoice.national_id_needed");
+
+    await SendDueReceiptsAsync();
+    TaxAuthority.Receipts.Select(r => r.GetProperty("header").GetProperty("receiptNumber").GetString())
+      .ShouldNotContain(number => number == NumberOf(sentInvoiceId) || number == NumberOf(businessId)
+        || number == NumberOf(tooLargeId));
+  }
+
+  private Task SendDueReceiptsAsync() => fixture.Factory.Services.GetServices<IHostedService>()
+    .OfType<ElectronicReceiptSender>().Single().SendDueAsync(TimeSpan.Zero, _ct);
+
+  private Task<BookStore.UseCases.PagedResult<InvoiceSummaryDto>> GetInvoicesAsync(string query) =>
+    GetAsync<BookStore.UseCases.PagedResult<InvoiceSummaryDto>>($"/Invoices{query}");
+
+  private static object Profile(string registrationNumber = "123456789", bool issuesReceipts = false) => new
   {
     chargesVat = true,
     standardRate = 14,
@@ -285,7 +469,8 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
     buildingNumber = "6",
     bookItemCode = "EG-123456789-BOOK",
     shippingItemCode = "EG-123456789-SHIP",
-    nationalIdThreshold = 50000
+    nationalIdThreshold = 50000,
+    issuesReceipts
   };
 
   private static object Address(string type, string taxId, string country) => new
@@ -342,12 +527,17 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
   private async Task<ReturnDto> GetReturnAsync(int orderId) =>
     (await GetAsync<OrderDto>($"/Orders/{orderId}")).Returns.Single();
 
-  /// <summary>Delivers the confirmed order, and takes back one book and the pens.</summary>
-  private async Task<int> ReturnOneOfEachAsync(int orderId)
+  private async Task DeliverAsync(int orderId)
   {
     var shipmentId = await CreateAsync($"/Orders/{orderId}/Shipments", new { });
     await PostAsync($"/Shipments/{shipmentId}/Ship", new { carrier = "البريد المصري" });
     await PostAsync($"/Shipments/{shipmentId}/Deliver");
+  }
+
+  /// <summary>Delivers the confirmed order, and takes back one book and the pens.</summary>
+  private async Task<int> ReturnOneOfEachAsync(int orderId)
+  {
+    await DeliverAsync(orderId);
 
     var order = await GetAsync<OrderDto>($"/Orders/{orderId}");
     var bookId = order.Lines.Single(l => l.Vat == 0).BookId;

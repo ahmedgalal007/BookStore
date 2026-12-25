@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225131205_AddElectronicCreditNotes";
+    public override string LastMigrationId => "20261225133812_ElectronicReceipts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -259,6 +259,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Status")
                     .HasColumnType("int");
 
+                b.Property<string>("SubmissionId")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
                 b.Property<string>("Uuid")
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
@@ -318,6 +322,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Status")
                     .HasColumnType("int");
 
+                b.Property<string>("SubmissionId")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
                 b.Property<string>("Uuid")
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
@@ -334,6 +342,105 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ElectronicInvoices");
+            });
+
+        modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicReceipt", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("CancelReason")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTime?>("CheckedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("DeviceSerialNumber")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<int>("InvoiceId")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsProduction")
+                    .HasColumnType("bit");
+
+                b.Property<string>("LongId")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Number")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("PreviousReceiptUuid")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("PublicUrl")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("ReceiptUuid")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<int?>("ReturnId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("SentAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Sequence")
+                    .HasColumnType("int");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<string>("SubmissionId")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Uuid")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InvoiceId");
+
+                b.HasIndex("ReturnId");
+
+                b.HasIndex("Status");
+
+                b.HasIndex("Number", "IsProduction")
+                    .IsUnique();
+
+                b.HasIndex("DeviceSerialNumber", "IsProduction", "Sequence")
+                    .IsUnique();
+
+                b.ToTable("ElectronicReceipts");
             });
 
         modelBuilder.Entity("BookStore.Core.InvoiceAggregate.Invoice", b =>
@@ -700,6 +807,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("NationalIdThreshold")
                     .HasPrecision(18, 3)
                     .HasColumnType("decimal(18,3)");
+
+                b.Property<DateTime?>("ReceiptsSinceUtc")
+                    .HasColumnType("datetime2");
 
                 b.Property<string>("RegistrationNumber")
                     .IsRequired()
@@ -1322,6 +1432,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("InvoiceId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicReceipt", b =>
+            {
+                b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.CustomerReturnAggregate.CustomerReturn", null)
+                    .WithMany()
+                    .HasForeignKey("ReturnId")
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("BookStore.Core.InvoiceAggregate.Invoice", b =>

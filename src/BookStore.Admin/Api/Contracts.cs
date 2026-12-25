@@ -46,23 +46,24 @@ public record ShipmentLine(int BookId, string Title, int Quantity);
 
 public record CustomerReturn(int Id, string Number, int OrderId, string OrderNumber, int InvoiceId, string CustomerName,
   string Status, string Reason, string? Notes, DateTime CreatedAtUtc, DateTime? ReceivedAtUtc, string Currency,
-  decimal Credit, bool NeedsCreditNote, ElectronicDocument? CreditNote, IReadOnlyList<ReturnLine> Lines);
+  decimal Credit, bool NeedsCreditNote, ElectronicDocument? CreditNote,
+  bool NeedsReceipt, ElectronicDocument? Receipt, IReadOnlyList<ReturnLine> Lines);
 
 public record ReturnLine(int BookId, string Title, int Quantity, int RestockedQuantity, int DamagedQuantity,
   decimal Credit);
 
 public record InvoiceSummary(int Id, string Number, int OrderId, string OrderNumber, int CustomerId,
   string CustomerName, string Status, DateTime IssuedAtUtc, string Currency, decimal Total, decimal PaidAmount,
-  decimal Balance, decimal RefundDue, string? ElectronicInvoiceStatus);
+  decimal Balance, decimal RefundDue, string? ElectronicStatus);
 
 public record Invoice(int Id, string Number, int OrderId, string OrderNumber, int CustomerId, string CustomerName,
   string Status, DateTime IssuedAtUtc, string Currency, decimal ExchangeRate, decimal DiscountPercent,
   decimal ShippingFee, decimal Vat, decimal Total, decimal PaidAmount, decimal CreditedAmount, decimal Balance,
   decimal RefundDue, IReadOnlyList<InvoiceLine> Lines, IReadOnlyList<Payment> Payments,
-  ElectronicDocument? ElectronicInvoice);
+  ElectronicDocument? ElectronicInvoice, bool GetsReceipt, bool IsDelivered, ElectronicDocument? ElectronicReceipt);
 
 public record ElectronicDocument(string Status, bool IsProduction, DateTime SentAtUtc, string? Uuid, string? Error,
-  string? CancelReason);
+  string? CancelReason, string? PublicUrl);
 
 public record InvoiceLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,
   string VatTreatment, decimal VatRate, decimal Vat);
@@ -179,6 +180,10 @@ public class TaxProfile
 
   /// <summary>NotConfigured, Test or Production. The server's settings decide it, not this page.</summary>
   public string ElectronicInvoicing { get; set; } = "";
+  public bool IssuesReceipts { get; set; }
+
+  /// <summary>Like <see cref="ElectronicInvoicing"/>, for the point of sale.</summary>
+  public string ElectronicReceipts { get; set; } = "";
 }
 
 public static class Names

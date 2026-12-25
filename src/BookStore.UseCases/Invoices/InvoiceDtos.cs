@@ -2,6 +2,9 @@ using BookStore.UseCases.ElectronicInvoices;
 
 namespace BookStore.UseCases.Invoices;
 
+/// <param name="ElectronicStatus">
+/// Of its e-invoice or its e-receipt. Missing when a receipt is due and wasn't sent, and null when nothing was sent.
+/// </param>
 public record InvoiceSummaryDto(
   int Id,
   string Number,
@@ -16,8 +19,11 @@ public record InvoiceSummaryDto(
   decimal PaidAmount,
   decimal Balance,
   decimal RefundDue,
-  string? ElectronicInvoiceStatus);
+  string? ElectronicStatus);
 
+/// <param name="GetsReceipt">
+/// True when the sale is to a person and the company issues e-receipts, so it can't get an e-invoice.
+/// </param>
 public record InvoiceDto(
   int Id,
   string Number,
@@ -39,7 +45,10 @@ public record InvoiceDto(
   decimal RefundDue,
   IReadOnlyList<InvoiceLineDto> Lines,
   IReadOnlyList<PaymentDto> Payments,
-  ElectronicDocumentDto? ElectronicInvoice);
+  ElectronicDocumentDto? ElectronicInvoice,
+  bool GetsReceipt,
+  bool IsDelivered,
+  ElectronicDocumentDto? ElectronicReceipt);
 
 public record InvoiceLineDto(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,
   string VatTreatment, decimal VatRate, decimal Vat);

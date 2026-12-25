@@ -6,7 +6,8 @@ using BookStore.UseCases.Orders;
 
 namespace BookStore.Infrastructure.Data.Queries;
 
-public class OrderQueryService(AppDbContext db, ITaxAuthority taxAuthority) : IOrderQueryService
+public class OrderQueryService(AppDbContext db, ITaxAuthority taxAuthority,
+  IReceiptAuthority receiptAuthority) : IOrderQueryService
 {
   public Task<UseCases.PagedResult<OrderSummaryDto>> ListAsync(OrderStatus? status, CustomerId? customerId, int page,
     int perPage, CancellationToken ct)
@@ -42,7 +43,7 @@ public class OrderQueryService(AppDbContext db, ITaxAuthority taxAuthority) : IO
       .OrderBy(s => s.Id).ToListAsync(ct);
     var returns = await db.CustomerReturns.AsNoTracking().Where(r => r.OrderId == orderId)
       .OrderBy(r => r.Id).ToListAsync(ct);
-    var creditNotes = await ReturnCreditNotes.LoadAsync(db, taxAuthority, returns, ct);
+    var documents = await ReturnDocuments.LoadAsync(db, taxAuthority, receiptAuthority, returns, ct);
 
     return new OrderDto(
       order.Id.Value,
@@ -65,7 +66,7 @@ public class OrderQueryService(AppDbContext db, ITaxAuthority taxAuthority) : IO
       order.Lines.Select(l => new OrderLineDto(l.BookId.Value, l.Title, l.UnitPrice, l.Quantity, l.Total,
         l.Vat, l.AllocatedQuantity, l.ShippedQuantity, l.DeliveredQuantity, l.QuantityInReturns)).ToList(),
       shipments.Select(s => ShipmentQueryService.ToDto(s, order, customer.Name)).ToList(),
-      returns.Select(r => ReturnQueryService.ToDto(r, order, customer.Name, creditNotes)).ToList());
+      returns.Select(r => ReturnQueryService.ToDto(r, order, customer.Name, documents)).ToList());
   }
 
   public async Task<OrderId?> FindByCheckoutAsync(CustomerId customerId, Guid checkoutId, CancellationToken ct)

@@ -66,7 +66,7 @@ public abstract record SendOutcome
   public sealed record Unknown : SendOutcome;
 }
 
-public record ReceivedDocument(string Uuid, string? LongId);
+public record ReceivedDocument(string Uuid, string? LongId, string? SubmissionId);
 
 /// <param name="Status">Submitted, Valid, Invalid, Rejected, Cancelled or CancellationRequested.</param>
 /// <param name="Error">What was wrong, when it is invalid.</param>

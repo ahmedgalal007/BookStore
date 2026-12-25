@@ -83,10 +83,12 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
 
   public Task CancelReturnAsync(int returnId) => SendAsync(HttpMethod.Post, $"/Returns/{returnId}/Cancel");
 
-  public Task<PagedList<InvoiceSummary>> ListInvoicesAsync(string? status, bool onlyRefundDue, int page, int perPage,
+  public Task<PagedList<InvoiceSummary>> ListInvoicesAsync(string? status, bool onlyRefundDue,
+    bool onlyReceiptProblems, int page, int perPage,
     CancellationToken ct = default) =>
     GetAsync<PagedList<InvoiceSummary>>(
-      Url("/Invoices", page, perPage, ("status", status), ("only_refund_due", onlyRefundDue ? "true" : null)), ct);
+      Url("/Invoices", page, perPage, ("status", status), ("only_refund_due", onlyRefundDue ? "true" : null),
+        ("only_receipt_problems", onlyReceiptProblems ? "true" : null)), ct);
 
   public Task<Invoice> GetInvoiceAsync(int id, CancellationToken ct = default) => GetAsync<Invoice>($"/Invoices/{id}", ct);
 
@@ -113,6 +115,18 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
 
   public Task CancelCreditNoteAsync(int returnId, string reason) =>
     SendAsync(HttpMethod.Post, $"/Returns/{returnId}/ElectronicCreditNote/Cancel", new { reason });
+
+  public Task SendSaleReceiptAsync(int invoiceId) =>
+    SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicReceipt");
+
+  public Task RefreshSaleReceiptAsync(int invoiceId) =>
+    SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicReceipt/Refresh");
+
+  public Task SendReturnReceiptAsync(int returnId) =>
+    SendAsync(HttpMethod.Post, $"/Returns/{returnId}/ElectronicReceipt");
+
+  public Task RefreshReturnReceiptAsync(int returnId) =>
+    SendAsync(HttpMethod.Post, $"/Returns/{returnId}/ElectronicReceipt/Refresh");
 
   public Task<TaxProfile> GetTaxProfileAsync(CancellationToken ct = default) => GetAsync<TaxProfile>("/Tax/Profile", ct);
 

@@ -29,7 +29,7 @@ public class List(IMediator mediator)
     CustomerId? customerId = request.CustomerId is { } id ? CustomerId.From(id) : null;
     var result = await mediator.Send(new ListInvoicesQuery(
       ValidationRules.Parse<InvoiceStatus>(request.Status), customerId, request.OnlyRefundDue,
-      request.Page, request.PerPage), ct);
+      request.OnlyReceiptProblems, request.Page, request.PerPage), ct);
     return result.ToOk();
   }
 }
@@ -43,6 +43,10 @@ public class ListInvoicesRequest : PagedRequest
   /// <summary>Only invoices whose customer must get money back</summary>
   [BindFrom("only_refund_due")]
   public bool OnlyRefundDue { get; set; }
+
+  /// <summary>Only sales whose e-receipt is missing or was not accepted</summary>
+  [BindFrom("only_receipt_problems")]
+  public bool OnlyReceiptProblems { get; set; }
 }
 
 public class ListInvoicesValidator : PagedRequestValidator<ListInvoicesRequest>

@@ -15,10 +15,10 @@ internal static class EtaSerializer
     Converters = { new PlainDecimalConverter() }
   };
 
-  public static string ToJson(EtaDocument document) => JsonSerializer.Serialize(document, _options);
+  public static string ToJson<T>(T document) => JsonSerializer.Serialize(document, _options);
 
-  /// <summary>Reads a document that <see cref="ToJson"/> wrote. Its signature is left out.</summary>
-  public static EtaDocument FromJson(string json) => JsonSerializer.Deserialize<EtaDocument>(json, _options)!;
+  /// <summary>Reads a document that <see cref="ToJson{T}"/> wrote. Its signature is left out.</summary>
+  public static T FromJson<T>(string json) => JsonSerializer.Deserialize<T>(json, _options)!;
 
   /// <summary>
   /// The text that is signed: names in capitals and values as they are, all in quotes with nothing between them.

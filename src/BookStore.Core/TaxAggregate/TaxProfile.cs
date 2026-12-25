@@ -42,6 +42,13 @@ public class TaxProfile : EntityBase<TaxProfile, TaxProfileId>, IAggregateRoot
   /// <summary>In EGP. From this invoice total on, a person must give a national ID.</summary>
   public decimal NationalIdThreshold { get; private set; } = DefaultNationalIdThreshold;
 
+  /// <summary>
+  /// Since when sales to persons get an e-receipt, or null when they don't. The tax authority names the companies
+  /// that must do so. Sales delivered before this moment are not sent by themselves.
+  /// </summary>
+  public DateTime? ReceiptsSinceUtc { get; private set; }
+  public bool IssuesReceipts => ReceiptsSinceUtc is not null;
+
   public TaxProfile() => Id = OnlyId;
 
   /// <summary>True when the company's side of an e-invoice can be filled in.</summary>
@@ -85,6 +92,9 @@ public class TaxProfile : EntityBase<TaxProfile, TaxProfileId>, IAggregateRoot
     NationalIdThreshold = Guard.Against.Negative(nationalIdThreshold);
     return Result.Success();
   }
+
+  public void SetReceipts(bool issuesReceipts, DateTime nowUtc) =>
+    ReceiptsSinceUtc = issuesReceipts ? ReceiptsSinceUtc ?? nowUtc : null;
 
   /// <param name="customer">Null for a visitor of the storefront who hasn't signed in.</param>
   public VatRules RulesFor(Customer? customer) =>

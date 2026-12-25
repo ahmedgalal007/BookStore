@@ -1,9 +1,19 @@
 @inherits StorePage
 
-@if (Invoice.Status != "Void" || Document is not null)
+@if (Invoice.GetsReceipt || Receipt is not null)
+{
+    <MudPaper Class="@($"pa-4 mt-3{(Receipt?.Uuid is null ? " no-print" : "")}")">
+        <ElectronicDocumentPanel Title="@L["ElectronicReceipt"]" Document="Receipt" CanSend="Invoice.GetsReceipt && Invoice.IsDelivered"
+                                 NotSentText="@L[Invoice.IsDelivered ? "ReceiptNotSent" : "ReceiptAfterDelivery"]"
+                                 Send="() => Api.SendSaleReceiptAsync(Invoice.Id)"
+                                 Refresh="() => Api.RefreshSaleReceiptAsync(Invoice.Id)"
+                                 OnChanged="OnChanged" />
+    </MudPaper>
+}
+@if (Document is not null || (Invoice.Status != "Void" && !Invoice.GetsReceipt))
 {
     <MudPaper Class="@($"pa-4 mt-3{(Document?.Uuid is null ? " no-print" : "")}")">
-        <ElectronicDocumentPanel Title="@L["ElectronicInvoice"]" Document="Document" CanSend="@(Invoice.Status != "Void")"
+        <ElectronicDocumentPanel Title="@L["ElectronicInvoice"]" Document="Document" CanSend="@(Invoice.Status != "Void" && !Invoice.GetsReceipt)"
                                  Send="() => Api.SendElectronicInvoiceAsync(Invoice.Id)"
                                  Refresh="() => Api.RefreshElectronicInvoiceAsync(Invoice.Id)"
                                  Cancel="reason => Api.CancelElectronicInvoiceAsync(Invoice.Id, reason)"
@@ -16,4 +26,5 @@
     [Parameter] public EventCallback OnChanged { get; set; }
 
     private ElectronicDocument? Document => Invoice.ElectronicInvoice;
+    private ElectronicDocument? Receipt => Invoice.ElectronicReceipt;
 }

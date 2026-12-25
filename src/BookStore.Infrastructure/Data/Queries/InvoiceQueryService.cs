@@ -1,15 +1,18 @@
 using BookStore.Core.CustomerAggregate;
+using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
+using BookStore.Core.OrderAggregate;
 using BookStore.UseCases;
 using BookStore.UseCases.ElectronicInvoices;
 using BookStore.UseCases.Invoices;
 
 namespace BookStore.Infrastructure.Data.Queries;
 
-public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : IInvoiceQueryService
+public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority,
+  IReceiptAuthority receiptAuthority) : IInvoiceQueryService
 {
-  public Task<UseCases.PagedResult<InvoiceSummaryDto>> ListAsync(InvoiceStatus? status, CustomerId? customerId,
-    bool onlyRefundDue, int page, int perPage, CancellationToken ct)
+  public async Task<UseCases.PagedResult<InvoiceSummaryDto>> ListAsync(InvoiceStatus? status, CustomerId? customerId,
+    bool onlyRefundDue, bool onlyReceiptProblems, int page, int perPage, CancellationToken ct)
   {
     var invoices = db.Invoices.AsNoTracking();
     if (status is not null) invoices = invoices.Where(i => i.Status == status);
@@ -20,7 +23,16 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
     }
 
     var isProduction = taxAuthority.IsProduction;
-    return invoices
+    var areReceiptsProduction = receiptAuthority.IsProduction;
+    var withoutReceipt = await DueReceipts.FindSalesAsync(db, areReceiptsProduction, ct);
+    if (onlyReceiptProblems)
+    {
+      invoices = invoices.Where(i => withoutReceipt.Contains(i.Id)
+        || db.ElectronicReceipts.Any(r => r.InvoiceId == i.Id && r.IsProduction == areReceiptsProduction
+          && (r.Status == ElectronicInvoiceStatus.Failed || r.Status == ElectronicInvoiceStatus.Invalid)));
+    }
+
+    return await invoices
       .OrderByDescending(i => i.Id)
       .Select(i => new InvoiceSummaryDto(
         i.Id.Value,
@@ -39,7 +51,11 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
         i.Status == InvoiceStatus.Void || i.PaidAmount + i.CreditedAmount < i.Total
           ? 0 : i.PaidAmount + i.CreditedAmount - i.Total,
         db.ElectronicInvoices.Where(d => d.InvoiceId == i.Id && d.IsProduction == isProduction)
-          .Select(d => d.Status.Name).SingleOrDefault()))
+          .Select(d => d.Status.Name).SingleOrDefault()
+          ?? db.ElectronicReceipts
+            .Where(r => r.InvoiceId == i.Id && r.ReturnId == null && r.IsProduction == areReceiptsProduction)
+            .Select(r => r.Status.Name).SingleOrDefault()
+          ?? (withoutReceipt.Contains(i.Id) ? "Missing" : null)))
       .ToPagedResultAsync(page, perPage, ct);
   }
 
@@ -48,11 +64,18 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
     var invoice = await db.Invoices.AsNoTracking().SingleOrDefaultAsync(i => i.Id == invoiceId, ct);
     if (invoice is null) return null;
 
-    var customerName = await db.Customers.Where(c => c.Id == invoice.CustomerId).Select(c => c.Name).SingleAsync(ct);
+    var customer = await db.Customers.AsNoTracking().SingleAsync(c => c.Id == invoice.CustomerId, ct);
 
     var isProduction = taxAuthority.IsProduction;
     var electronicInvoice = await db.ElectronicInvoices.AsNoTracking()
       .SingleOrDefaultAsync(d => d.InvoiceId == invoiceId && d.IsProduction == isProduction, ct);
+
+    var areReceiptsProduction = receiptAuthority.IsProduction;
+    var receipt = await db.ElectronicReceipts.AsNoTracking().SingleOrDefaultAsync(
+      r => r.InvoiceId == invoiceId && r.ReturnId == null && r.IsProduction == areReceiptsProduction, ct);
+    var issuesReceipts = await db.TaxProfiles.AnyAsync(p => p.ReceiptsSinceUtc != null, ct);
+    var isDelivered = await db.Orders.AnyAsync(
+      o => o.Id == invoice.OrderId && o.Status == OrderStatus.Delivered, ct);
 
     return new InvoiceDto(
       invoice.Id.Value,
@@ -60,7 +83,7 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
       invoice.OrderId.Value,
       DocumentNumber.ForOrder(invoice.OrderId.Value),
       invoice.CustomerId.Value,
-      customerName,
+      customer.Name,
       invoice.Status.Name,
       invoice.IssuedAtUtc,
       invoice.Currency.Name,
@@ -77,6 +100,9 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
         l.VatTreatment.Name, l.VatRate, l.Vat)).ToList(),
       invoice.Payments.OrderBy(p => p.PaidAtUtc)
         .Select(p => new PaymentDto(p.Amount, p.Method.Name, p.Reference, p.PaidAtUtc)).ToList(),
-      electronicInvoice is null ? null : ElectronicDocumentDto.From(electronicInvoice));
+      electronicInvoice is null ? null : ElectronicDocumentDto.From(electronicInvoice),
+      issuesReceipts && customer.TaxpayerType == TaxpayerType.Person,
+      isDelivered,
+      receipt is null ? null : ElectronicDocumentDto.From(receipt));
   }
 }

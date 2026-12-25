@@ -6,7 +6,7 @@ using BookStore.Core.InvoiceAggregate;
 
 namespace BookStore.UseCases.ElectronicInvoices;
 
-/// <summary>What invoices and credit notes have in common on their way to the tax authority.</summary>
+/// <summary>What invoices, credit notes and receipts have in common on their way to the tax authority.</summary>
 internal static class ElectronicDocumentFlow
 {
   /// <summary>The invoice's document in the system, real or test, that we are connected to.</summary>
@@ -48,11 +48,19 @@ internal static class ElectronicDocumentFlow
     }
 
     // From here on the document may be on its way, so a closed browser must not stop us from noting the answer.
-    var outcome = await taxAuthority.SendAsync(content, CancellationToken.None);
+    return await documents.RecordAsync(document, await taxAuthority.SendAsync(content, CancellationToken.None));
+  }
+
+  /// <summary>Records what became of a document that was sent.</summary>
+  public static async Task<Result> RecordAsync<TDocument, TId>(this IRepository<TDocument> documents,
+    ElectronicDocument<TDocument, TId> document, SendOutcome outcome)
+    where TDocument : ElectronicDocument<TDocument, TId>
+    where TId : struct, IEquatable<TId>
+  {
     switch (outcome)
     {
       case SendOutcome.Received received:
-        document.MarkReceived(received.Document.Uuid, received.Document.LongId);
+        document.MarkReceived(received.Document.Uuid, received.Document.LongId, received.Document.SubmissionId);
         await documents.SaveChangesAsync(CancellationToken.None);
         return Result.Success();
 
@@ -74,9 +82,23 @@ internal static class ElectronicDocumentFlow
   /// <param name="number">Our number on it, to find it when its sending was never answered.</param>
   /// <param name="nowUtc">The current time.</param>
   /// <param name="ct">Stops it.</param>
-  public static async Task<Result> RefreshAsync<TDocument, TId>(this ITaxAuthority taxAuthority,
+  public static Task<Result> RefreshAsync<TDocument, TId>(this ITaxAuthority taxAuthority,
     IRepository<TDocument> documents, ElectronicDocument<TDocument, TId> document, string number, DateTime nowUtc,
     CancellationToken ct)
+    where TDocument : ElectronicDocument<TDocument, TId>
+    where TId : struct, IEquatable<TId> =>
+    documents.RefreshAsync(document, () => taxAuthority.FindAsync(number, document.SentAtUtc, ct),
+      () => taxAuthority.GetStateAsync(document.Uuid!, ct), nowUtc, ct);
+
+  /// <param name="documents">Where the document is kept.</param>
+  /// <param name="document">The document.</param>
+  /// <param name="find">Looks for it when its sending was never answered.</param>
+  /// <param name="getState">Asks about it once it has arrived.</param>
+  /// <param name="nowUtc">The current time.</param>
+  /// <param name="ct">Stops it.</param>
+  public static async Task<Result> RefreshAsync<TDocument, TId>(this IRepository<TDocument> documents,
+    ElectronicDocument<TDocument, TId> document, Func<Task<Result<ReceivedDocument?>>> find,
+    Func<Task<Result<DocumentState>>> getState, DateTime nowUtc, CancellationToken ct)
     where TDocument : ElectronicDocument<TDocument, TId>
     where TId : struct, IEquatable<TId>
   {
@@ -84,16 +106,16 @@ internal static class ElectronicDocumentFlow
 
     if (document.Status == ElectronicInvoiceStatus.Sending)
     {
-      var found = await taxAuthority.FindAsync(number, document.SentAtUtc, ct);
+      var found = await find();
       if (!found.IsSuccess) return Result.Invalid(found.ValidationErrors);
 
-      if (found.Value is { } received) document.MarkReceived(received.Uuid, received.LongId);
+      if (found.Value is { } received) document.MarkReceived(received.Uuid, received.LongId, received.SubmissionId);
       else if (nowUtc - document.SentAtUtc > ElectronicDocument.ArrivalTime) document.MarkFailed("It never arrived.");
       else document.MarkChecked(nowUtc);
     }
     else
     {
-      var state = await taxAuthority.GetStateAsync(document.Uuid!, ct);
+      var state = await getState();
       if (!state.IsSuccess) return Result.Invalid(state.ValidationErrors);
 
       document.UpdateStatus(state.Value.Status, state.Value.Error, nowUtc);

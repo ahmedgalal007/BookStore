@@ -20,6 +20,10 @@ public class Customer : EntityBase<Customer, CustomerId>, IAggregateRoot
   /// <summary>Null until someone fills them in. E-invoices to companies and foreign buyers need them.</summary>
   public CustomerTaxDetails? TaxDetails { get; private set; }
 
+  /// <summary>Null when it isn't known. Someone without tax details is a person if their type says so.</summary>
+  public TaxpayerType? TaxpayerType =>
+    TaxDetails?.Type ?? (Type == CustomerType.Individual ? TaxpayerType.Person : null);
+
   private Customer() { }
 
   public Customer(string name, CustomerType type) => Update(name, type, null, null, null, 0);

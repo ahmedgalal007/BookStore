@@ -14,9 +14,11 @@ public record UpdateTaxProfileCommand(
   PostalAddress Address,
   string? BookItemCode,
   string? ShippingItemCode,
-  decimal NationalIdThreshold) : ICommand<Result>;
+  decimal NationalIdThreshold,
+  bool IssuesReceipts) : ICommand<Result>;
 
-public class UpdateTaxProfileHandler(IRepository<TaxProfile> profiles) : ICommandHandler<UpdateTaxProfileCommand, Result>
+public class UpdateTaxProfileHandler(IRepository<TaxProfile> profiles, TimeProvider clock)
+  : ICommandHandler<UpdateTaxProfileCommand, Result>
 {
   public async ValueTask<Result> Handle(UpdateTaxProfileCommand command, CancellationToken ct)
   {
@@ -31,6 +33,8 @@ public class UpdateTaxProfileHandler(IRepository<TaxProfile> profiles) : IComman
     var codes = profile.SetElectronicInvoicing(command.BookItemCode, command.ShippingItemCode,
       command.NationalIdThreshold);
     if (!codes.IsSuccess) return codes;
+
+    profile.SetReceipts(command.IssuesReceipts, clock.GetUtcNow().UtcDateTime);
 
     if (existing is null) await profiles.AddAsync(profile, ct);
     else await profiles.SaveChangesAsync(ct);

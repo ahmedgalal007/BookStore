@@ -6,6 +6,7 @@ using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.CustomerReturnAggregate;
+using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.Core.PublisherAggregate;
@@ -54,7 +55,7 @@ public class EtaDocumentTests
   {
     var data = CreateData(price, discount, currency, rate);
     var sent = EtaSerializer.ToJson(EtaDocumentBuilder.Build(data, "1.0"));
-    var invoice = EtaSerializer.FromJson(sent);
+    var invoice = EtaSerializer.FromJson<EtaDocument>(sent);
     var sold = invoice.InvoiceLines[0];
 
     var notes = Enumerable.Range(1, 3).Select(id =>
@@ -80,6 +81,55 @@ public class EtaDocumentTests
 
     var difference = sold.NetTotal - notes.Sum(note => note.NetAmount);
     difference.ShouldBeInRange(0, 0.02m);
+  }
+
+  [Theory]
+  [InlineData(33.33, 15, "EGP", 1)]
+  [InlineData(33.333, 0, "EGP", 1)]
+  [InlineData(1.075, 12.5, "KWD", 157.12346)]
+  [InlineData(100, 100, "EGP", 1)]
+  public void Receipts_AddUpAndReturnsNeverExceedTheSale(decimal price, decimal discount, string currency, decimal rate)
+  {
+    // Attributes hold no decimals, so these arrive with the noise of a double.
+    (price, rate) = (Round(price), Round(rate));
+    var data = CreateData(price, discount, currency, rate);
+    var sale = EtaReceiptBuilder.Build(
+      new SaleReceiptData(data.Invoice, "ORD-000001", data.Customer, data.Profile, data.ItemCodes),
+      new ReceiptHeader("INV-000001", DateTime.UtcNow, new ReceiptPosition("POS-1", 1, ""), null));
+    CheckAmounts(sale);
+    sale.Header.ExchangeRate.ShouldBe(currency == "EGP" ? null : rate);
+    sale.Header.PreviousUuid.ShouldBeEmpty();
+    sale.TotalAmount.ShouldBeInRange(data.Invoice.Total - 0.01m, data.Invoice.Total + 0.01m);
+
+    var customerReturn = new CustomerReturn(data.Invoice, [new(BookId.From(1), 1)], ReturnReason.Unsold, null,
+      DateTime.UtcNow);
+    customerReturn.Receive([new(BookId.From(1), 1, 0)], data.Invoice, DateTime.UtcNow).IsSuccess.ShouldBeTrue();
+    var returned = EtaReceiptBuilder.BuildReturn(
+      new ReturnReceiptData(customerReturn, sale.Header.Uuid, EtaSerializer.ToJson(sale)),
+      new ReceiptHeader("RET-000001", DateTime.UtcNow, new ReceiptPosition("POS-1", 2, sale.Header.Uuid), null));
+    CheckAmounts(returned);
+    returned.Header.ReferenceUuid.ShouldBe(sale.Header.Uuid);
+    returned.Header.Uuid.ShouldNotBe(sale.Header.Uuid);
+    returned.ItemData.Single().UnitPrice.ShouldBe(sale.ItemData[0].UnitPrice);
+    (returned.NetAmount * 3).ShouldBeInRange(0, sale.ItemData[0].NetSale + 0.02m);
+
+    static void CheckAmounts(EtaReceipt receipt)
+    {
+      foreach (var line in receipt.ItemData)
+      {
+        line.TotalSale.ShouldBe(Round(line.Quantity * line.UnitPrice));
+        var lineDiscount = line.CommercialDiscountData?.Single().Amount ?? 0;
+        lineDiscount.ShouldBeGreaterThanOrEqualTo(0);
+        line.NetSale.ShouldBe(line.TotalSale - lineDiscount);
+        var tax = line.TaxableItems!.Single();
+        tax.Amount.ShouldBe(Round(line.NetSale * tax.Rate / 100));
+        line.Total.ShouldBe(line.NetSale + tax.Amount);
+      }
+
+      receipt.NetAmount.ShouldBe(receipt.TotalSales - receipt.TotalCommercialDiscount);
+      receipt.TotalAmount.ShouldBe(receipt.NetAmount + receipt.TaxTotals.Single().Amount);
+      receipt.Header.Uuid.ShouldMatch("^[0-9a-f]{64}$");
+    }
   }
 
   [Fact]

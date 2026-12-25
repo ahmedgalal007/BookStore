@@ -114,6 +114,15 @@ else
                                                      Cancel="reason => Api.CancelCreditNoteAsync(customerReturn.Id, reason)"
                                                      OnChanged="ReloadAsync" />
                         }
+                        @if (customerReturn.NeedsReceipt || customerReturn.Receipt is not null)
+                        {
+                            <MudDivider Class="my-3" />
+                            <ElectronicDocumentPanel Title="@L["ReturnReceipt"]" Document="customerReturn.Receipt"
+                                                     CanSend="customerReturn.NeedsReceipt" NotSentText="@L["ReceiptNotSent"]"
+                                                     Send="() => Api.SendReturnReceiptAsync(customerReturn.Id)"
+                                                     Refresh="() => Api.RefreshReturnReceiptAsync(customerReturn.Id)"
+                                                     OnChanged="ReloadAsync" />
+                        }
                     </MudPaper>
                 }
             }
