@@ -6,6 +6,7 @@
 
 <div class="page-header">
     <MudText Typo="Typo.h5" HtmlTag="h1">@L["Invoices"]</MudText>
+    <MudCheckBox T="bool" Value="RefundDue" ValueChanged="FilterRefundDueAsync" Label="@L["RefundDue"]" Color="Color.Primary" />
     <StatusFilter Kind="Invoice" Statuses="Names.InvoiceStatuses" Value="@Status" ValueChanged="FilterAsync" />
 </div>
 
@@ -18,6 +19,7 @@
         <MudTh>@L["Status"]</MudTh>
         <MudTh>@L["Total"]</MudTh>
         <MudTh>@L["Balance"]</MudTh>
+        <MudTh>@L["RefundDue"]</MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="@L["Number"]"><MudLink Href="@($"/invoices/{context.Id}")" Class="ltr">@context.Number</MudLink></MudTd>
@@ -27,6 +29,7 @@
         <MudTd DataLabel="@L["Status"]"><StatusChip Kind="Invoice" Status="@context.Status" /></MudTd>
         <MudTd DataLabel="@L["Total"]"><span class="ltr">@Display.Money(context.Total, context.Currency)</span></MudTd>
         <MudTd DataLabel="@L["Balance"]"><span class="ltr">@Display.Money(context.Balance, context.Currency)</span></MudTd>
+        <MudTd DataLabel="@L["RefundDue"]"><span class="ltr">@(context.RefundDue > 0 ? Display.Money(context.RefundDue, context.Currency) : "")</span></MudTd>
     </RowTemplate>
     <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
     <PagerContent><TablePager /></PagerContent>
@@ -36,13 +39,25 @@
     private MudTable<InvoiceSummary> _table = null!;
 
     [SupplyParameterFromQuery] private string? Status { get; set; }
+    [SupplyParameterFromQuery] private bool RefundDue { get; set; }
 
     private Task<TableData<InvoiceSummary>> LoadAsync(TableState state, CancellationToken ct) =>
-        LoadTableAsync(state, (page, perPage) => Api.ListInvoicesAsync(Status, page, perPage, ct));
+        LoadTableAsync(state, (page, perPage) => Api.ListInvoicesAsync(Status, RefundDue, page, perPage, ct));
 
-    private async Task FilterAsync(string? status)
+    private Task FilterAsync(string? status)
     {
         Status = status;
+        return ShowFirstPageAsync();
+    }
+
+    private Task FilterRefundDueAsync(bool refundDue)
+    {
+        RefundDue = refundDue;
+        return ShowFirstPageAsync();
+    }
+
+    private async Task ShowFirstPageAsync()
+    {
         _table.NavigateTo(0);
         await _table.ReloadServerData();
     }

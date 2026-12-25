@@ -61,8 +61,19 @@
         {
             <dl class="totals">
                 <dt>@L["Invoice"]</dt><dd class="ltr">@order.InvoiceNumber</dd>
+                @if (order.CreditedAmount is > 0 and var credited)
+                {
+                    <dt>@L["ReturnedBooks"]</dt><dd class="ltr">-@Display.Money(credited, order.Currency)</dd>
+                }
                 <dt>@L["Paid"]</dt><dd class="ltr">@Display.Money(order.PaidAmount ?? 0, order.Currency)</dd>
-                <dt class="total">@L["ToPay"]</dt><dd class="total ltr">@Display.Money(order.Balance ?? 0, order.Currency)</dd>
+                @if (order.RefundDue is > 0 and var refund)
+                {
+                    <dt class="total">@L["RefundDue"]</dt><dd class="total ltr">@Display.Money(refund, order.Currency)</dd>
+                }
+                else
+                {
+                    <dt class="total">@L["ToPay"]</dt><dd class="total ltr">@Display.Money(order.Balance ?? 0, order.Currency)</dd>
+                }
             </dl>
         }
         <h2>@L["Address"]</h2>

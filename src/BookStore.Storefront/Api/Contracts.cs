@@ -27,8 +27,8 @@ public record OrderSummary(int Id, string Number, string Status, DateTime Create
 
 public record Order(int Id, string Number, string Status, DateTime CreatedAtUtc, string Currency,
   decimal DiscountPercent, decimal Subtotal, decimal ShippingFee, decimal Total, string ShippingAddress,
-  string? InvoiceNumber, decimal? PaidAmount, decimal? Balance, IReadOnlyList<OrderLine> Lines,
-  IReadOnlyList<Shipment> Shipments);
+  string? InvoiceNumber, decimal? PaidAmount, decimal? CreditedAmount, decimal? RefundDue, decimal? Balance,
+  IReadOnlyList<OrderLine> Lines, IReadOnlyList<Shipment> Shipments);
 
 public record OrderLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total);
 

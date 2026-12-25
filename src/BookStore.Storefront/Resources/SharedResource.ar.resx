@@ -390,4 +390,10 @@
   <data name="Error_currency.no_rate" xml:space="preserve">
     <value>هذه العملة غير متاحة الآن. اختر عملة أخرى.</value>
   </data>
+  <data name="ReturnedBooks" xml:space="preserve">
+    <value>كتب مُرتجعة</value>
+  </data>
+  <data name="RefundDue" xml:space="preserve">
+    <value>المبلغ الذي سنردّه لك</value>
+  </data>
 </root>

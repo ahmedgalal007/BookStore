@@ -12,7 +12,8 @@ public record InvoiceSummaryDto(
   string Currency,
   decimal Total,
   decimal PaidAmount,
-  decimal Balance);
+  decimal Balance,
+  decimal RefundDue);
 
 public record InvoiceDto(
   int Id,
@@ -29,7 +30,9 @@ public record InvoiceDto(
   decimal ShippingFee,
   decimal Total,
   decimal PaidAmount,
+  decimal CreditedAmount,
   decimal Balance,
+  decimal RefundDue,
   IReadOnlyList<InvoiceLineDto> Lines,
   IReadOnlyList<PaymentDto> Payments);
 

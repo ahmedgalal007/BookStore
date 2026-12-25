@@ -390,4 +390,10 @@
   <data name="Error_currency.no_rate" xml:space="preserve">
     <value>This currency is not available now. Choose another one.</value>
   </data>
+  <data name="ReturnedBooks" xml:space="preserve">
+    <value>Returned books</value>
+  </data>
+  <data name="RefundDue" xml:space="preserve">
+    <value>We will refund</value>
+  </data>
 </root>

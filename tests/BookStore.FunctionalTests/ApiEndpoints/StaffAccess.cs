@@ -61,14 +61,14 @@ public abstract class StaffAccess(DatabaseFixture fixture) : IAsyncLifetime
   [Theory]
   [InlineData("Manager", "/Orders /Invoices /Sales/Report", "/Books /Customers /Orders /Invoices/1/Payments", "/Staff")]
   [InlineData("CatalogEditor", "/Orders /Books", "/Books /Publishers", "/Invoices /Sales/Report /Staff")]
-  [InlineData("Sales", "/Orders /Invoices", "/Customers /Orders", "/Sales/Report /Staff")]
-  [InlineData("Warehouse", "/Orders /Shipments", "/Books/1/StockAdjustments /Shipments/1/Ship", "/Invoices /Sales/Report /Staff")]
+  [InlineData("Sales", "/Orders /Invoices /Returns", "/Customers /Orders /Orders/1/Returns", "/Sales/Report /Staff")]
+  [InlineData("Warehouse", "/Orders /Shipments /Returns", "/Books/1/StockAdjustments /Shipments/1/Ship /Returns/1/Receive", "/Invoices /Sales/Report /Staff")]
   [InlineData("Accountant", "/Orders /Invoices /Sales/Report", "/Invoices/1/Payments /Invoices/1/Refunds", "/Staff")]
   public async Task EachRoleReachesOnlyItsOwnWork(string role, string canRead, string canPost, string cannotRead)
   {
     using var client = await CreateSignedInAsync(role);
     string[] posts = ["/Books", "/Publishers", "/Books/1/StockAdjustments", "/Customers", "/Orders",
-      "/Shipments/1/Ship", "/Invoices/1/Payments", "/Invoices/1/Refunds", "/Staff"];
+      "/Shipments/1/Ship", "/Orders/1/Returns", "/Returns/1/Receive", "/Invoices/1/Payments", "/Invoices/1/Refunds", "/Staff"];
 
     foreach (var url in canRead.Split(' '))
       (await client.GetAsync(WithDates(url), _ct)).StatusCode.ShouldBe(HttpStatusCode.OK, url);

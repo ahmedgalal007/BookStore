@@ -42,7 +42,7 @@ public abstract class ShopFlow(DatabaseFixture fixture) : IAsyncLifetime
   }
 
   [Fact]
-  public async Task ACustomerOrdersAndFollowsTheOrderUntilItIsPaid()
+  public async Task ACustomerOrdersAndFollowsTheOrderUntilItIsPaidAndReturned()
   {
     var bookId = await CreateBookAsync(100, stock: 5);
     var (customer, email) = await RegisterAsync();
@@ -78,6 +78,17 @@ public abstract class ShopFlow(DatabaseFixture fixture) : IAsyncLifetime
     order.Shipments.Single().Lines.Single().Quantity.ShouldBe(2);
     (await GetAsync<BookStore.UseCases.PagedResult<ShopOrderSummaryDto>>(customer, "/Shop/Orders")).Items.Single().Total.ShouldBe(250);
     (await ErrorAsync(await customer.PostAsync($"/Shop/Orders/{orderId}/Cancel", null, _ct))).ShouldBe("order.wrong_status");
+
+    // Both books come back after 200 was paid. Only the shipping of 50 is still owed.
+    (await _admin.PostAsync($"/Shipments/{shipmentId}/Deliver", null, _ct)).EnsureSuccessStatusCode();
+    var returnId = await CreateAsync($"/Orders/{orderId}/Returns",
+      new { reason = "ChangedMind", items = new[] { new { bookId, quantity = 2 } } });
+    (await _admin.PostAsJsonAsync($"/Returns/{returnId}/Receive",
+      new { items = new[] { new { bookId, restocked = 2, damaged = 0 } } }, _ct)).EnsureSuccessStatusCode();
+    order = await GetAsync<ShopOrderDto>(customer, $"/Shop/Orders/{orderId}");
+    order.CreditedAmount.ShouldBe(200);
+    order.RefundDue.ShouldBe(150);
+    order.Balance.ShouldBe(0);
   }
 
   [Fact]

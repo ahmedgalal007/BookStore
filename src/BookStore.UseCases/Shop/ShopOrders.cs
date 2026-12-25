@@ -11,6 +11,8 @@ public record ShopOrderSummaryDto(int Id, string Number, string Status, DateTime
   decimal Total);
 
 /// <summary>An order as its customer sees it. Notes are left out, because staff can write them too.</summary>
+/// <param name="CreditedAmount">The value of the books that the customer returned.</param>
+/// <param name="RefundDue">What the customer gets back, because they returned books after paying.</param>
 /// <param name="Balance">What is still to be paid. Null until staff confirm the order, which issues the invoice.</param>
 public record ShopOrderDto(
   int Id,
@@ -25,6 +27,8 @@ public record ShopOrderDto(
   string ShippingAddress,
   string? InvoiceNumber,
   decimal? PaidAmount,
+  decimal? CreditedAmount,
+  decimal? RefundDue,
   decimal? Balance,
   IReadOnlyList<ShopOrderLineDto> Lines,
   IReadOnlyList<ShopShipmentDto> Shipments);
@@ -68,7 +72,7 @@ public class GetShopOrderHandler(IOrderQueryService orders, IInvoiceQueryService
 
     return new ShopOrderDto(order.Id, order.Number, order.Status, order.CreatedAtUtc, order.Currency,
       order.DiscountPercent, order.Subtotal, order.ShippingFee, order.Total, order.ShippingAddress,
-      invoice?.Number, invoice?.PaidAmount, invoice?.Balance,
+      invoice?.Number, invoice?.PaidAmount, invoice?.CreditedAmount, invoice?.RefundDue, invoice?.Balance,
       order.Lines.Select(l => new ShopOrderLineDto(l.BookId, l.Title, l.UnitPrice, l.Quantity, l.Total)).ToList(),
       order.Shipments.Select(s => new ShopShipmentDto(s.Number, s.Status, s.Carrier, s.TrackingNumber,
         s.ShippedAtUtc, s.DeliveredAtUtc,

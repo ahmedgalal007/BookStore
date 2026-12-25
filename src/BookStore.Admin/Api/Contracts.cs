@@ -25,12 +25,13 @@ public record OrderSummary(int Id, string Number, int CustomerId, string Custome
 public record Order(int Id, string Number, int CustomerId, string CustomerName, string? CustomerPhone, string Status,
   DateTime CreatedAtUtc, string Currency, decimal ExchangeRate, decimal DiscountPercent, decimal Subtotal,
   decimal ShippingFee, decimal Total, string ShippingAddress, string? Notes, int? InvoiceId, IReadOnlyList<OrderLine> Lines,
-  IReadOnlyList<Shipment> Shipments);
+  IReadOnlyList<Shipment> Shipments, IReadOnlyList<CustomerReturn> Returns);
 
 public record OrderLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,
-  int AllocatedQuantity, int ShippedQuantity, int DeliveredQuantity)
+  int AllocatedQuantity, int ShippedQuantity, int DeliveredQuantity, int QuantityInReturns)
 {
   public int QuantityToShip => Quantity - AllocatedQuantity;
+  public int QuantityToReturn => DeliveredQuantity - QuantityInReturns;
 }
 
 public record Shipment(int Id, string Number, int OrderId, string OrderNumber, string CustomerName,
@@ -39,21 +40,29 @@ public record Shipment(int Id, string Number, int OrderId, string OrderNumber, s
 
 public record ShipmentLine(int BookId, string Title, int Quantity);
 
+public record CustomerReturn(int Id, string Number, int OrderId, string OrderNumber, int InvoiceId, string CustomerName,
+  string Status, string Reason, string? Notes, DateTime CreatedAtUtc, DateTime? ReceivedAtUtc, string Currency,
+  decimal Credit, IReadOnlyList<ReturnLine> Lines);
+
+public record ReturnLine(int BookId, string Title, int Quantity, int RestockedQuantity, int DamagedQuantity,
+  decimal Credit);
+
 public record InvoiceSummary(int Id, string Number, int OrderId, string OrderNumber, int CustomerId,
   string CustomerName, string Status, DateTime IssuedAtUtc, string Currency, decimal Total, decimal PaidAmount,
-  decimal Balance);
+  decimal Balance, decimal RefundDue);
 
 public record Invoice(int Id, string Number, int OrderId, string OrderNumber, int CustomerId, string CustomerName,
   string Status, DateTime IssuedAtUtc, string Currency, decimal ExchangeRate, decimal DiscountPercent,
-  decimal ShippingFee, decimal Total, decimal PaidAmount, decimal Balance, IReadOnlyList<InvoiceLine> Lines,
-  IReadOnlyList<Payment> Payments);
+  decimal ShippingFee, decimal Total, decimal PaidAmount, decimal CreditedAmount, decimal Balance,
+  decimal RefundDue, IReadOnlyList<InvoiceLine> Lines, IReadOnlyList<Payment> Payments);
 
 public record InvoiceLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total);
 
 public record Payment(decimal Amount, string Method, string? Reference, DateTime PaidAtUtc);
 
 public record SalesReport(string Currency, int InvoiceCount, int CopiesSold, decimal Invoiced, decimal Collected,
-  decimal Outstanding, IReadOnlyList<SalesRow> ByPublisher, IReadOnlyList<SalesRow> TopBooks);
+  decimal Outstanding, int CopiesReturned, decimal Returned, decimal RefundsDue, IReadOnlyList<SalesRow> ByPublisher,
+  IReadOnlyList<SalesRow> TopBooks);
 
 public record SalesRow(int Id, string Name, int Copies, decimal Amount);
 
@@ -63,6 +72,10 @@ public record NewOrder(int CustomerId, string Currency, decimal ShippingFee, str
   decimal? DiscountPercent, string? Notes, IReadOnlyList<BookQuantity> Items);
 
 public record PaymentInput(decimal Amount, string Method, string? Reference);
+
+public record NewReturn(IReadOnlyList<BookQuantity> Items, string Reason, string? Notes);
+
+public record ReceivedCopies(int BookId, int Restocked, int Damaged);
 
 public record ShipmentDispatch(string Carrier, string? TrackingNumber);
 
@@ -115,5 +128,7 @@ public static class Names
   public static readonly string[] OrderStatuses =
     ["Pending", "Confirmed", "PartiallyShipped", "Shipped", "Delivered", "Cancelled"];
   public static readonly string[] ShipmentStatuses = ["Preparing", "Shipped", "Delivered", "Cancelled"];
+  public static readonly string[] ReturnStatuses = ["Requested", "Received", "Cancelled"];
+  public static readonly string[] ReturnReasons = ["Unsold", "Damaged", "WrongBook", "ChangedMind", "Other"];
   public static readonly string[] InvoiceStatuses = ["Unpaid", "PartiallyPaid", "Paid", "Void"];
 }

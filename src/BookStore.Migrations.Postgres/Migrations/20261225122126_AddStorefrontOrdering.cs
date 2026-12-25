@@ -1,12 +1,13 @@
 using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace BookStore.Migrations.SqlServer.Migrations;
+namespace BookStore.Migrations.Postgres.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225114502_AddStorefrontOrdering : Migration
+public partial class _20261225122126_AddStorefrontOrdering : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -14,23 +15,23 @@ public partial class _20261225114502_AddStorefrontOrdering : Migration
         migrationBuilder.AddColumn<Guid>(
             name: "CheckoutId",
             table: "Orders",
-            type: "uniqueidentifier",
+            type: "uuid",
             nullable: true);
 
         migrationBuilder.CreateTable(
             name: "CustomerAccounts",
             columns: table => new
             {
-                Id = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                CustomerId = table.Column<int>(type: "int", nullable: false),
-                NormalizedEmail = table.Column<string>(type: "nvarchar(254)", maxLength: 254, nullable: false),
-                Email = table.Column<string>(type: "nvarchar(254)", maxLength: 254, nullable: false),
-                PasswordHash = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                FailedSignIns = table.Column<int>(type: "int", nullable: false),
-                LockedUntilUtc = table.Column<DateTime>(type: "datetime2", nullable: true),
-                ResetTokenHash = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
-                ResetTokenCreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: true)
+                Id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                CustomerId = table.Column<int>(type: "integer", nullable: false),
+                NormalizedEmail = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: false),
+                Email = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: false),
+                PasswordHash = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                FailedSignIns = table.Column<int>(type: "integer", nullable: false),
+                LockedUntilUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                ResetTokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
+                ResetTokenCreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
             },
             constraints: table =>
             {
@@ -47,12 +48,12 @@ public partial class _20261225114502_AddStorefrontOrdering : Migration
             name: "CustomerSessions",
             columns: table => new
             {
-                Id = table.Column<int>(type: "int", nullable: false)
-                    .Annotation("SqlServer:Identity", "1, 1"),
-                TokenHash = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                AccountId = table.Column<int>(type: "int", nullable: false),
-                CreatedAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false),
-                ExpiresAtUtc = table.Column<DateTime>(type: "datetime2", nullable: false)
+                Id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                TokenHash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                AccountId = table.Column<int>(type: "integer", nullable: false),
+                CreatedAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                ExpiresAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>
             {
@@ -69,8 +70,7 @@ public partial class _20261225114502_AddStorefrontOrdering : Migration
             name: "IX_Orders_CustomerId_CheckoutId",
             table: "Orders",
             columns: new[] { "CustomerId", "CheckoutId" },
-            unique: true,
-            filter: "[CheckoutId] IS NOT NULL");
+            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_CustomerAccounts_CustomerId",
@@ -88,8 +88,7 @@ public partial class _20261225114502_AddStorefrontOrdering : Migration
             name: "IX_CustomerAccounts_ResetTokenHash",
             table: "CustomerAccounts",
             column: "ResetTokenHash",
-            unique: true,
-            filter: "[ResetTokenHash] IS NOT NULL");
+            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_CustomerSessions_AccountId",

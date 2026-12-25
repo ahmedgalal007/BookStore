@@ -17,6 +17,9 @@
         <MudItem xs="6" md="3"><StatCard Label="@L["Collected"]" Value="@Display.Money(_report.Collected, _report.Currency)" /></MudItem>
         <MudItem xs="6" md="3"><StatCard Label="@L["Outstanding"]" Value="@Display.Money(_report.Outstanding, _report.Currency)" /></MudItem>
         <MudItem xs="6" md="3"><StatCard Label="@L["CopiesSold"]" Value="@Display.Number(_report.CopiesSold)" /></MudItem>
+        <MudItem xs="6" md="3"><StatCard Label="@L["Returned"]" Value="@Display.Money(_report.Returned, _report.Currency)" Href="/returns?status=Received" /></MudItem>
+        <MudItem xs="6" md="3"><StatCard Label="@L["CopiesReturned"]" Value="@Display.Number(_report.CopiesReturned)" /></MudItem>
+        <MudItem xs="6" md="3"><StatCard Label="@L["RefundsDue"]" Value="@Display.Money(_report.RefundsDue, _report.Currency)" Href="/invoices?refundDue=true" /></MudItem>
         <MudItem xs="12" md="6"><SalesTable Title="@L["SalesByPublisher"]" NameLabel="@L["Publisher"]" Rows="_report.ByPublisher" Currency="@_report.Currency" /></MudItem>
         <MudItem xs="12" md="6"><SalesTable Title="@L["TopBooks"]" NameLabel="@L["Book"]" Rows="_report.TopBooks" Currency="@_report.Currency" /></MudItem>
     </MudGrid>
