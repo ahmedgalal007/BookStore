@@ -43,15 +43,18 @@ Without Docker, `dotnet run --project src/BookStore.Web` runs the API alone on a
 
 Admin and Storefront call the API over HTTP and never use the database directly.
 
-## Orders, sales and shipping
+## Orders, sales, shipping and returns
 
 1. An **order** starts as Pending. It copies the book prices, the customer's discount and the exchange rate, so later changes don't affect it.
 2. **Confirming** it takes the copies out of the stock and issues the **invoice**, in one transaction.
 3. **Shipments** carry all or part of the order: Preparing, Shipped, Delivered. The order's status follows them.
 4. **Payments** and refunds are recorded on the invoice, in its currency.
 5. An order can be **cancelled** until something is in a shipment. The stock is returned and the invoice becomes void.
+6. Books can be **returned** after delivery. A return starts as Requested and reserves the copies, so nobody can return them twice. When the books arrive, count the good and the damaged copies. Both are credited on the invoice at the price they were sold for, but only the good ones go back to the stock. Copies that didn't come back, or that you don't accept, stay with the customer.
 
-Amounts are in EGP by default. To sell in another currency, set its rate under Exchange rates first. The sales report converts everything to EGP at each order's own rate.
+A return lowers what the customer owes. If they had already paid, the invoice shows the amount to refund until the refund is recorded on it. The invoice's total and lines stay as issued: the received return (`CustomerReturn`) is the record of the credit. Shipping fees aren't credited, and there is no time limit on returns.
+
+Amounts are in EGP by default. To sell in another currency, set its rate under Exchange rates first. The sales report converts everything to EGP at each order's own rate. Its tables subtract the books that were returned in the period.
 
 The API answers a broken business rule with a 400 problem that has a `code`, such as `book.insufficient_stock`, and answers 409 with the code `concurrency` when two people change the same record at once. Admin translates the codes with the `Error_` texts in its resources.
 
@@ -64,21 +67,21 @@ Confirming an order also saves each publisher's share of it, in EGP at the order
 - **Terms** are set per publisher: a percentage, whether it is taken from the sale price (after the customer's discount) or the cover price (before it), and the days from the invoice until it is due. A new publisher starts with 60% of the sale price after 30 days. New terms apply only to orders confirmed later.
 - The share is owed from the invoice on, whether or not the customer has paid. Shipping fees are not shared, and a cancelled order is not owed.
 - **Payouts** are records of money already paid; nothing is sent to a bank. A payout can't be more than what is owed. One recorded by mistake can be cancelled, and stays on the statement.
-- Returned copies take their share back through `PublisherEarning.Return`. If the publisher was already paid for them, the balance goes below zero and later sales make up for it.
+- Receiving a return takes back the publisher's share of its copies, damaged ones too. If the publisher was already paid for them, the balance goes below zero and later sales make up for it.
 
 ## Staff accounts and roles
 
 Admin and the API need a staff account. In Development, sign in to Admin as `admin@bookstore.local` with the password `first-sign-in`, and choose your own password. Then add the others on the Staff page. Each gets a temporary password that they must replace when they first sign in.
 
-A person can have several roles. Everyone can read the catalogue, customers, orders, shipments and exchange rates.
+A person can have several roles. Everyone can read the catalogue, customers, orders, shipments, returns and exchange rates.
 
 | Role | Can also |
 | --- | --- |
 | Administrator | Do everything, and manage staff accounts |
 | Manager | Do everything except manage staff accounts |
 | CatalogEditor | Change books, publishers and series |
-| Sales | Change customers and orders, see invoices |
-| Warehouse | Adjust stock, prepare and send shipments |
+| Sales | Change customers and orders, open and cancel returns, see invoices |
+| Warehouse | Adjust stock, prepare and send shipments, receive returns |
 | Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, set publishers' terms and record payouts |
 
 - To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.

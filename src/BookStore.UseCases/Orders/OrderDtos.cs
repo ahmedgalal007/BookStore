@@ -1,3 +1,4 @@
+using BookStore.UseCases.Returns;
 using BookStore.UseCases.Shipments;
 
 namespace BookStore.UseCases.Orders;
@@ -29,7 +30,8 @@ public record OrderDto(
   string? Notes,
   int? InvoiceId,
   IReadOnlyList<OrderLineDto> Lines,
-  IReadOnlyList<ShipmentDto> Shipments);
+  IReadOnlyList<ShipmentDto> Shipments,
+  IReadOnlyList<ReturnDto> Returns);
 
 public record OrderLineDto(
   int BookId,
@@ -39,4 +41,5 @@ public record OrderLineDto(
   decimal Total,
   int AllocatedQuantity,
   int ShippedQuantity,
-  int DeliveredQuantity);
+  int DeliveredQuantity,
+  int QuantityInReturns);

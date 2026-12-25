@@ -10,6 +10,7 @@ using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
 using BookStore.UseCases.Payouts;
 using BookStore.UseCases.Publishers;
+using BookStore.UseCases.Returns;
 using BookStore.UseCases.Sales;
 using BookStore.UseCases.Shipments;
 using BookStore.UseCases.Staff;
@@ -45,6 +46,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped<ICustomerQueryService, CustomerQueryService>()
            .AddScoped<IOrderQueryService, OrderQueryService>()
            .AddScoped<IShipmentQueryService, ShipmentQueryService>()
+           .AddScoped<IReturnQueryService, ReturnQueryService>()
            .AddScoped<IInvoiceQueryService, InvoiceQueryService>()
            .AddScoped<ISalesReportQueryService, SalesReportQueryService>()
            .AddScoped<IPayoutQueryService, PayoutQueryService>()

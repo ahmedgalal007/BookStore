@@ -334,7 +334,7 @@
     <value>الكتب الأكثر مبيعًا</value>
   </data>
   <data name="SalesNote" xml:space="preserve">
-    <value>المبالغ بالجنيه المصري حسب سعر الصرف في كل طلب. لا تشمل الجداول رسوم الشحن. المبلغ المستحق يشمل كل الفواتير وليس هذه الفترة فقط.</value>
+    <value>المبالغ بالجنيه المصري حسب سعر الصرف في كل طلب. لا تشمل الجداول رسوم الشحن، وتُخصم منها الكتب المرتجعة خلال الفترة. المبلغ المستحق يشمل كل الفواتير وليس هذه الفترة فقط.</value>
   </data>
   <data name="Payouts" xml:space="preserve">
     <value>مستحقات الناشرين</value>
@@ -398,9 +398,6 @@
   </data>
   <data name="PaymentDays" xml:space="preserve">
     <value>أيام الاستحقاق بعد الفاتورة</value>
-  </data>
-  <data name="CopiesReturned" xml:space="preserve">
-    <value>النسخ المرتجعة</value>
   </data>
   <data name="OpeningBalance" xml:space="preserve">
     <value>الرصيد أول الفترة</value>
@@ -815,5 +812,104 @@
   </data>
   <data name="Error_staff.own_access" xml:space="preserve">
     <value>لا يمكنك إيقاف حسابك أو إزالة دور مدير النظام عن نفسك.</value>
+  </data>
+  <data name="Returns" xml:space="preserve">
+    <value>المرتجعات</value>
+  </data>
+  <data name="OpenReturn" xml:space="preserve">
+    <value>تسجيل مرتجع</value>
+  </data>
+  <data name="ReceiveReturn" xml:space="preserve">
+    <value>استلام المرتجع</value>
+  </data>
+  <data name="CancelReturn" xml:space="preserve">
+    <value>إلغاء المرتجع</value>
+  </data>
+  <data name="CopiesToReturn" xml:space="preserve">
+    <value>نسخ مُسلّمة يمكن إرجاعها: {0}</value>
+  </data>
+  <data name="ReturnReason" xml:space="preserve">
+    <value>سبب الإرجاع</value>
+  </data>
+  <data name="ReturnReason_Unsold" xml:space="preserve">
+    <value>نسخ لم تُبع</value>
+  </data>
+  <data name="ReturnReason_Damaged" xml:space="preserve">
+    <value>تالف</value>
+  </data>
+  <data name="ReturnReason_WrongBook" xml:space="preserve">
+    <value>إرسال كتاب خاطئ</value>
+  </data>
+  <data name="ReturnReason_ChangedMind" xml:space="preserve">
+    <value>تراجع العميل عن الشراء</value>
+  </data>
+  <data name="ReturnReason_Other" xml:space="preserve">
+    <value>سبب آخر</value>
+  </data>
+  <data name="ReceiveReturnText" xml:space="preserve">
+    <value>سجّل ما وصل فعلًا. تُخصم قيمة النسخ السليمة والتالفة من حساب العميل، لكن السليمة فقط تعود إلى المخزون. لا تسجّل النسخ التي لم تصل أو التي ترفضها.</value>
+  </data>
+  <data name="ReturnRestocked" xml:space="preserve">
+    <value>نسخ سليمة</value>
+  </data>
+  <data name="ReturnDamaged" xml:space="preserve">
+    <value>نسخ تالفة</value>
+  </data>
+  <data name="ReturnLineResult" xml:space="preserve">
+    <value>سليمة: {0}، تالفة: {1}</value>
+  </data>
+  <data name="Credit" xml:space="preserve">
+    <value>قيمة المرتجع</value>
+  </data>
+  <data name="Returned" xml:space="preserve">
+    <value>قيمة المرتجعات</value>
+  </data>
+  <data name="CopiesReturned" xml:space="preserve">
+    <value>النسخ المرتجعة</value>
+  </data>
+  <data name="RefundDue" xml:space="preserve">
+    <value>مستحق للعميل</value>
+  </data>
+  <data name="RefundsDue" xml:space="preserve">
+    <value>المستحق رده للعملاء</value>
+  </data>
+  <data name="ReturnsToReceive" xml:space="preserve">
+    <value>مرتجعات تنتظر الاستلام</value>
+  </data>
+  <data name="CancelReturnQuestion" xml:space="preserve">
+    <value>ستبقى الكتب لدى العميل، ويمكنه إرجاعها لاحقًا.</value>
+  </data>
+  <data name="ReturnOpened" xml:space="preserve">
+    <value>تم تسجيل المرتجع. استلمه عند وصول الكتب.</value>
+  </data>
+  <data name="ReturnReceived" xml:space="preserve">
+    <value>تم استلام المرتجع وخصم قيمته من الفاتورة</value>
+  </data>
+  <data name="ReturnCancelled" xml:space="preserve">
+    <value>تم إلغاء المرتجع</value>
+  </data>
+  <data name="ReturnStatus_Requested" xml:space="preserve">
+    <value>في انتظار الكتب</value>
+  </data>
+  <data name="ReturnStatus_Received" xml:space="preserve">
+    <value>تم الاستلام</value>
+  </data>
+  <data name="ReturnStatus_Cancelled" xml:space="preserve">
+    <value>ملغي</value>
+  </data>
+  <data name="Error_return.empty" xml:space="preserve">
+    <value>اختر نسخة واحدة على الأقل للإرجاع.</value>
+  </data>
+  <data name="Error_return.not_delivered" xml:space="preserve">
+    <value>عدد النسخ أكبر من النسخ المُسلّمة التي لم تُرجع بعد.</value>
+  </data>
+  <data name="Error_return.too_many_copies" xml:space="preserve">
+    <value>عدد النسخ أكبر من الموجود في المرتجع.</value>
+  </data>
+  <data name="Error_return.nothing_received" xml:space="preserve">
+    <value>إذا لم تصل أي نسخة، ألغِ المرتجع بدلًا من استلامه.</value>
+  </data>
+  <data name="Error_return.wrong_status" xml:space="preserve">
+    <value>حالة المرتجع لم تعد تسمح بهذا الإجراء.</value>
   </data>
 </root>

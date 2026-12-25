@@ -3,7 +3,7 @@ using BookStore.Core.InvoiceAggregate;
 
 namespace BookStore.UseCases.Invoices;
 
-public record ListInvoicesQuery(InvoiceStatus? Status, CustomerId? CustomerId, int Page, int PerPage)
+public record ListInvoicesQuery(InvoiceStatus? Status, CustomerId? CustomerId, bool OnlyRefundDue, int Page, int PerPage)
   : IQuery<Result<PagedResult<InvoiceSummaryDto>>>;
 
 public class ListInvoicesHandler(IInvoiceQueryService queries)
@@ -11,5 +11,5 @@ public class ListInvoicesHandler(IInvoiceQueryService queries)
 {
   public async ValueTask<Result<PagedResult<InvoiceSummaryDto>>> Handle(ListInvoicesQuery query,
     CancellationToken ct) =>
-    await queries.ListAsync(query.Status, query.CustomerId, query.Page, query.PerPage, ct);
+    await queries.ListAsync(query.Status, query.CustomerId, query.OnlyRefundDue, query.Page, query.PerPage, ct);
 }

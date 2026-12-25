@@ -1,14 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using BookStore.Core.BookAggregate;
-using BookStore.Core.InvoiceAggregate;
-using BookStore.Core.PayoutAggregate;
-using BookStore.Infrastructure.Data;
 using BookStore.UseCases;
 using BookStore.UseCases.Payouts;
 using BookStore.Web.Extensions;
-using Microsoft.EntityFrameworkCore;
 
 namespace BookStore.FunctionalTests.ApiEndpoints;
 
@@ -77,7 +72,7 @@ public abstract class PublisherPayouts(DatabaseFixture fixture) : IAsyncLifetime
   public async Task ACancelledOrderIsNotOwed()
   {
     var publisherId = await CreateAsync("/Publishers", new { name = "ناشر" });
-    var (orderId, _) = await ConfirmOrderAsync((await CreateBookAsync(publisherId, 100), 1));
+    var orderId = await ConfirmOrderAsync((await CreateBookAsync(publisherId, 100), 1));
     (await GetStatementAsync(publisherId, Today, Today)).Publisher.Balance.ShouldBe(45);
 
     await SendAsync($"/Orders/{orderId}/Cancel");
@@ -93,17 +88,18 @@ public abstract class PublisherPayouts(DatabaseFixture fixture) : IAsyncLifetime
     var publisherId = await CreateAsync("/Publishers", new { name = "ناشر" });
     await SetTermsAsync(publisherId, 60, "SalePrice", 0);
     var bookId = await CreateBookAsync(publisherId, 100);
-    var (_, invoiceId) = await ConfirmOrderAsync((bookId, 3));
+    var orderId = await ConfirmOrderAsync((bookId, 3));
     await CreateAsync($"/Publishers/{publisherId}/Payouts", PayoutOf(135));
 
-    using (var scope = fixture.Factory.Services.CreateScope())
-    {
-      var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-      var sale = await db.PublisherEarnings.SingleAsync(
-        e => e.InvoiceId == InvoiceId.From(invoiceId) && e.BookId == BookId.From(bookId), _ct);
-      db.PublisherEarnings.Add(sale.Return(1, DateTime.UtcNow));
-      await db.SaveChangesAsync(_ct);
-    }
+    var shipmentId = await CreateAsync($"/Orders/{orderId}/Shipments", new { });
+    await SendAsync($"/Shipments/{shipmentId}/Ship", new { carrier = "البريد المصري" });
+    await SendAsync($"/Shipments/{shipmentId}/Deliver");
+    var returnId = await CreateAsync($"/Orders/{orderId}/Returns",
+      new { reason = "Damaged", items = new[] { new { bookId, quantity = 2 } } });
+    (await GetStatementAsync(publisherId, Today, Today)).Returned.ShouldBe(0);
+
+    // One of the two copies comes back, too damaged to sell again.
+    await SendAsync($"/Returns/{returnId}/Receive", new { items = new[] { new { bookId, restocked = 0, damaged = 1 } } });
 
     var statement = await GetStatementAsync(publisherId, Today, Today);
     (statement.Sold, statement.Returned, statement.ClosingBalance).ShouldBe((135, 45, -45));
@@ -153,13 +149,14 @@ public abstract class PublisherPayouts(DatabaseFixture fixture) : IAsyncLifetime
     CreateAsync("/Books", new { title = "كتاب تجريبي", publisherId, price, stockQuantity = 10 });
 
   /// <summary>Confirms an order from a customer with a discount of 25%.</summary>
-  private async Task<(int OrderId, int InvoiceId)> ConfirmOrderAsync(params (int BookId, int Quantity)[] items)
+  private async Task<int> ConfirmOrderAsync(params (int BookId, int Quantity)[] items)
   {
     var customerId = await CreateAsync("/Customers",
       new { name = "مكتبة", type = "Bookstore", address = "القاهرة", discountPercent = 25 });
     var orderId = await CreateAsync("/Orders",
       new { customerId, currency = "EGP", items = items.Select(i => new { bookId = i.BookId, quantity = i.Quantity }) });
-    return (orderId, await CreateAsync($"/Orders/{orderId}/Confirm"));
+    await CreateAsync($"/Orders/{orderId}/Confirm");
+    return orderId;
   }
 
   private Task<PublisherStatementDto> GetStatementAsync(int publisherId, DateOnly from, DateOnly to) =>
@@ -177,9 +174,9 @@ public abstract class PublisherPayouts(DatabaseFixture fixture) : IAsyncLifetime
     return (await response.Content.ReadFromJsonAsync<CreatedResponse>(_ct))!.Id;
   }
 
-  private async Task SendAsync(string url)
+  private async Task SendAsync(string url, object? body = null)
   {
-    var response = await PostAsync(url, null);
+    var response = await PostAsync(url, body);
     response.StatusCode.ShouldBe(HttpStatusCode.NoContent, await response.Content.ReadAsStringAsync(_ct));
   }
 

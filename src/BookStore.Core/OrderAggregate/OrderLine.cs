@@ -18,7 +18,11 @@ public class OrderLine
   public int ShippedQuantity { get; private set; }
   public int DeliveredQuantity { get; private set; }
 
+  /// <summary>Delivered copies that are in a return, whether or not they have come back.</summary>
+  public int QuantityInReturns { get; private set; }
+
   public int QuantityToAllocate => Quantity - AllocatedQuantity;
+  public int QuantityToReturn => DeliveredQuantity - QuantityInReturns;
 
   private OrderLine() { }
 
@@ -35,4 +39,6 @@ public class OrderLine
   internal void Release(int quantity) => AllocatedQuantity -= quantity;
   internal void Ship(int quantity) => ShippedQuantity += quantity;
   internal void Deliver(int quantity) => DeliveredQuantity += quantity;
+  internal void PutInReturn(int quantity) => QuantityInReturns += quantity;
+  internal void TakeOutOfReturn(int quantity) => QuantityInReturns -= quantity;
 }

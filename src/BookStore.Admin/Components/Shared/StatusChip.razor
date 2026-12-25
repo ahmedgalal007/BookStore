@@ -3,14 +3,14 @@
 <MudChip T="string" Size="Size.Small" Color="ChipColor" Variant="Variant.Outlined" Class="ma-0">@L[$"{Kind}Status_{Status}"]</MudChip>
 
 @code {
-    /// <summary>Order, Shipment, Invoice or Payout.</summary>
+    /// <summary>Order, Shipment, Return, Invoice or Payout.</summary>
     [Parameter, EditorRequired] public string Kind { get; set; } = "";
     [Parameter, EditorRequired] public string Status { get; set; } = "";
 
     private Color ChipColor => Status switch
     {
-        "Pending" or "Unpaid" or "Preparing" => Color.Warning,
-        "Delivered" or "Paid" => Color.Success,
+        "Pending" or "Unpaid" or "Preparing" or "Requested" => Color.Warning,
+        "Delivered" or "Paid" or "Received" => Color.Success,
         "Cancelled" or "Void" => Color.Default,
         _ => Color.Info
     };

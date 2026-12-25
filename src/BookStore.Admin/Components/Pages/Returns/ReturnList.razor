@@ -1,0 +1,60 @@
+@page "/returns"
+@attribute [Authorize(Policy = Permission.StoreView)]
+@inherits StorePage
+
+<PageTitle>@L["Returns"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Returns"]</MudText>
+    <StatusFilter Kind="Return" Statuses="Names.ReturnStatuses" Value="@Status" ValueChanged="FilterAsync" />
+</div>
+
+<MudTable @ref="_table" T="CustomerReturn" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Number"]</MudTh>
+        <MudTh>@L["Order"]</MudTh>
+        <MudTh>@L["Customer"]</MudTh>
+        <MudTh>@L["Books"]</MudTh>
+        <MudTh>@L["ReturnReason"]</MudTh>
+        <MudTh>@L["Status"]</MudTh>
+        <MudTh>@L["Credit"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Number"]">
+            <div><span class="ltr">@context.Number</span><MudText Typo="Typo.caption" Class="d-block ltr">@Display.Time(context.CreatedAtUtc)</MudText></div>
+        </MudTd>
+        <MudTd DataLabel="@L["Order"]"><MudLink Href="@($"/orders/{context.OrderId}")" Class="ltr">@context.OrderNumber</MudLink></MudTd>
+        <MudTd DataLabel="@L["Customer"]"><bdi>@context.CustomerName</bdi></MudTd>
+        <MudTd DataLabel="@L["Books"]"><div><ReturnLines Return="context" /></div></MudTd>
+        <MudTd DataLabel="@L["ReturnReason"]">
+            <div>@L[$"ReturnReason_{context.Reason}"]<MudText Typo="Typo.caption" Class="d-block"><bdi>@context.Notes</bdi></MudText></div>
+        </MudTd>
+        <MudTd DataLabel="@L["Status"]"><StatusChip Kind="Return" Status="@context.Status" /></MudTd>
+        <MudTd DataLabel="@L["Credit"]">
+            @if (context.Status == "Received")
+            {
+                <span class="ltr">@Display.Money(context.Credit, context.Currency)</span>
+            }
+        </MudTd>
+        <MudTd><ReturnActions Return="context" OnChanged="() => _table.ReloadServerData()" /></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<CustomerReturn> _table = null!;
+
+    [SupplyParameterFromQuery] private string? Status { get; set; }
+
+    private Task<TableData<CustomerReturn>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListReturnsAsync(Status, page, perPage, ct));
+
+    private async Task FilterAsync(string? status)
+    {
+        Status = status;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+}
