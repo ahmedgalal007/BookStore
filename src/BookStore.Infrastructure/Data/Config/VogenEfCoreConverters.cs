@@ -20,6 +20,7 @@ namespace BookStore.Infrastructure.Data.Config;
 [EfCoreConverter<PublisherId>]
 [EfCoreConverter<BookSeriesId>]
 [EfCoreConverter<BookId>]
+[EfCoreConverter<BookCoverId>]
 [EfCoreConverter<CustomerId>]
 [EfCoreConverter<OrderId>]
 [EfCoreConverter<InvoiceId>]

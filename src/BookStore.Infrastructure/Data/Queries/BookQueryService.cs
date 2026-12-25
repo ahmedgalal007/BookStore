@@ -22,13 +22,19 @@ public class BookQueryService(AppDbContext db) : IBookQueryService
     var sorted = filter.SeriesId is null
       ? books.OrderBy(b => b.Title)
       : books.OrderBy(b => b.NumberInSeries).ThenBy(b => b.Title);
-    return ToDto(sorted.ThenBy(b => b.Id)).ToPagedResultAsync(page, perPage, ct);
+    return ToDto(sorted.ThenBy(b => b.Id), withDescription: false).ToPagedResultAsync(page, perPage, ct);
   }
 
   public Task<BookDto?> GetAsync(BookId bookId, CancellationToken ct) =>
-    ToDto(db.Books.AsNoTracking().Where(b => b.Id == bookId)).SingleOrDefaultAsync(ct);
+    ToDto(db.Books.AsNoTracking().Where(b => b.Id == bookId), withDescription: true).SingleOrDefaultAsync(ct);
 
-  private IQueryable<BookDto> ToDto(IQueryable<Book> books) =>
+  public Task<byte[]?> GetCoverAsync(BookCoverId coverId, bool isSmall, CancellationToken ct)
+  {
+    var covers = db.BookCovers.Where(c => c.Id == coverId);
+    return (isSmall ? covers.Select(c => c.Small) : covers.Select(c => c.Large)).SingleOrDefaultAsync(ct);
+  }
+
+  private IQueryable<BookDto> ToDto(IQueryable<Book> books, bool withDescription) =>
     books.Select(b => new BookDto(
       b.Id.Value,
       b.Title,
@@ -44,5 +50,7 @@ public class BookQueryService(AppDbContext db) : IBookQueryService
       b.StockQuantity,
       b.IsActive,
       b.IsVatable,
-      b.ItemCode));
+      b.ItemCode,
+      withDescription ? b.Description : null,
+      b.CoverId == null ? null : b.CoverId.Value.Value));
 }

@@ -3,11 +3,11 @@
 @{
     var book = Model.Book;
     ViewData["Title"] = book.Title;
-    ViewData["Description"] = string.Join(" - ", new[] { book.Title, book.Author, book.PublisherName }.OfType<string>());
+    ViewData["Description"] = Model.Summary;
 }
 
 <article class="book-page">
-    <span class="cover" aria-hidden="true"><bdi>@book.Title</bdi></span>
+    <partial name="_Cover" model="(book, false)" />
     <div>
         <h1><bdi>@book.Title</bdi></h1>
         <dl class="details">
@@ -57,4 +57,12 @@
             </form>
         }
     </div>
+    @if (book.Description is not null)
+    {
+        <section class="description">
+            <h2>@L["AboutThisBook"]</h2>
+            @* The API has removed everything from it that isn't plain formatting. *@
+            @Html.Raw(book.Description)
+        </section>
+    }
 </article>

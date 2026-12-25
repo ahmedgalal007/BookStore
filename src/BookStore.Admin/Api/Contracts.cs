@@ -12,7 +12,7 @@ public record BookSeries(int Id, string Name, int PublisherId, string PublisherN
 
 public record Book(int Id, string Title, string? Author, string? Isbn, int PublisherId, string PublisherName,
   int? SeriesId, string? SeriesName, int? NumberInSeries, decimal Price, string Currency, int StockQuantity,
-  bool IsActive, bool IsVatable, string? ItemCode);
+  bool IsActive, bool IsVatable, string? ItemCode, string? Description, Guid? CoverId);
 
 public record Customer(int Id, string Name, string Type, string? Phone, string? Email, string? Address,
   decimal DiscountPercent, CustomerTaxDetails? TaxDetails);
@@ -146,6 +146,7 @@ public class BookInput
   public bool IsActive { get; set; } = true;
   public bool IsVatable { get; set; }
   public string? ItemCode { get; set; }
+  public string? Description { get; set; }
 }
 
 public class CustomerInput

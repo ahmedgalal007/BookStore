@@ -13,13 +13,14 @@
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="() => Dialog.Cancel()">@L["Back"]</MudButton>
-        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveAsync">@(SaveText ?? L["Save"])</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="_isSaving" OnClick="SaveAsync">@(SaveText ?? L["Save"])</MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
     private MudForm _form = null!;
     private string? _error;
+    private bool _isSaving;
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -29,10 +30,28 @@
     /// <summary>Checks fields that depend on each other, and returns the text of what is wrong.</summary>
     [Parameter] public Func<string?>? Validate { get; set; }
 
+    /// <summary>
+    /// Saves before the dialog closes. When it returns false the dialog stays open, so nobody loses a long text.
+    /// Without it, the page that opened the dialog saves the result.
+    /// </summary>
+    [Parameter] public Func<Task<bool>>? Save { get; set; }
+
     private async Task SaveAsync()
     {
+        if (_isSaving) return;
+
         await _form.ValidateAsync();
         _error = _form.IsValid ? Validate?.Invoke() : null;
-        if (_form.IsValid && _error is null) Dialog.Close(DialogResult.Ok(GetResult()));
+        if (!_form.IsValid || _error is not null) return;
+
+        _isSaving = true;
+        try
+        {
+            if (Save is null || await Save()) Dialog.Close(DialogResult.Ok(GetResult()));
+        }
+        finally
+        {
+            _isSaving = false;
+        }
     }
 }

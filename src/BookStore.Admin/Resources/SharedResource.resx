@@ -1374,4 +1374,88 @@
   <data name="Activity_staff.password_changed" xml:space="preserve">
     <value>Changed their own password:</value>
   </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>Shown on the book's page in the store.</value>
+  </data>
+  <data name="Formatting" xml:space="preserve">
+    <value>Formatting</value>
+  </data>
+  <data name="Format_bold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="Format_italic" xml:space="preserve">
+    <value>Italic</value>
+  </data>
+  <data name="Format_underline" xml:space="preserve">
+    <value>Underline</value>
+  </data>
+  <data name="Format_heading" xml:space="preserve">
+    <value>Heading</value>
+  </data>
+  <data name="Format_subheading" xml:space="preserve">
+    <value>Subheading</value>
+  </data>
+  <data name="Format_bulletList" xml:space="preserve">
+    <value>Bulleted list</value>
+  </data>
+  <data name="Format_orderedList" xml:space="preserve">
+    <value>Numbered list</value>
+  </data>
+  <data name="Format_quote" xml:space="preserve">
+    <value>Quote</value>
+  </data>
+  <data name="Format_link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Format_clear" xml:space="preserve">
+    <value>Clear formatting</value>
+  </data>
+  <data name="Format_undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Format_redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>Link address</value>
+  </data>
+  <data name="LinkApply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>Remove link</value>
+  </data>
+  <data name="Cover" xml:space="preserve">
+    <value>Main picture</value>
+  </data>
+  <data name="ChooseCover" xml:space="preserve">
+    <value>Choose a picture</value>
+  </data>
+  <data name="ChangeCover" xml:space="preserve">
+    <value>Change the picture</value>
+  </data>
+  <data name="RemoveCover" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="CoverHelp" xml:space="preserve">
+    <value>JPEG, PNG or WebP, up to 10 MB. The front cover works best.</value>
+  </data>
+  <data name="Error_book.description_too_long" xml:space="preserve">
+    <value>The description is too long. Shorten it and save again.</value>
+  </data>
+  <data name="Error_book.cover_not_readable" xml:space="preserve">
+    <value>The book is saved, but its picture is not: the file is not a JPEG, PNG or WebP picture.</value>
+  </data>
+  <data name="Error_book.cover_too_large" xml:space="preserve">
+    <value>The picture is larger than 10 MB.</value>
+  </data>
+  <data name="Activity_book.cover_changed" xml:space="preserve">
+    <value>Changed the picture of</value>
+  </data>
+  <data name="Activity_book.cover_removed" xml:space="preserve">
+    <value>Removed the picture of</value>
+  </data>
 </root>

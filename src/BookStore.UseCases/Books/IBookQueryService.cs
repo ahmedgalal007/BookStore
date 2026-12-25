@@ -7,6 +7,7 @@ public interface IBookQueryService
 {
   Task<PagedResult<BookDto>> ListAsync(BookFilter filter, int page, int perPage, CancellationToken ct);
   Task<BookDto?> GetAsync(BookId bookId, CancellationToken ct);
+  Task<byte[]?> GetCoverAsync(BookCoverId coverId, bool isSmall, CancellationToken ct);
 }
 
 /// <param name="Search">Part of the title, author or ISBN.</param>

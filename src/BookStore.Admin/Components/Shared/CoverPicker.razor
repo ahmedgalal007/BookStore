@@ -1,0 +1,108 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+
+<div class="cover-picker">
+    <div class="cover-preview">
+        @if (File is null && !IsRemoved && CoverId is { } id)
+        {
+            <img src="@Display.CoverUrl(id)" alt="@L["Cover"]" />
+        }
+        else if (File is null)
+        {
+            <MudIcon Icon="@Icons.Material.Filled.Image" Size="Size.Large" />
+        }
+        @* The script shows the chosen file here before it is uploaded. *@
+        <img @ref="_preview" alt="@L["Cover"]" hidden="@(File is null)" />
+    </div>
+    <div>
+        <div class="field-label">@L["Cover"]</div>
+        <div class="cover-buttons">
+            <label class="cover-choose">
+                @* A new key gives an empty input, so the same file can be chosen again after it was removed. *@
+                <InputFile @key="_inputKey" @ref="_input" class="visually-hidden" OnChange="ChooseAsync" accept="image/jpeg,image/png,image/webp" />
+                @(HasPicture ? L["ChangeCover"] : L["ChooseCover"])
+            </label>
+            @if (HasPicture)
+            {
+                <MudButton OnClick="Remove">@L["RemoveCover"]</MudButton>
+            }
+        </div>
+        <div class="field-help">@L["CoverHelp"]</div>
+        @if (_error is not null)
+        {
+            <div class="field-error" role="alert">@_error</div>
+        }
+    </div>
+</div>
+
+@code {
+    private InputFile? _input;
+    private ElementReference _preview;
+    private IJSObjectReference? _script;
+    private int _inputKey;
+    private string? _error;
+
+    /// <summary>The picture that the book has now.</summary>
+    [Parameter] public Guid? CoverId { get; set; }
+
+    /// <summary>The file that was chosen, if any.</summary>
+    public IBrowserFile? File { get; private set; }
+
+    /// <summary>True when the book's picture has to go without a new one.</summary>
+    public bool IsRemoved { get; private set; }
+
+    private bool HasPicture => File is not null || (CoverId is not null && !IsRemoved);
+
+    private async Task ChooseAsync(InputFileChangeEventArgs e)
+    {
+        // The input has no file when the person closes the file window without choosing.
+        if (e.FileCount == 0) return;
+
+        if (e.File.Size > StoreApi.MaxCoverSize)
+        {
+            _error = L["Error_book.cover_too_large"];
+            Reset();
+            return;
+        }
+
+        _error = null;
+        File = e.File;
+        try
+        {
+            _script ??= await JS.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/cover-preview.js"]}");
+            await _script.InvokeVoidAsync("show", _input!.Element, _preview);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is gone.
+        }
+    }
+
+    private void Remove()
+    {
+        _error = null;
+        IsRemoved = CoverId is not null;
+        Reset();
+    }
+
+    private void Reset()
+    {
+        File = null;
+        _inputKey++;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_script is null) return;
+
+        try
+        {
+            await _script.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is gone, and the script with it.
+        }
+    }
+}

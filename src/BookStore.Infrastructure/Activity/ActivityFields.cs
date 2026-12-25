@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace BookStore.Infrastructure.Activity;
 
 /// <summary>
-/// The fields whose old and new values the activity log shows. A field that isn't listed here never gets into it.
+/// The fields whose changes the activity log shows. A field that isn't listed here never gets into it.
 /// </summary>
 internal static class ActivityFields
 {
@@ -23,6 +23,7 @@ internal static class ActivityFields
       new("Title", Of(nameof(Book.Title)), IsShownWhenAdded: false),
       new("Author", Of(nameof(Book.Author))),
       new("Isbn", Of(nameof(Book.Isbn))),
+      new("Description", Of(nameof(Book.Description)), IsPrivate: true, IsShownWhenAdded: false),
       new("Price", values =>
         Money(values.GetValue<decimal>(nameof(Book.Price)), values.GetValue<Currency>(nameof(Book.Currency)))),
       new("Stock", Of(nameof(Book.StockQuantity))),
@@ -107,7 +108,7 @@ internal static class ActivityFields
 
   /// <param name="Name">Also the key of its text in Admin's resources.</param>
   /// <param name="Read">Its value.</param>
-  /// <param name="IsPrivate">Record that it changed, but not its values.</param>
+  /// <param name="IsPrivate">Record that it changed, but not its values, because they are personal, long or only an ID.</param>
   /// <param name="IsShownWhenAdded">False when it says nothing new about something that was just added.</param>
   private record Field(string Name, Func<PropertyValues, object?> Read, bool IsPrivate = false,
     bool IsShownWhenAdded = true);

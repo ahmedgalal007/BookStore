@@ -1,0 +1,10 @@
+@model (Book Book, bool IsSmall)
+@* The title is always next to it, so screen readers don't need it twice. Without a picture, the title stands in. *@
+@if (Model.Book.CoverId is { } id)
+{
+    <img class="cover cover-picture" src="/covers/@id@(Model.IsSmall ? "?small=true" : "")" alt="" loading="@(Model.IsSmall ? "lazy" : "eager")" />
+}
+else
+{
+    <span class="cover" aria-hidden="true"><bdi>@Model.Book.Title</bdi></span>
+}

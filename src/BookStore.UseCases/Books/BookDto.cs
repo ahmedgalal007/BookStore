@@ -1,5 +1,6 @@
 namespace BookStore.UseCases.Books;
 
+/// <param name="Description">HTML. Lists leave it out: it is null there.</param>
 public record BookDto(
   int Id,
   string Title,
@@ -15,4 +16,6 @@ public record BookDto(
   int StockQuantity,
   bool IsActive,
   bool IsVatable,
-  string? ItemCode);
+  string? ItemCode,
+  string? Description,
+  Guid? CoverId);

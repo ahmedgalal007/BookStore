@@ -1,6 +1,7 @@
 using BookStore.Core.Interfaces;
 using BookStore.Core.Services;
 using BookStore.Infrastructure.Activity;
+using BookStore.Infrastructure.Catalog;
 using BookStore.Infrastructure.Data;
 using BookStore.Infrastructure.Data.Queries;
 using BookStore.Infrastructure.Eta;
@@ -63,6 +64,8 @@ public static class InfrastructureServiceExtensions
            .AddScoped<IVatReportQueryService, VatReportQueryService>()
            .AddScoped<IPayoutQueryService, PayoutQueryService>()
            .AddScoped<IActivityQueryService, ActivityQueryService>()
+           .AddSingleton<IHtmlCleaner, HtmlCleaner>()
+           .AddSingleton<ICoverPictureMaker, CoverPictureMaker>()
            .AddSingleton(TimeProvider.System)
            .AddScoped<IDeleteContributorService, DeleteContributorService>();
 

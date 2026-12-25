@@ -402,4 +402,7 @@
   <data name="OfficialReceipt" xml:space="preserve">
     <value>Official receipt at the tax authority</value>
   </data>
+  <data name="AboutThisBook" xml:space="preserve">
+    <value>About this book</value>
+  </data>
 </root>

@@ -74,10 +74,11 @@ public abstract class StorePage : ComponentBase
       cancelText: L["Back"]) == true;
 
   /// <summary>Opens a dialog and returns its result, or the default value when it was closed.</summary>
-  protected async Task<TResult?> AskAsync<TDialog, TResult>(string title, DialogParameters<TDialog>? parameters = null)
+  protected async Task<TResult?> AskAsync<TDialog, TResult>(string title, DialogParameters<TDialog>? parameters = null,
+    DialogOptions? options = null)
     where TDialog : IComponent
   {
-    var dialog = await Dialogs.ShowAsync<TDialog>(title, parameters ?? []);
+    var dialog = await Dialogs.ShowAsync<TDialog>(title, parameters ?? [], options);
     var result = await dialog.Result;
     return result is { Canceled: false, Data: TResult data } ? data : default;
   }

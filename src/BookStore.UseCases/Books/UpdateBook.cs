@@ -16,9 +16,13 @@ public record UpdateBookCommand(
   Currency Currency,
   bool IsActive,
   bool IsVatable = false,
-  string? ItemCode = null) : ICommand<Result>;
+  string? ItemCode = null,
+  string? Description = null) : ICommand<Result>;
 
-public class UpdateBookHandler(IRepository<Book> books, IReadRepository<BookSeries> series)
+public class UpdateBookHandler(
+  IRepository<Book> books,
+  IReadRepository<BookSeries> series,
+  IHtmlCleaner htmlCleaner)
   : ICommandHandler<UpdateBookCommand, Result>
 {
   public async ValueTask<Result> Handle(UpdateBookCommand command, CancellationToken ct)
@@ -31,6 +35,9 @@ public class UpdateBookHandler(IRepository<Book> books, IReadRepository<BookSeri
 
     var taxResult = book.SetTax(command.IsVatable, command.ItemCode);
     if (!taxResult.IsSuccess) return taxResult;
+
+    var descriptionResult = book.SetDescription(htmlCleaner.Clean(command.Description));
+    if (!descriptionResult.IsSuccess) return descriptionResult;
 
     book.SetTitle(command.Title);
     book.SetDetails(command.Author, command.Isbn);

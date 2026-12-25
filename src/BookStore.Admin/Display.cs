@@ -14,6 +14,10 @@ public static class Display
 
   public static string Number(decimal number) => number.ToString("#,##0.######", CultureInfo.InvariantCulture);
 
+  /// <summary>Where Admin serves a book's picture. See <see cref="Api.CoverApi"/>.</summary>
+  public static string CoverUrl(Guid coverId, bool isSmall = false) =>
+    $"/covers/{coverId}{(isSmall ? "?small=true" : "")}";
+
   public static string Time(DateTime utc) =>
     TimeZoneInfo.ConvertTimeFromUtc(utc, _cairo).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 }
