@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "src/BookStore.AspireHost/BookStore.AspireHost.csproj"
+  }
+}

@@ -1,0 +1,51 @@
+@page "/contributors"
+@attribute [StreamRendering]
+@inject ContributorsClient Client
+@inject IStringLocalizer<SharedResource> L
+@inject ILogger<Contributors> Logger
+
+<PageTitle>@L["Contributors"]</PageTitle>
+
+<h1>@L["Contributors"]</h1>
+<p>@L["ContributorsText"]</p>
+
+@if (failed)
+{
+    <p role="alert">@L["LoadFailed"]</p>
+}
+else if (page is null)
+{
+    <p>@L["Loading"]</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>#</th><th>@L["Name"]</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in page.Items)
+            {
+                <tr><td>@item.Id</td><td><bdi>@item.Name</bdi></td></tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private ContributorsPage? page;
+    private bool failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            page = await Client.ListAsync();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Loading contributors from the API failed");
+            failed = true;
+        }
+    }
+}

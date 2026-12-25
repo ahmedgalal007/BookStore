@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>BookStore Admin</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Contributors" xml:space="preserve">
+    <value>Contributors</value>
+  </data>
+  <data name="ContributorsText" xml:space="preserve">
+    <value>Sample data from the API, to show the apps are connected.</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The data couldn't be loaded. Check that the API is running.</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>Manage publishers, books, orders, invoices and shipping from here.</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="NotFoundText" xml:space="preserve">
+    <value>Sorry, the page you are looking for doesn't exist.</value>
+  </data>
+  <data name="UnhandledError" xml:space="preserve">
+    <value>Something went wrong.</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="SwitchLanguage" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+  <data name="SwitchLanguageCulture" xml:space="preserve">
+    <value>ar-EG</value>
+  </data>
+</root>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>إدارة متجر الكتب</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>الرئيسية</value>
+  </data>
+  <data name="Contributors" xml:space="preserve">
+    <value>المساهمون</value>
+  </data>
+  <data name="ContributorsText" xml:space="preserve">
+    <value>بيانات تجريبية من واجهة البرمجة لإثبات اتصال التطبيقات ببعضها.</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>جارٍ التحميل…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>تعذر تحميل البيانات. تأكد من تشغيل واجهة البرمجة.</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>مرحبًا بك</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>من هنا تدير الناشرين والكتب والطلبات والفواتير والشحن.</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>الصفحة غير موجودة</value>
+  </data>
+  <data name="NotFoundText" xml:space="preserve">
+    <value>عذرًا، الصفحة التي تبحث عنها غير موجودة.</value>
+  </data>
+  <data name="UnhandledError" xml:space="preserve">
+    <value>حدث خطأ غير متوقع.</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>إعادة التحميل</value>
+  </data>
+  <data name="SwitchLanguage" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="SwitchLanguageCulture" xml:space="preserve">
+    <value>en-US</value>
+  </data>
+</root>
