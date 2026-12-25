@@ -45,7 +45,8 @@ public class ReturnQueryService(AppDbContext db) : IReturnQueryService
       customerReturn.ReceivedAtUtc,
       order.Currency.Name,
       customerReturn.Credit,
+      customerReturn.CreditVat,
       customerReturn.Lines.Select(line => new ReturnLineDto(line.BookId.Value,
         order.Lines.Single(l => l.BookId == line.BookId).Title, line.Quantity, line.RestockedQuantity,
-        line.DamagedQuantity, line.Credit)).ToList());
+        line.DamagedQuantity, line.Credit, line.CreditVat)).ToList());
 }

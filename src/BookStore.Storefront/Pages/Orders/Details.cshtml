@@ -56,7 +56,7 @@
         }
     </div>
     <aside class="summary">
-        <partial name="_Totals" model="(order.DiscountPercent, order.Subtotal, order.ShippingFee, order.Total, order.Currency)" />
+        <partial name="_Totals" model="(order.DiscountPercent, order.Subtotal, order.ShippingFee, order.Vat, order.Total, order.Currency)" />
         @if (order.InvoiceNumber is not null && order.Status != "Cancelled")
         {
             <dl class="totals">

@@ -12,10 +12,13 @@ public record BookSeries(int Id, string Name, int PublisherId, string PublisherN
 
 public record Book(int Id, string Title, string? Author, string? Isbn, int PublisherId, string PublisherName,
   int? SeriesId, string? SeriesName, int? NumberInSeries, decimal Price, string Currency, int StockQuantity,
-  bool IsActive);
+  bool IsActive, bool IsVatable, string? ItemCode);
 
 public record Customer(int Id, string Name, string Type, string? Phone, string? Email, string? Address,
-  decimal DiscountPercent);
+  decimal DiscountPercent, CustomerTaxDetails? TaxDetails);
+
+public record CustomerTaxDetails(string Type, string? TaxId, string Country, string Governorate, string City,
+  string Street, string BuildingNumber);
 
 public record ExchangeRate(string Currency, int DecimalPlaces, decimal? RateToBase, DateTime? UpdatedAtUtc);
 
@@ -24,10 +27,11 @@ public record OrderSummary(int Id, string Number, int CustomerId, string Custome
 
 public record Order(int Id, string Number, int CustomerId, string CustomerName, string? CustomerPhone, string Status,
   DateTime CreatedAtUtc, string Currency, decimal ExchangeRate, decimal DiscountPercent, decimal Subtotal,
-  decimal ShippingFee, decimal Total, string ShippingAddress, string? Notes, int? InvoiceId, IReadOnlyList<OrderLine> Lines,
+  decimal ShippingFee, decimal Vat, decimal Total, string ShippingAddress, string? Notes, int? InvoiceId,
+  IReadOnlyList<OrderLine> Lines,
   IReadOnlyList<Shipment> Shipments, IReadOnlyList<CustomerReturn> Returns);
 
-public record OrderLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,
+public record OrderLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total, decimal Vat,
   int AllocatedQuantity, int ShippedQuantity, int DeliveredQuantity, int QuantityInReturns)
 {
   public int QuantityToShip => Quantity - AllocatedQuantity;
@@ -49,14 +53,19 @@ public record ReturnLine(int BookId, string Title, int Quantity, int RestockedQu
 
 public record InvoiceSummary(int Id, string Number, int OrderId, string OrderNumber, int CustomerId,
   string CustomerName, string Status, DateTime IssuedAtUtc, string Currency, decimal Total, decimal PaidAmount,
-  decimal Balance, decimal RefundDue);
+  decimal Balance, decimal RefundDue, string? ElectronicInvoiceStatus);
 
 public record Invoice(int Id, string Number, int OrderId, string OrderNumber, int CustomerId, string CustomerName,
   string Status, DateTime IssuedAtUtc, string Currency, decimal ExchangeRate, decimal DiscountPercent,
-  decimal ShippingFee, decimal Total, decimal PaidAmount, decimal CreditedAmount, decimal Balance,
-  decimal RefundDue, IReadOnlyList<InvoiceLine> Lines, IReadOnlyList<Payment> Payments);
+  decimal ShippingFee, decimal Vat, decimal Total, decimal PaidAmount, decimal CreditedAmount, decimal Balance,
+  decimal RefundDue, IReadOnlyList<InvoiceLine> Lines, IReadOnlyList<Payment> Payments,
+  ElectronicInvoice? ElectronicInvoice);
 
-public record InvoiceLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total);
+public record ElectronicInvoice(string Status, bool IsProduction, DateTime SentAtUtc, string? Uuid, string? Error,
+  string? CancelReason);
+
+public record InvoiceLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,
+  string VatTreatment, decimal VatRate, decimal Vat);
 
 public record Payment(decimal Amount, string Method, string? Reference, DateTime PaidAtUtc);
 
@@ -65,6 +74,10 @@ public record SalesReport(string Currency, int InvoiceCount, int CopiesSold, dec
   IReadOnlyList<SalesRow> TopBooks);
 
 public record SalesRow(int Id, string Name, int Copies, decimal Amount);
+
+public record VatReport(string Currency, int InvoiceCount, decimal Sales, decimal Vat, IReadOnlyList<VatReportRow> Rows);
+
+public record VatReportRow(string Treatment, decimal Rate, decimal Sales, decimal Vat);
 
 public record PublisherBalance(int PublisherId, string PublisherName, string Currency, decimal Earned, decimal Paid,
   decimal Balance, decimal Due);
@@ -121,6 +134,8 @@ public class BookInput
   public string Currency { get; set; } = Names.BaseCurrency;
   public int StockQuantity { get; set; }
   public bool IsActive { get; set; } = true;
+  public bool IsVatable { get; set; }
+  public string? ItemCode { get; set; }
 }
 
 public class CustomerInput
@@ -133,10 +148,45 @@ public class CustomerInput
   public decimal DiscountPercent { get; set; }
 }
 
+public class CustomerTaxInput
+{
+  public string Type { get; set; } = Names.TaxpayerTypes[0];
+  public string? TaxId { get; set; }
+  public string? Country { get; set; } = Names.Egypt;
+  public string? Governorate { get; set; }
+  public string? City { get; set; }
+  public string? Street { get; set; }
+  public string? BuildingNumber { get; set; }
+}
+
+/// <summary>The company's own tax details. The page both shows and sends them.</summary>
+public class TaxProfile
+{
+  public bool ChargesVat { get; set; }
+  public decimal StandardRate { get; set; }
+  public bool IsShippingVatable { get; set; }
+  public string? CompanyName { get; set; }
+  public string? RegistrationNumber { get; set; }
+  public string? BranchId { get; set; }
+  public string? ActivityCode { get; set; }
+  public string? Governorate { get; set; }
+  public string? City { get; set; }
+  public string? Street { get; set; }
+  public string? BuildingNumber { get; set; }
+  public string? BookItemCode { get; set; }
+  public string? ShippingItemCode { get; set; }
+  public decimal NationalIdThreshold { get; set; }
+
+  /// <summary>NotConfigured, Test or Production. The server's settings decide it, not this page.</summary>
+  public string ElectronicInvoicing { get; set; } = "";
+}
+
 public static class Names
 {
   public const string BaseCurrency = "EGP";
+  public const string Egypt = "EG";
   public static readonly string[] CustomerTypes = ["Bookstore", "Library", "Individual"];
+  public static readonly string[] TaxpayerTypes = ["Business", "Person", "Foreigner"];
   public static readonly string[] PaymentMethods = ["Cash", "BankTransfer", "Card", "Cheque", "MobileWallet"];
   public static readonly string[] ShareBases = ["SalePrice", "CoverPrice"];
   public static readonly string[] StaffRoles =

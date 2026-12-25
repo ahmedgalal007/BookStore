@@ -396,4 +396,7 @@
   <data name="RefundDue" xml:space="preserve">
     <value>المبلغ الذي سنردّه لك</value>
   </data>
+  <data name="Vat" xml:space="preserve">
+    <value>ضريبة القيمة المضافة</value>
+  </data>
 </root>

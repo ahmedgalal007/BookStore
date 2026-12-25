@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BookStore.Migrations.SqlServer.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261225122855_AddStorefrontOrdering")]
-partial class _20261225122855_AddStorefrontOrdering
+[Migration("20261225122938_AddTaxAndElectronicInvoices")]
+partial class _20261225122938_AddTaxAndElectronicInvoices
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -45,9 +45,16 @@ partial class _20261225122855_AddStorefrontOrdering
                 b.Property<bool>("IsActive")
                     .HasColumnType("bit");
 
+                b.Property<bool>("IsVatable")
+                    .HasColumnType("bit");
+
                 b.Property<string>("Isbn")
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
+
+                b.Property<string>("ItemCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
 
                 b.Property<int?>("NumberInSeries")
                     .HasColumnType("int");
@@ -208,6 +215,63 @@ partial class _20261225122855_AddStorefrontOrdering
                 b.ToTable("CustomerReturns");
             });
 
+        modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicInvoice", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("CancelReason")
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTime?>("CheckedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<int>("InvoiceId")
+                    .HasColumnType("int");
+
+                b.Property<bool>("IsProduction")
+                    .HasColumnType("bit");
+
+                b.Property<string>("LongId")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTime>("SentAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<string>("Uuid")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Status");
+
+                b.HasIndex("InvoiceId", "IsProduction")
+                    .IsUnique();
+
+                b.ToTable("ElectronicInvoices");
+            });
+
         modelBuilder.Entity("BookStore.Core.InvoiceAggregate.Invoice", b =>
             {
                 var id = b.Property<int>("Id")
@@ -250,10 +314,25 @@ partial class _20261225122855_AddStorefrontOrdering
                     .HasPrecision(18, 3)
                     .HasColumnType("decimal(18,3)");
 
+                b.Property<decimal>("ShippingVat")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<decimal>("ShippingVatRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.Property<int>("ShippingVatTreatment")
+                    .HasColumnType("int");
+
                 b.Property<int>("Status")
                     .HasColumnType("int");
 
                 b.Property<decimal>("Total")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<decimal>("Vat")
                     .HasPrecision(18, 3)
                     .HasColumnType("decimal(18,3)");
 
@@ -280,9 +359,6 @@ partial class _20261225122855_AddStorefrontOrdering
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<Guid?>("CheckoutId")
-                    .HasColumnType("uniqueidentifier");
 
                 b.Property<DateTime>("CreatedAtUtc")
                     .HasColumnType("datetime2");
@@ -316,6 +392,17 @@ partial class _20261225122855_AddStorefrontOrdering
                     .HasPrecision(18, 3)
                     .HasColumnType("decimal(18,3)");
 
+                b.Property<decimal>("ShippingVat")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
+
+                b.Property<decimal>("ShippingVatRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
+
+                b.Property<int>("ShippingVatTreatment")
+                    .HasColumnType("int");
+
                 b.Property<int>("Status")
                     .HasColumnType("int");
 
@@ -328,10 +415,6 @@ partial class _20261225122855_AddStorefrontOrdering
                 b.HasIndex("CustomerId");
 
                 b.HasIndex("Status");
-
-                b.HasIndex("CustomerId", "CheckoutId")
-                    .IsUnique()
-                    .HasFilter("[CheckoutId] IS NOT NULL");
 
                 b.ToTable("Orders");
             });
@@ -512,90 +595,58 @@ partial class _20261225122855_AddStorefrontOrdering
                 b.ToTable("Shipments");
             });
 
-        modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerAccount", b =>
+        modelBuilder.Entity("BookStore.Core.TaxAggregate.TaxProfile", b =>
             {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
+                b.Property<int>("Id")
                     .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<int>("CustomerId")
-                    .HasColumnType("int");
-
-                b.Property<string>("Email")
+                b.Property<string>("ActivityCode")
                     .IsRequired()
-                    .HasMaxLength(254)
-                    .HasColumnType("nvarchar(254)");
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
 
-                b.Property<int>("FailedSignIns")
-                    .HasColumnType("int");
-
-                b.Property<DateTime?>("LockedUntilUtc")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("NormalizedEmail")
+                b.Property<string>("BookItemCode")
                     .IsRequired()
-                    .HasMaxLength(254)
-                    .HasColumnType("nvarchar(254)");
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
 
-                b.Property<string>("PasswordHash")
+                b.Property<string>("BranchId")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<bool>("ChargesVat")
+                    .HasColumnType("bit");
+
+                b.Property<string>("CompanyName")
                     .IsRequired()
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
-                b.Property<DateTime?>("ResetTokenCreatedAtUtc")
-                    .HasColumnType("datetime2");
+                b.Property<bool>("IsShippingVatable")
+                    .HasColumnType("bit");
 
-                b.Property<string>("ResetTokenHash")
-                    .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                b.Property<decimal>("NationalIdThreshold")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("decimal(18,3)");
 
-                b.HasKey("Id");
-
-                b.HasIndex("CustomerId")
-                    .IsUnique();
-
-                b.HasIndex("NormalizedEmail")
-                    .IsUnique();
-
-                b.HasIndex("ResetTokenHash")
-                    .IsUnique()
-                    .HasFilter("[ResetTokenHash] IS NOT NULL");
-
-                b.ToTable("CustomerAccounts");
-            });
-
-        modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerSession", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<int>("AccountId")
-                    .HasColumnType("int");
-
-                b.Property<DateTime>("CreatedAtUtc")
-                    .HasColumnType("datetime2");
-
-                b.Property<DateTime>("ExpiresAtUtc")
-                    .HasColumnType("datetime2");
-
-                b.Property<string>("TokenHash")
+                b.Property<string>("RegistrationNumber")
                     .IsRequired()
-                    .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasMaxLength(10)
+                    .HasColumnType("nvarchar(10)");
+
+                b.Property<string>("ShippingItemCode")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<decimal>("StandardRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("decimal(5,2)");
 
                 b.HasKey("Id");
 
-                b.HasIndex("AccountId");
-
-                b.HasIndex("TokenHash")
-                    .IsUnique();
-
-                b.ToTable("CustomerSessions");
+                b.ToTable("TaxProfiles");
             });
 
         modelBuilder.Entity("BookStore.Infrastructure.Staff.StaffSession", b =>
@@ -931,6 +982,72 @@ partial class _20261225122855_AddStorefrontOrdering
                 b.Navigation("PhoneNumber");
             });
 
+        modelBuilder.Entity("BookStore.Core.CustomerAggregate.Customer", b =>
+            {
+                b.OwnsOne("BookStore.Core.CustomerAggregate.CustomerTaxDetails", "TaxDetails", b1 =>
+                    {
+                        b1.Property<int>("CustomerId")
+                            .HasColumnType("int");
+
+                        b1.Property<string>("Country")
+                            .IsRequired()
+                            .HasMaxLength(2)
+                            .HasColumnType("nvarchar(2)");
+
+                        b1.Property<string>("TaxId")
+                            .HasMaxLength(30)
+                            .HasColumnType("nvarchar(30)");
+
+                        b1.Property<int>("Type")
+                            .HasColumnType("int");
+
+                        b1.HasKey("CustomerId");
+
+                        b1.ToTable("Customers");
+
+                        b1.WithOwner()
+                            .HasForeignKey("CustomerId");
+
+                        b1.OwnsOne("BookStore.Core.TaxAggregate.PostalAddress", "Address", b2 =>
+                            {
+                                b2.Property<int>("CustomerTaxDetailsCustomerId")
+                                    .HasColumnType("int");
+
+                                b2.Property<string>("BuildingNumber")
+                                    .IsRequired()
+                                    .HasMaxLength(100)
+                                    .HasColumnType("nvarchar(100)");
+
+                                b2.Property<string>("City")
+                                    .IsRequired()
+                                    .HasMaxLength(100)
+                                    .HasColumnType("nvarchar(100)");
+
+                                b2.Property<string>("Governorate")
+                                    .IsRequired()
+                                    .HasMaxLength(100)
+                                    .HasColumnType("nvarchar(100)");
+
+                                b2.Property<string>("Street")
+                                    .IsRequired()
+                                    .HasMaxLength(100)
+                                    .HasColumnType("nvarchar(100)");
+
+                                b2.HasKey("CustomerTaxDetailsCustomerId");
+
+                                b2.ToTable("Customers");
+
+                                b2.WithOwner()
+                                    .HasForeignKey("CustomerTaxDetailsCustomerId");
+                            });
+
+                        b1.Navigation("Address")
+                            .IsRequired();
+                    });
+
+                b.Navigation("TaxDetails");
+            });
+
         modelBuilder.Entity("BookStore.Core.CustomerReturnAggregate.CustomerReturn", b =>
             {
                 b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
@@ -954,6 +1071,10 @@ partial class _20261225122855_AddStorefrontOrdering
                             .HasColumnType("int");
 
                         b1.Property<decimal>("Credit")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("decimal(18,3)");
+
+                        b1.Property<decimal>("CreditVat")
                             .HasPrecision(18, 3)
                             .HasColumnType("decimal(18,3)");
 
@@ -983,6 +1104,15 @@ partial class _20261225122855_AddStorefrontOrdering
                     });
 
                 b.Navigation("Lines");
+            });
+
+        modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicInvoice", b =>
+            {
+                b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("BookStore.Core.InvoiceAggregate.Invoice", b =>
@@ -1025,6 +1155,17 @@ partial class _20261225122855_AddStorefrontOrdering
                         b1.Property<decimal>("UnitPrice")
                             .HasPrecision(18, 3)
                             .HasColumnType("decimal(18,3)");
+
+                        b1.Property<decimal>("Vat")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("decimal(18,3)");
+
+                        b1.Property<decimal>("VatRate")
+                            .HasPrecision(5, 2)
+                            .HasColumnType("decimal(5,2)");
+
+                        b1.Property<int>("VatTreatment")
+                            .HasColumnType("int");
 
                         b1.HasKey("InvoiceId", "BookId");
 
@@ -1128,6 +1269,17 @@ partial class _20261225122855_AddStorefrontOrdering
                             .HasPrecision(18, 3)
                             .HasColumnType("decimal(18,3)");
 
+                        b1.Property<decimal>("Vat")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("decimal(18,3)");
+
+                        b1.Property<decimal>("VatRate")
+                            .HasPrecision(5, 2)
+                            .HasColumnType("decimal(5,2)");
+
+                        b1.Property<int>("VatTreatment")
+                            .HasColumnType("int");
+
                         b1.HasKey("OrderId", "BookId");
 
                         b1.HasIndex("BookId");
@@ -1226,21 +1378,42 @@ partial class _20261225122855_AddStorefrontOrdering
                 b.Navigation("Lines");
             });
 
-        modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerAccount", b =>
+        modelBuilder.Entity("BookStore.Core.TaxAggregate.TaxProfile", b =>
             {
-                b.HasOne("BookStore.Core.CustomerAggregate.Customer", null)
-                    .WithMany()
-                    .HasForeignKey("CustomerId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-            });
+                b.OwnsOne("BookStore.Core.TaxAggregate.PostalAddress", "Address", b1 =>
+                    {
+                        b1.Property<int>("TaxProfileId")
+                            .HasColumnType("int");
 
-        modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerSession", b =>
-            {
-                b.HasOne("BookStore.Infrastructure.Shop.CustomerAccount", null)
-                    .WithMany()
-                    .HasForeignKey("AccountId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                        b1.Property<string>("BuildingNumber")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("nvarchar(100)");
+
+                        b1.Property<string>("City")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("nvarchar(100)");
+
+                        b1.Property<string>("Governorate")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("nvarchar(100)");
+
+                        b1.Property<string>("Street")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("nvarchar(100)");
+
+                        b1.HasKey("TaxProfileId");
+
+                        b1.ToTable("TaxProfiles");
+
+                        b1.WithOwner()
+                            .HasForeignKey("TaxProfileId");
+                    });
+
+                b.Navigation("Address")
                     .IsRequired();
             });
 

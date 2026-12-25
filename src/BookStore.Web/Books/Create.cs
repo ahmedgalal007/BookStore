@@ -37,7 +37,9 @@ public class Create(IMediator mediator)
       request.NumberInSeries,
       request.Price,
       Currency.FromName(request.Currency),
-      request.StockQuantity), ct);
+      request.StockQuantity,
+      request.IsVatable,
+      request.ItemCode), ct);
     return result.ToCreated("/Books", bookId => bookId.Value);
   }
 }
@@ -53,6 +55,12 @@ public class CreateBookRequest
   public decimal Price { get; set; }
   public string Currency { get; set; } = Core.CurrencyAggregate.Currency.Base.Name;
   public int StockQuantity { get; set; }
+
+  /// <summary>False for books, which the law exempts. True for other goods, such as stationery</summary>
+  public bool IsVatable { get; set; }
+
+  /// <summary>The tax authority's code for it. Leave empty to use the company's code for books</summary>
+  public string? ItemCode { get; set; }
 }
 
 public class CreateBookValidator : Validator<CreateBookRequest>
@@ -67,6 +75,7 @@ public class CreateBookValidator : Validator<CreateBookRequest>
     RuleFor(x => x.NumberInSeries).GreaterThan(0);
     RuleFor(x => x.Price).InclusiveBetween(0, ValidationRules.MaxAmount);
     RuleFor(x => x.Currency).NotEmpty().NameOf<CreateBookRequest, Currency>();
+    RuleFor(x => x.ItemCode).MaximumLength(Core.TaxAggregate.ItemCode.MaxLength);
     RuleFor(x => x.StockQuantity).InclusiveBetween(0, ValidationRules.MaxQuantity);
   }
 }

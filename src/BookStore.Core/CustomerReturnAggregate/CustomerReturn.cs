@@ -22,7 +22,9 @@ public class CustomerReturn : EntityBase<CustomerReturn, CustomerReturnId>, IAgg
   public DateTime? ReceivedAtUtc { get; private set; }
   public IReadOnlyList<CustomerReturnLine> Lines => _lines;
 
-  public decimal Credit => _lines.Sum(line => line.Credit);
+  /// <summary>What the customer gets back, with VAT.</summary>
+  public decimal Credit => _lines.Sum(line => line.Credit + line.CreditVat);
+  public decimal CreditVat => _lines.Sum(line => line.CreditVat);
 
   private CustomerReturn() { }
 
@@ -67,8 +69,8 @@ public class CustomerReturn : EntityBase<CustomerReturn, CustomerReturnId>, IAgg
 
     foreach (var copies in received)
     {
-      _lines.Single(line => line.BookId == copies.BookId).Receive(copies.Restocked, copies.Damaged,
-        invoice.CreditReturn(copies.BookId, copies.Restocked + copies.Damaged));
+      var (credit, vat) = invoice.CreditReturn(copies.BookId, copies.Restocked + copies.Damaged);
+      _lines.Single(line => line.BookId == copies.BookId).Receive(copies.Restocked, copies.Damaged, credit, vat);
     }
 
     ReceivedAtUtc = nowUtc;

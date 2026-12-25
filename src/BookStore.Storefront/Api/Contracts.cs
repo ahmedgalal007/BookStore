@@ -11,7 +11,7 @@ public record Book(int Id, string Title, string? Author, string? Isbn, int Publi
   int? SeriesId, string? SeriesName, int? NumberInSeries, decimal? Price, string Currency, bool IsInStock);
 
 public record Quote(string Currency, decimal DiscountPercent, IReadOnlyList<QuoteLine> Lines, decimal Subtotal,
-  decimal ShippingFee, decimal Total)
+  decimal ShippingFee, decimal Vat, decimal Total)
 {
   public bool CanBeOrdered => Lines.All(line => line.Problem is null);
 }
@@ -26,7 +26,8 @@ public record NewOrder(Guid CheckoutId, string Currency, string Phone, string Sh
 public record OrderSummary(int Id, string Number, string Status, DateTime CreatedAtUtc, string Currency, decimal Total);
 
 public record Order(int Id, string Number, string Status, DateTime CreatedAtUtc, string Currency,
-  decimal DiscountPercent, decimal Subtotal, decimal ShippingFee, decimal Total, string ShippingAddress,
+  decimal DiscountPercent, decimal Subtotal, decimal ShippingFee, decimal Vat, decimal Total,
+  string ShippingAddress,
   string? InvoiceNumber, decimal? PaidAmount, decimal? CreditedAmount, decimal? RefundDue, decimal? Balance,
   IReadOnlyList<OrderLine> Lines, IReadOnlyList<Shipment> Shipments);
 

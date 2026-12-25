@@ -42,5 +42,7 @@ public class BookQueryService(AppDbContext db) : IBookQueryService
       b.Price,
       b.Currency.Name,
       b.StockQuantity,
-      b.IsActive));
+      b.IsActive,
+      b.IsVatable,
+      b.ItemCode));
 }

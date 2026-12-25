@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225122851_AddStorefrontOrdering";
+    public override string LastMigrationId => "20261225123517_AddStorefrontOrdering";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -47,9 +47,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsActive")
                     .HasColumnType("boolean");
 
+                b.Property<bool>("IsVatable")
+                    .HasColumnType("boolean");
+
                 b.Property<string>("Isbn")
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<string>("ItemCode")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
 
                 b.Property<int?>("NumberInSeries")
                     .HasColumnType("integer");
@@ -210,6 +217,63 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CustomerReturns");
             });
 
+        modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicInvoice", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("CancelReason")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTime?>("CheckedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Error")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<int>("InvoiceId")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsProduction")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("LongId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateTime>("SentAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Uuid")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Status");
+
+                b.HasIndex("InvoiceId", "IsProduction")
+                    .IsUnique();
+
+                b.ToTable("ElectronicInvoices");
+            });
+
         modelBuilder.Entity("BookStore.Core.InvoiceAggregate.Invoice", b =>
             {
                 var id = b.Property<int>("Id")
@@ -252,10 +316,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
 
+                b.Property<decimal>("ShippingVat")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<decimal>("ShippingVatRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.Property<int>("ShippingVatTreatment")
+                    .HasColumnType("integer");
+
                 b.Property<int>("Status")
                     .HasColumnType("integer");
 
                 b.Property<decimal>("Total")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<decimal>("Vat")
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
 
@@ -317,6 +396,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("ShippingFee")
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
+
+                b.Property<decimal>("ShippingVat")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<decimal>("ShippingVatRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.Property<int>("ShippingVatTreatment")
+                    .HasColumnType("integer");
 
                 b.Property<int>("Status")
                     .HasColumnType("integer");
@@ -511,6 +601,60 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OrderId");
 
                 b.ToTable("Shipments");
+            });
+
+        modelBuilder.Entity("BookStore.Core.TaxAggregate.TaxProfile", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ActivityCode")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<string>("BookItemCode")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("BranchId")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<bool>("ChargesVat")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("CompanyName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<bool>("IsShippingVatable")
+                    .HasColumnType("boolean");
+
+                b.Property<decimal>("NationalIdThreshold")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<string>("RegistrationNumber")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<string>("ShippingItemCode")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<decimal>("StandardRate")
+                    .HasPrecision(5, 2)
+                    .HasColumnType("numeric(5,2)");
+
+                b.HasKey("Id");
+
+                b.ToTable("TaxProfiles");
             });
 
         modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerAccount", b =>
@@ -928,6 +1072,72 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("PhoneNumber");
             });
 
+        modelBuilder.Entity("BookStore.Core.CustomerAggregate.Customer", b =>
+            {
+                b.OwnsOne("BookStore.Core.CustomerAggregate.CustomerTaxDetails", "TaxDetails", b1 =>
+                    {
+                        b1.Property<int>("CustomerId")
+                            .HasColumnType("integer");
+
+                        b1.Property<string>("Country")
+                            .IsRequired()
+                            .HasMaxLength(2)
+                            .HasColumnType("character varying(2)");
+
+                        b1.Property<string>("TaxId")
+                            .HasMaxLength(30)
+                            .HasColumnType("character varying(30)");
+
+                        b1.Property<int>("Type")
+                            .HasColumnType("integer");
+
+                        b1.HasKey("CustomerId");
+
+                        b1.ToTable("Customers");
+
+                        b1.WithOwner()
+                            .HasForeignKey("CustomerId");
+
+                        b1.OwnsOne("BookStore.Core.TaxAggregate.PostalAddress", "Address", b2 =>
+                            {
+                                b2.Property<int>("CustomerTaxDetailsCustomerId")
+                                    .HasColumnType("integer");
+
+                                b2.Property<string>("BuildingNumber")
+                                    .IsRequired()
+                                    .HasMaxLength(100)
+                                    .HasColumnType("character varying(100)");
+
+                                b2.Property<string>("City")
+                                    .IsRequired()
+                                    .HasMaxLength(100)
+                                    .HasColumnType("character varying(100)");
+
+                                b2.Property<string>("Governorate")
+                                    .IsRequired()
+                                    .HasMaxLength(100)
+                                    .HasColumnType("character varying(100)");
+
+                                b2.Property<string>("Street")
+                                    .IsRequired()
+                                    .HasMaxLength(100)
+                                    .HasColumnType("character varying(100)");
+
+                                b2.HasKey("CustomerTaxDetailsCustomerId");
+
+                                b2.ToTable("Customers");
+
+                                b2.WithOwner()
+                                    .HasForeignKey("CustomerTaxDetailsCustomerId");
+                            });
+
+                        b1.Navigation("Address")
+                            .IsRequired();
+                    });
+
+                b.Navigation("TaxDetails");
+            });
+
         modelBuilder.Entity("BookStore.Core.CustomerReturnAggregate.CustomerReturn", b =>
             {
                 b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
@@ -951,6 +1161,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("integer");
 
                         b1.Property<decimal>("Credit")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("numeric(18,3)");
+
+                        b1.Property<decimal>("CreditVat")
                             .HasPrecision(18, 3)
                             .HasColumnType("numeric(18,3)");
 
@@ -980,6 +1194,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Lines");
+            });
+
+        modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicInvoice", b =>
+            {
+                b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("BookStore.Core.InvoiceAggregate.Invoice", b =>
@@ -1022,6 +1245,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         b1.Property<decimal>("UnitPrice")
                             .HasPrecision(18, 3)
                             .HasColumnType("numeric(18,3)");
+
+                        b1.Property<decimal>("Vat")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("numeric(18,3)");
+
+                        b1.Property<decimal>("VatRate")
+                            .HasPrecision(5, 2)
+                            .HasColumnType("numeric(5,2)");
+
+                        b1.Property<int>("VatTreatment")
+                            .HasColumnType("integer");
 
                         b1.HasKey("InvoiceId", "BookId");
 
@@ -1125,6 +1359,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasPrecision(18, 3)
                             .HasColumnType("numeric(18,3)");
 
+                        b1.Property<decimal>("Vat")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("numeric(18,3)");
+
+                        b1.Property<decimal>("VatRate")
+                            .HasPrecision(5, 2)
+                            .HasColumnType("numeric(5,2)");
+
+                        b1.Property<int>("VatTreatment")
+                            .HasColumnType("integer");
+
                         b1.HasKey("OrderId", "BookId");
 
                         b1.HasIndex("BookId");
@@ -1221,6 +1466,45 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Lines");
+            });
+
+        modelBuilder.Entity("BookStore.Core.TaxAggregate.TaxProfile", b =>
+            {
+                b.OwnsOne("BookStore.Core.TaxAggregate.PostalAddress", "Address", b1 =>
+                    {
+                        b1.Property<int>("TaxProfileId")
+                            .HasColumnType("integer");
+
+                        b1.Property<string>("BuildingNumber")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("character varying(100)");
+
+                        b1.Property<string>("City")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("character varying(100)");
+
+                        b1.Property<string>("Governorate")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("character varying(100)");
+
+                        b1.Property<string>("Street")
+                            .IsRequired()
+                            .HasMaxLength(100)
+                            .HasColumnType("character varying(100)");
+
+                        b1.HasKey("TaxProfileId");
+
+                        b1.ToTable("TaxProfiles");
+
+                        b1.WithOwner()
+                            .HasForeignKey("TaxProfileId");
+                    });
+
+                b.Navigation("Address")
+                    .IsRequired();
             });
 
         modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerAccount", b =>

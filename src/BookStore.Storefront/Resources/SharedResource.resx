@@ -396,4 +396,7 @@
   <data name="RefundDue" xml:space="preserve">
     <value>We will refund</value>
   </data>
+  <data name="Vat" xml:space="preserve">
+    <value>VAT</value>
+  </data>
 </root>

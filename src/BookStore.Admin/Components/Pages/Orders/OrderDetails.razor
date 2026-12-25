@@ -129,6 +129,10 @@ else
                     <dt>@L["DiscountPercent"]</dt><dd>@Display.Number(_order.DiscountPercent)</dd>
                     <dt>@L["Subtotal"]</dt><dd><span class="ltr">@Display.Money(_order.Subtotal, _order.Currency)</span></dd>
                     <dt>@L["ShippingFee"]</dt><dd><span class="ltr">@Display.Money(_order.ShippingFee, _order.Currency)</span></dd>
+                    @if (_order.Vat > 0)
+                    {
+                        <dt>@L["Vat"]</dt><dd><span class="ltr">@Display.Money(_order.Vat, _order.Currency)</span></dd>
+                    }
                     <dt class="total">@L["Total"]</dt><dd class="total"><span class="ltr">@Display.Money(_order.Total, _order.Currency)</span></dd>
                 </dl>
             </MudPaper>

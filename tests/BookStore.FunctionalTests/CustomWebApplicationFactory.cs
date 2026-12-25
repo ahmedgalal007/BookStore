@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net.Http.Json;
 using BookStore.Core.Interfaces;
 using BookStore.Infrastructure.Data;
+using BookStore.Infrastructure.Eta;
 using BookStore.Web.Auth;
 using Microsoft.AspNetCore.TestHost;
 
@@ -17,6 +18,9 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
   public const string AdministratorEmail = "admin@example.com";
   public const string AdministratorPassword = "administrator-password";
   private const string FirstPassword = "first-administrator-password";
+
+  /// <summary>Answers instead of the tax authority, which must never be called from tests.</summary>
+  public FakeTaxAuthority TaxAuthority { get; } = new();
 
   private readonly SemaphoreSlim _firstSignIn = new(1, 1);
   private bool _hasOwnPassword;
@@ -65,6 +69,15 @@ public class CustomWebApplicationFactory(DatabaseProvider provider, string conne
     builder.UseSetting("FirstAdministrator:Email", AdministratorEmail);
     builder.UseSetting("FirstAdministrator:Password", FirstPassword);
     builder.UseSetting("Shop:ShippingFee", "50");
+    builder.UseSetting("ElectronicInvoicing:ClientId", FakeTaxAuthority.ClientId);
+    builder.UseSetting("ElectronicInvoicing:ClientSecret", FakeTaxAuthority.ClientSecret);
+    builder.UseSetting("ElectronicInvoicing:CertificateFile", TaxAuthority.CertificateFile);
+    builder.UseSetting("ElectronicInvoicing:CertificatePassword", FakeTaxAuthority.CertificatePassword);
+
+    // Tests ask for the status themselves, so that nothing changes behind their back.
+    builder.UseSetting("ElectronicInvoicing:StatusCheckInterval", "1.00:00:00");
+    builder.ConfigureServices(services =>
+      services.AddHttpClient(EtaClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => TaxAuthority));
     builder.ConfigureTestServices(services => services.AddSingleton<IEmailSender>(new EmailRecorder(Emails)));
   }
 

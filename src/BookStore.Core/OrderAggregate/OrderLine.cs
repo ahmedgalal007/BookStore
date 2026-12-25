@@ -1,4 +1,5 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.TaxAggregate;
 
 namespace BookStore.Core.OrderAggregate;
 
@@ -10,8 +11,11 @@ public class OrderLine
   public decimal UnitPrice { get; private set; }
   public int Quantity { get; private set; }
 
-  /// <summary>The line's price after the discount.</summary>
+  /// <summary>The line's price after the discount and before VAT.</summary>
   public decimal Total { get; private set; }
+  public VatTreatment VatTreatment { get; private set; } = VatTreatment.NotCharged;
+  public decimal VatRate { get; private set; }
+  public decimal Vat { get; private set; }
 
   /// <summary>Copies that are in a shipment, whether or not it has left.</summary>
   public int AllocatedQuantity { get; private set; }
@@ -33,6 +37,13 @@ public class OrderLine
     UnitPrice = unitPrice;
     Quantity = quantity;
     Total = total;
+  }
+
+  internal void SetVat(VatTreatment treatment, decimal rate, decimal vat)
+  {
+    VatTreatment = treatment;
+    VatRate = rate;
+    Vat = vat;
   }
 
   internal void Allocate(int quantity) => AllocatedQuantity += quantity;

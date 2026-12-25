@@ -14,7 +14,9 @@ public record UpdateBookCommand(
   int? NumberInSeries,
   decimal Price,
   Currency Currency,
-  bool IsActive) : ICommand<Result>;
+  bool IsActive,
+  bool IsVatable = false,
+  string? ItemCode = null) : ICommand<Result>;
 
 public class UpdateBookHandler(IRepository<Book> books, IReadRepository<BookSeries> series)
   : ICommandHandler<UpdateBookCommand, Result>
@@ -26,6 +28,9 @@ public class UpdateBookHandler(IRepository<Book> books, IReadRepository<BookSeri
 
     var seriesResult = await book.SetSeriesAsync(command.SeriesId, command.NumberInSeries, series, ct);
     if (!seriesResult.IsSuccess) return seriesResult;
+
+    var taxResult = book.SetTax(command.IsVatable, command.ItemCode);
+    if (!taxResult.IsSuccess) return taxResult;
 
     book.SetTitle(command.Title);
     book.SetDetails(command.Author, command.Isbn);

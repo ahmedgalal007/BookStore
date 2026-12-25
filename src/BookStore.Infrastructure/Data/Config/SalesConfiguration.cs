@@ -17,6 +17,13 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
     builder.Property(customer => customer.Email).HasMaxLength(Customer.EmailMaxLength);
     builder.Property(customer => customer.Address).HasMaxLength(Customer.AddressMaxLength);
     builder.Property(customer => customer.DiscountPercent).HasPrecision(5, 2);
+    builder.OwnsOne(customer => customer.TaxDetails, details =>
+    {
+      details.Property(d => d.TaxId).HasMaxLength(CustomerTaxDetails.TaxIdMaxLength);
+      details.Property(d => d.Country).HasMaxLength(2);
+      details.OwnsOne(d => d.Address, address => address.HasPostalAddressColumns());
+      details.Navigation(d => d.Address).IsRequired();
+    });
   }
 }
 
@@ -27,6 +34,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
     builder.Property(order => order.Id).ValueGeneratedOnAdd();
     builder.Property(order => order.ExchangeRate).HasPrecision(18, ExchangeRate.RateDecimalPlaces);
     builder.Property(order => order.DiscountPercent).HasPrecision(5, 2);
+    builder.Property(order => order.ShippingVatRate).HasPrecision(5, 2);
     builder.Property(order => order.ShippingAddress).HasMaxLength(Customer.AddressMaxLength);
     builder.Property(order => order.Notes).HasMaxLength(Order.NotesMaxLength);
     builder.Property(order => order.Version).IsConcurrencyToken();
@@ -42,6 +50,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
       line.WithOwner().HasForeignKey("OrderId");
       line.HasKey("OrderId", nameof(OrderLine.BookId));
       line.Property(l => l.Title).HasMaxLength(Book.TitleMaxLength);
+      line.Property(l => l.VatRate).HasPrecision(5, 2);
       line.HasOne<Book>().WithMany().HasForeignKey(l => l.BookId).OnDelete(DeleteBehavior.Restrict);
     });
   }
@@ -54,6 +63,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
     builder.Property(invoice => invoice.Id).ValueGeneratedOnAdd();
     builder.Property(invoice => invoice.ExchangeRate).HasPrecision(18, ExchangeRate.RateDecimalPlaces);
     builder.Property(invoice => invoice.DiscountPercent).HasPrecision(5, 2);
+    builder.Property(invoice => invoice.ShippingVatRate).HasPrecision(5, 2);
     builder.Property(invoice => invoice.Version).IsConcurrencyToken();
     builder.HasIndex(invoice => invoice.IssuedAtUtc);
     builder.HasIndex(invoice => invoice.OrderId).IsUnique();
@@ -68,6 +78,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
       line.WithOwner().HasForeignKey("InvoiceId");
       line.HasKey("InvoiceId", nameof(InvoiceLine.BookId));
       line.Property(l => l.Title).HasMaxLength(Book.TitleMaxLength);
+      line.Property(l => l.VatRate).HasPrecision(5, 2);
       line.HasOne<Book>().WithMany().HasForeignKey(l => l.BookId).OnDelete(DeleteBehavior.Restrict);
     });
 

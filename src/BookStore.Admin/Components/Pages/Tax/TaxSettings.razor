@@ -1,0 +1,82 @@
+@page "/tax"
+@attribute [Authorize(Policy = Permission.TaxManage)]
+@using System.Globalization
+@inherits StorePage
+
+<PageTitle>@L["TaxSettings"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["TaxSettings"]</MudText>
+</div>
+
+@if (_profile is null)
+{
+    <MudText>@(_loaded ? L["NothingFound"] : L["Loading"])</MudText>
+}
+else
+{
+    <MudAlert Severity="@(_profile.ElectronicInvoicing == "Production" ? Severity.Success : Severity.Info)" Class="mb-4">
+        @L[$"ElectronicInvoicing_{_profile.ElectronicInvoicing}"]
+    </MudAlert>
+
+    <MudForm @ref="_form">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4">
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Vat"]</MudText>
+                    <MudStack Spacing="2">
+                        <MudSwitch @bind-Value="_profile.ChargesVat" Label="@L["ChargesVat"]" Color="Color.Primary" />
+                        <MudNumericField @bind-Value="_profile.StandardRate" Label="@L["StandardRate"]" Min="0" Max="100" Format="0.##" HideSpinButtons="true"
+                                         Culture="CultureInfo.InvariantCulture" Disabled="!_profile.ChargesVat" />
+                        <MudSwitch @bind-Value="_profile.IsShippingVatable" Label="@L["IsShippingVatable"]" Color="Color.Primary" Disabled="!_profile.ChargesVat" />
+                        <MudText Typo="Typo.body2">@L["VatText"]</MudText>
+                    </MudStack>
+                </MudPaper>
+                <MudPaper Class="pa-4 mt-3">
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["ItemCodes"]</MudText>
+                    <MudStack Spacing="2">
+                        <MudTextField @bind-Value="_profile.BookItemCode" Label="@L["BookItemCode"]" MaxLength="100" />
+                        <MudTextField @bind-Value="_profile.ShippingItemCode" Label="@L["ShippingItemCode"]" MaxLength="100" />
+                        <MudText Typo="Typo.body2">@L["ItemCodesText"]</MudText>
+                        <MudNumericField @bind-Value="_profile.NationalIdThreshold" Label="@L["NationalIdThreshold"]" Min="0" Max="1_000_000_000" Format="0.##"
+                                         HideSpinButtons="true" Culture="CultureInfo.InvariantCulture" />
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudPaper Class="pa-4">
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@L["Company"]</MudText>
+                    <MudStack Spacing="2">
+                        <MudTextField @bind-Value="_profile.CompanyName" Label="@L["CompanyName"]" MaxLength="200" />
+                        <MudTextField @bind-Value="_profile.RegistrationNumber" Label="@L["TaxId_Business"]" MaxLength="10" />
+                        <MudTextField @bind-Value="_profile.ActivityCode" Label="@L["ActivityCode"]" MaxLength="10" />
+                        <MudTextField @bind-Value="_profile.BranchId" Label="@L["BranchId"]" MaxLength="10" />
+                        <MudTextField @bind-Value="_profile.Governorate" Label="@L["Governorate"]" MaxLength="100" />
+                        <MudTextField @bind-Value="_profile.City" Label="@L["City"]" MaxLength="100" />
+                        <MudTextField @bind-Value="_profile.Street" Label="@L["Street"]" MaxLength="100" />
+                        <MudTextField @bind-Value="_profile.BuildingNumber" Label="@L["BuildingNumber"]" MaxLength="100" />
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="SaveAsync" Class="mt-4 align-self-start">@L["Save"]</MudButton>
+    </MudForm>
+}
+
+@code {
+    private TaxProfile? _profile;
+    private MudForm _form = null!;
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _profile = await LoadAsync(() => Api.GetTaxProfileAsync());
+        _loaded = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        await _form.ValidateAsync();
+        if (_form.IsValid) await RunAsync(() => Api.UpdateTaxProfileAsync(_profile!), "Saved");
+    }
+}

@@ -2,6 +2,8 @@ using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.TaxAggregate;
+using BookStore.UseCases.Tax;
 
 namespace BookStore.UseCases.Shop;
 
@@ -12,13 +14,15 @@ namespace BookStore.UseCases.Shop;
 public record GetQuoteQuery(CustomerId? CustomerId, Currency Currency, IReadOnlyList<BookQuantity> Items)
   : IQuery<Result<QuoteDto>>;
 
-/// <param name="Subtotal">The books after the discount. Lines without a price are left out.</param>
+/// <param name="Subtotal">The books after the discount and before VAT. Lines without a price are left out.</param>
+/// <param name="Vat">On the books and the shipping, by the same rules as <see cref="Order.ApplyVat"/>.</param>
 public record QuoteDto(
   string Currency,
   decimal DiscountPercent,
   IReadOnlyList<QuoteLineDto> Lines,
   decimal Subtotal,
   decimal ShippingFee,
+  decimal Vat,
   decimal Total);
 
 /// <param name="Title">Null when the book doesn't exist.</param>
@@ -31,6 +35,7 @@ public class GetQuoteHandler(
   IReadRepository<Book> books,
   IReadRepository<Customer> customers,
   IReadRepository<ExchangeRate> rates,
+  IReadRepository<TaxProfile> taxProfiles,
   ShopSettings settings) : IQueryHandler<GetQuoteQuery, Result<QuoteDto>>
 {
   public async ValueTask<Result<QuoteDto>> Handle(GetQuoteQuery query, CancellationToken ct)
@@ -49,8 +54,15 @@ public class GetQuoteHandler(
       .ToList();
 
     var subtotal = lines.Sum(line => line.Total ?? 0);
-    return new QuoteDto(query.Currency.Name, discount, lines, subtotal, shippingFee.Value,
-      subtotal + shippingFee.Value);
+    var vatRules = (await taxProfiles.GetOrDefaultAsync(ct)).RulesFor(customer);
+    var vat = GetVat(shippingFee.Value, vatRules.IsShippingVatable)
+      + lines.Sum(line => line.Total is { } total ? GetVat(total, booksById[BookId.From(line.BookId)].IsVatable) : 0);
+
+    return new QuoteDto(query.Currency.Name, discount, lines, subtotal, shippingFee.Value, vat,
+      subtotal + shippingFee.Value + vat);
+
+    decimal GetVat(decimal amount, bool isVatable) =>
+      Order.GetVat(query.Currency, amount, vatRules.For(isVatable).Rate);
   }
 
   private static QuoteLineDto GetLine(BookQuantity item, Book? book, Currency currency, decimal discount,

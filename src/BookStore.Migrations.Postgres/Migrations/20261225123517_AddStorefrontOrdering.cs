@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace BookStore.Migrations.Postgres.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225122851_AddStorefrontOrdering : Migration
+public partial class _20261225123517_AddStorefrontOrdering : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)

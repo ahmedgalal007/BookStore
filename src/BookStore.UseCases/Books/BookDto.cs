@@ -13,4 +13,6 @@ public record BookDto(
   decimal Price,
   string Currency,
   int StockQuantity,
-  bool IsActive);
+  bool IsActive,
+  bool IsVatable,
+  string? ItemCode);

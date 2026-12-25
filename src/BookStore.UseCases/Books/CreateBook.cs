@@ -14,7 +14,9 @@ public record CreateBookCommand(
   int? NumberInSeries,
   decimal Price,
   Currency Currency,
-  int StockQuantity) : ICommand<Result<BookId>>;
+  int StockQuantity,
+  bool IsVatable = false,
+  string? ItemCode = null) : ICommand<Result<BookId>>;
 
 public class CreateBookHandler(
   IRepository<Book> books,
@@ -33,6 +35,9 @@ public class CreateBookHandler(
 
     var seriesResult = await book.SetSeriesAsync(command.SeriesId, command.NumberInSeries, series, ct);
     if (!seriesResult.IsSuccess) return seriesResult;
+
+    var taxResult = book.SetTax(command.IsVatable, command.ItemCode);
+    if (!taxResult.IsSuccess) return taxResult;
 
     var stockResult = book.AdjustStock(command.StockQuantity);
     if (!stockResult.IsSuccess) return stockResult;

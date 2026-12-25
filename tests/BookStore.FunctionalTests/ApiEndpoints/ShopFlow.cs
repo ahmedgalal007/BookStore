@@ -159,6 +159,36 @@ public abstract class ShopFlow(DatabaseFixture fixture) : IAsyncLifetime
   }
 
   [Fact]
+  public async Task VatIsInTheQuoteAndTheOrderAlike()
+  {
+    var bookId = await CreateBookAsync(100, stock: 5);
+    var publisherId = await CreateAsync("/Publishers", new { name = "دار النشر" });
+    var pensId = await CreateAsync("/Books",
+      new { title = "أقلام", publisherId, price = 33.33, stockQuantity = 5, isVatable = true });
+    var (customer, _) = await RegisterAsync();
+    await SetVatAsync(true);
+    try
+    {
+      // 14% of 99.99 and of the shipping. Books are exempt.
+      var quote = await QuoteAsync(customer, (bookId, 1), (pensId, 3));
+      quote.Vat.ShouldBe(14.00m + 7);
+      quote.Total.ShouldBe(199.99m + 50 + 21);
+      (await QuoteAsync(_visitor, (bookId, 1), (pensId, 3))).Total.ShouldBe(quote.Total);
+
+      var orderId = await PlaceAsync(customer, OrderRequest(quote.Total, (bookId, 1), (pensId, 3)));
+      await CreateAsync($"/Orders/{orderId}/Confirm");
+      var order = await GetAsync<ShopOrderDto>(customer, $"/Shop/Orders/{orderId}");
+      order.Vat.ShouldBe(quote.Vat);
+      order.Total.ShouldBe(quote.Total);
+      order.Balance.ShouldBe(quote.Total);
+    }
+    finally
+    {
+      await SetVatAsync(false);
+    }
+  }
+
+  [Fact]
   public async Task PricesAndShippingAreConvertedToTheChosenCurrency()
   {
     (await _admin.PutAsJsonAsync("/ExchangeRates/USD", new { rateToBase = 50 }, _ct)).EnsureSuccessStatusCode();
@@ -289,6 +319,10 @@ public abstract class ShopFlow(DatabaseFixture fixture) : IAsyncLifetime
     expectedTotal,
     items = items.Select(i => new { bookId = i.BookId, quantity = i.Quantity })
   };
+
+  private async Task SetVatAsync(bool isOn) =>
+    (await _admin.PutAsJsonAsync("/Tax/Profile", new { chargesVat = isOn, isShippingVatable = isOn }, _ct))
+      .EnsureSuccessStatusCode();
 
   private async Task<int> PlaceAsync(HttpClient customer, object request)
   {

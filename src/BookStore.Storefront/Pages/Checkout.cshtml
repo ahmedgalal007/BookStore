@@ -36,7 +36,7 @@
                 <li><span><bdi>@line.Title</bdi> × @line.Quantity</span> <span class="ltr">@Display.Money(line.Total ?? 0, quote.Currency)</span></li>
             }
         </ul>
-        <partial name="_Totals" model="(quote.DiscountPercent, quote.Subtotal, quote.ShippingFee, quote.Total, quote.Currency)" />
+        <partial name="_Totals" model="(quote.DiscountPercent, quote.Subtotal, quote.ShippingFee, quote.Vat, quote.Total, quote.Currency)" />
         <p class="small">@L["PaymentNote"]</p>
         <button class="btn btn-primary w-100">@L["PlaceOrder"]</button>
     </aside>

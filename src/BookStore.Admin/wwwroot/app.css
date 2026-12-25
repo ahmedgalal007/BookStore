@@ -91,6 +91,7 @@ h1:focus {
 
 .details dd {
     margin: 0;
+    min-width: 0;
 }
 
 .details .total {

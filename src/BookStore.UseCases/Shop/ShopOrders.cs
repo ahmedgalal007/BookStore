@@ -23,6 +23,7 @@ public record ShopOrderDto(
   decimal DiscountPercent,
   decimal Subtotal,
   decimal ShippingFee,
+  decimal Vat,
   decimal Total,
   string ShippingAddress,
   string? InvoiceNumber,
@@ -71,7 +72,7 @@ public class GetShopOrderHandler(IOrderQueryService orders, IInvoiceQueryService
     var invoice = order.InvoiceId is { } invoiceId ? await invoices.GetAsync(InvoiceId.From(invoiceId), ct) : null;
 
     return new ShopOrderDto(order.Id, order.Number, order.Status, order.CreatedAtUtc, order.Currency,
-      order.DiscountPercent, order.Subtotal, order.ShippingFee, order.Total, order.ShippingAddress,
+      order.DiscountPercent, order.Subtotal, order.ShippingFee, order.Vat, order.Total, order.ShippingAddress,
       invoice?.Number, invoice?.PaidAmount, invoice?.CreditedAmount, invoice?.RefundDue, invoice?.Balance,
       order.Lines.Select(l => new ShopOrderLineDto(l.BookId, l.Title, l.UnitPrice, l.Quantity, l.Total)).ToList(),
       order.Shipments.Select(s => new ShopShipmentDto(s.Number, s.Status, s.Carrier, s.TrackingNumber,
