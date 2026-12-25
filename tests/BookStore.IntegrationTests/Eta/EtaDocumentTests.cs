@@ -5,6 +5,7 @@ using System.Text;
 using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
+using BookStore.Core.CustomerReturnAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.Core.PublisherAggregate;
@@ -42,6 +43,43 @@ public class EtaDocumentTests
 
     document.NetAmount.ShouldBe(document.TotalSalesAmount - document.TotalDiscountAmount);
     document.TotalAmount.ShouldBe(document.NetAmount + document.TaxTotals.Single().Amount);
+  }
+
+  [Theory]
+  [InlineData(33.33, 15, "EGP", 1)]
+  [InlineData(33.333, 0, "EGP", 1)]
+  [InlineData(1.075, 12.5, "KWD", 157.12346)]
+  [InlineData(100, 100, "EGP", 1)]
+  public void CreditNotes_ForACopyEachNeverExceedTheInvoice(decimal price, decimal discount, string currency, decimal rate)
+  {
+    var data = CreateData(price, discount, currency, rate);
+    var sent = EtaSerializer.ToJson(EtaDocumentBuilder.Build(data, "1.0"));
+    var invoice = EtaSerializer.FromJson(sent);
+    var sold = invoice.InvoiceLines[0];
+
+    var notes = Enumerable.Range(1, 3).Select(id =>
+    {
+      var customerReturn = new CustomerReturn(data.Invoice, [new(BookId.From(1), 1)], ReturnReason.Unsold, null,
+        DateTime.UtcNow) { Id = CustomerReturnId.From(id) };
+      customerReturn.Receive([new(BookId.From(1), 1, 0)], data.Invoice, DateTime.UtcNow).IsSuccess.ShouldBeTrue();
+      return EtaDocumentBuilder.BuildCreditNote(
+        new ElectronicCreditNoteData(customerReturn, $"RET-{id}", "UUID", sent), "1.0");
+    }).ToList();
+
+    foreach (var note in notes)
+    {
+      var line = note.InvoiceLines.Single();
+      line.UnitValue.ShouldBe(sold.UnitValue);
+      (line.ItemCode, line.Description, line.InternalCode).ShouldBe((sold.ItemCode, sold.Description, sold.InternalCode));
+      line.Discount.Amount.ShouldBeGreaterThanOrEqualTo(0);
+      line.NetTotal.ShouldBe(line.SalesTotal - line.Discount.Amount);
+      line.TaxableItems.Single().Amount.ShouldBe(Round(line.NetTotal * 14 / 100));
+      note.TotalAmount.ShouldBe(line.Total);
+      note.References.ShouldBe(["UUID"]);
+    }
+
+    var difference = sold.NetTotal - notes.Sum(note => note.NetAmount);
+    difference.ShouldBeInRange(0, 0.02m);
   }
 
   [Fact]
@@ -82,7 +120,10 @@ public class EtaDocumentTests
 
   private static decimal Round(decimal amount) => Math.Round(amount, 5, MidpointRounding.AwayFromZero);
 
-  private static EtaDocument Build(decimal price, decimal discount, string currencyCode, decimal rate)
+  private static EtaDocument Build(decimal price, decimal discount, string currencyCode, decimal rate) =>
+    EtaDocumentBuilder.Build(CreateData(price, discount, currencyCode, rate), "1.0");
+
+  private static ElectronicInvoiceData CreateData(decimal price, decimal discount, string currencyCode, decimal rate)
   {
     var currency = Currency.FromName(currencyCode);
     var profile = new TaxProfile();
@@ -102,7 +143,7 @@ public class EtaDocumentTests
     order.ApplyVat(profile.RulesFor(customer), [book]).IsSuccess.ShouldBeTrue();
     order.Confirm();
 
-    return EtaDocumentBuilder.Build(new ElectronicInvoiceData(new Invoice(order, DateTime.UtcNow), "INV-000001",
-      customer, profile, new Dictionary<int, string> { [1] = "EG-123456789-BOOK" }), "1.0");
+    return new ElectronicInvoiceData(new Invoice(order, DateTime.UtcNow) { Id = InvoiceId.From(1) }, "INV-000001",
+      customer, profile, new Dictionary<int, string> { [1] = "EG-123456789-BOOK" });
   }
 }

@@ -46,7 +46,7 @@ public record ShipmentLine(int BookId, string Title, int Quantity);
 
 public record CustomerReturn(int Id, string Number, int OrderId, string OrderNumber, int InvoiceId, string CustomerName,
   string Status, string Reason, string? Notes, DateTime CreatedAtUtc, DateTime? ReceivedAtUtc, string Currency,
-  decimal Credit, IReadOnlyList<ReturnLine> Lines);
+  decimal Credit, bool NeedsCreditNote, ElectronicDocument? CreditNote, IReadOnlyList<ReturnLine> Lines);
 
 public record ReturnLine(int BookId, string Title, int Quantity, int RestockedQuantity, int DamagedQuantity,
   decimal Credit);
@@ -59,9 +59,9 @@ public record Invoice(int Id, string Number, int OrderId, string OrderNumber, in
   string Status, DateTime IssuedAtUtc, string Currency, decimal ExchangeRate, decimal DiscountPercent,
   decimal ShippingFee, decimal Vat, decimal Total, decimal PaidAmount, decimal CreditedAmount, decimal Balance,
   decimal RefundDue, IReadOnlyList<InvoiceLine> Lines, IReadOnlyList<Payment> Payments,
-  ElectronicInvoice? ElectronicInvoice);
+  ElectronicDocument? ElectronicInvoice);
 
-public record ElectronicInvoice(string Status, bool IsProduction, DateTime SentAtUtc, string? Uuid, string? Error,
+public record ElectronicDocument(string Status, bool IsProduction, DateTime SentAtUtc, string? Uuid, string? Error,
   string? CancelReason);
 
 public record InvoiceLine(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,

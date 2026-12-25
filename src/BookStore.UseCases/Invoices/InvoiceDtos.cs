@@ -39,7 +39,7 @@ public record InvoiceDto(
   decimal RefundDue,
   IReadOnlyList<InvoiceLineDto> Lines,
   IReadOnlyList<PaymentDto> Payments,
-  ElectronicInvoiceDto? ElectronicInvoice);
+  ElectronicDocumentDto? ElectronicInvoice);
 
 public record InvoiceLineDto(int BookId, string Title, decimal UnitPrice, int Quantity, decimal Total,
   string VatTreatment, decimal VatRate, decimal Vat);

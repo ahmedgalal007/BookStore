@@ -105,6 +105,15 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
   public Task CancelElectronicInvoiceAsync(int invoiceId, string reason) =>
     SendAsync(HttpMethod.Post, $"/Invoices/{invoiceId}/ElectronicInvoice/Cancel", new { reason });
 
+  public Task SendCreditNoteAsync(int returnId) =>
+    SendAsync(HttpMethod.Post, $"/Returns/{returnId}/ElectronicCreditNote");
+
+  public Task RefreshCreditNoteAsync(int returnId) =>
+    SendAsync(HttpMethod.Post, $"/Returns/{returnId}/ElectronicCreditNote/Refresh");
+
+  public Task CancelCreditNoteAsync(int returnId, string reason) =>
+    SendAsync(HttpMethod.Post, $"/Returns/{returnId}/ElectronicCreditNote/Cancel", new { reason });
+
   public Task<TaxProfile> GetTaxProfileAsync(CancellationToken ct = default) => GetAsync<TaxProfile>("/Tax/Profile", ct);
 
   public Task UpdateTaxProfileAsync(TaxProfile profile) => SendAsync(HttpMethod.Put, "/Tax/Profile", profile);

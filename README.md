@@ -131,6 +131,8 @@ The VAT report has the sales side of the monthly return.
 
 **E-invoices** go to the Egyptian Tax Authority's system from the invoice's page. The API signs the invoice, sends it, and then asks for its status every minute. If the answer to a sent invoice is lost, it is never sent again before the tax authority has been asked whether it arrived. An order can't be cancelled while its e-invoice is active.
 
+A **credit note** tells the tax authority about returned books. When a return is received and the tax authority has accepted its invoice, send the note from the return on the order's page. The Returns page shows which are missing. The note is made from the invoice as it was sent, because the tax authority allows only quantities and amounts to differ. An invoice can't be cancelled at the tax authority while it has an active credit note.
+
 Before the first one, the company needs:
 
 1. An account on the e-invoicing portal, with this system registered there as an ERP. The portal gives a client ID and a client secret.
@@ -148,7 +150,7 @@ dotnet user-secrets set "ElectronicInvoicing:CertificateThumbprint" "..." --proj
 
 For a file, set `CertificateFile` and `CertificatePassword` instead of `CertificateThumbprint`. Everything goes to the tax authority's test system until `ElectronicInvoicing:IsProduction` is `true`. Without a certificate, the test system still gets unsigned invoices, so you can try the connection first.
 
-Not covered: credit and debit notes (send the credit note for a return from the e-invoicing portal), e-receipts for retail customers, and VAT on purchases.
+Not covered: debit notes, e-receipts for retail customers, and VAT on purchases.
 
 ## Staff accounts and roles
 

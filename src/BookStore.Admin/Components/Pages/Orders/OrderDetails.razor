@@ -104,6 +104,16 @@ else
                         </div>
                         <MudText Typo="Typo.body2">@L[$"ReturnReason_{customerReturn.Reason}"] <bdi>@customerReturn.Notes</bdi></MudText>
                         <ReturnLines Return="customerReturn" />
+                        @if (customerReturn.NeedsCreditNote || customerReturn.CreditNote is not null)
+                        {
+                            <MudDivider Class="my-3" />
+                            <ElectronicDocumentPanel Title="@L["CreditNote"]" Document="customerReturn.CreditNote"
+                                                     CanSend="customerReturn.NeedsCreditNote"
+                                                     Send="() => Api.SendCreditNoteAsync(customerReturn.Id)"
+                                                     Refresh="() => Api.RefreshCreditNoteAsync(customerReturn.Id)"
+                                                     Cancel="reason => Api.CancelCreditNoteAsync(customerReturn.Id, reason)"
+                                                     OnChanged="ReloadAsync" />
+                        }
                     </MudPaper>
                 }
             }

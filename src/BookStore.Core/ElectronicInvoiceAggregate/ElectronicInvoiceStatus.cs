@@ -22,6 +22,6 @@ public sealed class ElectronicInvoiceStatus : SmartEnum<ElectronicInvoiceStatus>
 
   private ElectronicInvoiceStatus(string name, int value) : base(name, value) { }
 
-  /// <summary>True while the invoice counts, or may count, at the tax authority.</summary>
+  /// <summary>True while the document counts, or may count, at the tax authority.</summary>
   public bool IsActive => this == Sending || this == Submitted || this == Valid || this == CancellationRequested;
 }

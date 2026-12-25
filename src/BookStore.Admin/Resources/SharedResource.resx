@@ -850,7 +850,7 @@
     <value>Send</value>
   </data>
   <data name="SendToTaxAuthorityQuestion" xml:space="preserve">
-    <value>The invoice will be signed and sent to the tax authority. Continue?</value>
+    <value>It will be signed and sent to the tax authority. Continue?</value>
   </data>
   <data name="CheckStatus" xml:space="preserve">
     <value>Check status</value>
@@ -862,13 +862,13 @@
     <value>The buyer sees the reason. The tax authority allows this only for some days after sending.</value>
   </data>
   <data name="ElectronicInvoiceSent" xml:space="preserve">
-    <value>The invoice was sent. The tax authority is checking it.</value>
+    <value>Sent. The tax authority is checking it now.</value>
   </data>
   <data name="StatusChecked" xml:space="preserve">
     <value>The status is up to date.</value>
   </data>
   <data name="ElectronicInvoiceCancelRequested" xml:space="preserve">
-    <value>The cancellation was requested.</value>
+    <value>The tax authority was asked to cancel it.</value>
   </data>
   <data name="ElectronicInvoiceStatus_Sending" xml:space="preserve">
     <value>No answer yet</value>
@@ -997,13 +997,13 @@
     <value>Add the codes for books and shipping under Tax and e-invoicing first.</value>
   </data>
   <data name="Error_einvoice.already_sent" xml:space="preserve">
-    <value>The invoice was already sent. Check its status.</value>
+    <value>It was already sent. Check its status.</value>
   </data>
   <data name="Error_einvoice.no_answer" xml:space="preserve">
-    <value>The tax authority didn't answer. Check the status to see if the invoice arrived.</value>
+    <value>The tax authority didn't answer. Check the status to see whether it arrived.</value>
   </data>
   <data name="Error_einvoice.refused" xml:space="preserve">
-    <value>The tax authority didn't accept the invoice. The reason is in the e-invoice box.</value>
+    <value>The tax authority didn't accept it. The reason is shown with its status.</value>
   </data>
   <data name="Error_einvoice.signing_failed" xml:space="preserve">
     <value>Signing failed. Check that the e-seal is connected and not expired.</value>
@@ -1012,10 +1012,10 @@
     <value>The tax authority gave no usable answer. Try again in a while.</value>
   </data>
   <data name="Error_einvoice.wrong_status" xml:space="preserve">
-    <value>The e-invoice's status doesn't allow this.</value>
+    <value>Its status at the tax authority doesn't allow this.</value>
   </data>
   <data name="Error_einvoice.cancel_too_late" xml:space="preserve">
-    <value>The time for cancelling has passed. A credit note is needed.</value>
+    <value>The tax authority no longer allows cancelling it. Books that came back need a return with a credit note.</value>
   </data>
   <data name="Error_einvoice.cancel_refused" xml:space="preserve">
     <value>The tax authority refused the cancellation.</value>
@@ -1118,5 +1118,17 @@
   </data>
   <data name="Error_return.wrong_status" xml:space="preserve">
     <value>The return's status doesn't allow this any more.</value>
+  </data>
+  <data name="CreditNote" xml:space="preserve">
+    <value>Credit note</value>
+  </data>
+  <data name="CreditNoteNeeded" xml:space="preserve">
+    <value>Not sent yet</value>
+  </data>
+  <data name="Error_einvoice.invoice_not_valid" xml:space="preserve">
+    <value>The tax authority must accept the invoice before its credit note.</value>
+  </data>
+  <data name="Error_einvoice.has_credit_note" xml:space="preserve">
+    <value>Cancel the credit notes of this invoice at the tax authority first.</value>
   </data>
 </root>

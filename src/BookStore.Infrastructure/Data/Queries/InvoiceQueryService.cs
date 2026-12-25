@@ -19,7 +19,7 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
       invoices = invoices.Where(i => i.Status != InvoiceStatus.Void && i.PaidAmount + i.CreditedAmount > i.Total);
     }
 
-    var isProduction = taxAuthority.Connection == TaxAuthorityConnection.Production;
+    var isProduction = taxAuthority.IsProduction;
     return invoices
       .OrderByDescending(i => i.Id)
       .Select(i => new InvoiceSummaryDto(
@@ -50,7 +50,7 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
 
     var customerName = await db.Customers.Where(c => c.Id == invoice.CustomerId).Select(c => c.Name).SingleAsync(ct);
 
-    var isProduction = taxAuthority.Connection == TaxAuthorityConnection.Production;
+    var isProduction = taxAuthority.IsProduction;
     var electronicInvoice = await db.ElectronicInvoices.AsNoTracking()
       .SingleOrDefaultAsync(d => d.InvoiceId == invoiceId && d.IsProduction == isProduction, ct);
 
@@ -77,6 +77,6 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
         l.VatTreatment.Name, l.VatRate, l.Vat)).ToList(),
       invoice.Payments.OrderBy(p => p.PaidAtUtc)
         .Select(p => new PaymentDto(p.Amount, p.Method.Name, p.Reference, p.PaidAtUtc)).ToList(),
-      electronicInvoice is null ? null : ElectronicInvoiceDto.From(electronicInvoice));
+      electronicInvoice is null ? null : ElectronicDocumentDto.From(electronicInvoice));
   }
 }

@@ -39,41 +39,10 @@ public class SendElectronicInvoiceHandler(
     var content = await PrepareAsync(invoice, ct);
     if (!content.IsSuccess) return Result.Invalid(content.ValidationErrors);
 
-    var isProduction = taxAuthority.Connection == TaxAuthorityConnection.Production;
     var now = clock.GetUtcNow().UtcDateTime;
-    var document = (await documents.ListAsync(new ElectronicInvoicesByInvoiceSpec(invoice.Id), ct))
-      .SingleOrDefault(d => d.IsProduction == isProduction);
-
-    // Saved before it is sent, so that a lost answer or a crash can't make us forget that it may have arrived.
-    if (document is null)
-    {
-      document = await documents.AddAsync(new ElectronicInvoice(invoice.Id, isProduction, content.Value, now), ct);
-    }
-    else
-    {
-      var again = document.SendAgain(content.Value, now);
-      if (!again.IsSuccess) return again;
-      await documents.SaveChangesAsync(ct);
-    }
-
-    // From here on the document may be on its way, so a closed browser must not stop us from noting the answer.
-    var outcome = await taxAuthority.SendAsync(content.Value, CancellationToken.None);
-    switch (outcome)
-    {
-      case SendOutcome.Received received:
-        document.MarkReceived(received.Document.Uuid, received.Document.LongId);
-        await documents.SaveChangesAsync(CancellationToken.None);
-        return Result.Success();
-
-      case SendOutcome.Refused refused:
-        document.MarkFailed(refused.Error);
-        await documents.SaveChangesAsync(CancellationToken.None);
-        return BusinessRule.Broken("einvoice.refused", refused.Error);
-
-      default:
-        return BusinessRule.Broken("einvoice.no_answer",
-          "The tax authority didn't answer. Check the status before sending it again.");
-    }
+    return await taxAuthority.SendAsync<ElectronicInvoice, ElectronicInvoiceId>(documents,
+      await documents.FindCurrentAsync(invoice.Id, taxAuthority, ct),
+      () => new ElectronicInvoice(invoice.Id, taxAuthority.IsProduction, content.Value, now), content.Value, now, ct);
   }
 
   private async Task<Result<string>> PrepareAsync(Invoice invoice, CancellationToken ct)

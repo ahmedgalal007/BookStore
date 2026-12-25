@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<Shipment> Shipments => Set<Shipment>();
   public DbSet<TaxProfile> TaxProfiles => Set<TaxProfile>();
   public DbSet<ElectronicInvoice> ElectronicInvoices => Set<ElectronicInvoice>();
+  public DbSet<ElectronicCreditNote> ElectronicCreditNotes => Set<ElectronicCreditNote>();
   public DbSet<CustomerReturn> CustomerReturns => Set<CustomerReturn>();
   public DbSet<PublisherEarning> PublisherEarnings => Set<PublisherEarning>();
   public DbSet<Payout> Payouts => Set<Payout>();

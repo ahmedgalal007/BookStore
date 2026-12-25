@@ -1,4 +1,5 @@
 using BookStore.Core.CustomerAggregate;
+using BookStore.Core.CustomerReturnAggregate;
 using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.TaxAggregate;
@@ -10,14 +11,19 @@ public interface ITaxAuthority
 {
   TaxAuthorityConnection Connection { get; }
 
+  bool IsProduction => Connection == TaxAuthorityConnection.Production;
+
   /// <summary>Writes the invoice in the tax authority's format and signs it. Sends nothing.</summary>
   Result<string> Prepare(ElectronicInvoiceData data);
+
+  /// <summary>Like <see cref="Prepare"/>, for the books that came back from an invoice.</summary>
+  Result<string> PrepareCreditNote(ElectronicCreditNoteData data);
 
   Task<SendOutcome> SendAsync(string content, CancellationToken ct);
 
   /// <summary>Looks for a document whose sending was never answered.</summary>
   /// <returns>Null when the tax authority doesn't have it.</returns>
-  Task<Result<ReceivedDocument?>> FindAsync(string invoiceNumber, DateTime sentAtUtc, CancellationToken ct);
+  Task<Result<ReceivedDocument?>> FindAsync(string number, DateTime sentAtUtc, CancellationToken ct);
 
   Task<Result<DocumentState>> GetStateAsync(string uuid, CancellationToken ct);
 
@@ -41,6 +47,12 @@ public enum TaxAuthorityConnection
 /// <param name="ItemCodes">The code of every book on the invoice, by book id.</param>
 public record ElectronicInvoiceData(Invoice Invoice, string Number, Customer Customer, TaxProfile Profile,
   IReadOnlyDictionary<int, string> ItemCodes);
+
+/// <param name="Return">The received return.</param>
+/// <param name="Number">Its number, such as RET-000012.</param>
+/// <param name="InvoiceUuid">The tax authority's number for the invoice.</param>
+/// <param name="InvoiceContent">The invoice as it was sent. The credit note must agree with it.</param>
+public record ElectronicCreditNoteData(CustomerReturn Return, string Number, string InvoiceUuid, string InvoiceContent);
 
 /// <summary>What became of a document that was sent.</summary>
 public abstract record SendOutcome

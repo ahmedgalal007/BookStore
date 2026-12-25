@@ -1,14 +1,16 @@
 using System.Globalization;
+using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.TaxAggregate;
+using BookStore.UseCases;
 using BookStore.UseCases.ElectronicInvoices;
 
 namespace BookStore.Infrastructure.Eta;
 
 /// <summary>
-/// Writes an invoice as the tax authority's document. All its amounts are in EGP with five decimals, and it
+/// Writes an invoice or a credit note as the tax authority's document. All its amounts are in EGP with five decimals, and it
 /// recalculates them, so VAT here is the exact percentage and can differ from the printed invoice, which is
 /// rounded to the currency, by a fraction of a piastre per line.
 /// </summary>
@@ -16,13 +18,14 @@ internal static class EtaDocumentBuilder
 {
   private const string Vat = "T1";
   private const string Each = "EA";
+  private const string ExportInvoice = "ei";
 
   public static EtaDocument Build(ElectronicInvoiceData data, string version)
   {
     var (invoice, number, customer, profile, itemCodes) = data;
 
     var lines = invoice.Lines
-      .Select(line => BuildLine(invoice, line.Title, itemCodes[line.BookId.Value], $"BOOK-{line.BookId.Value}",
+      .Select(line => BuildLine(invoice, line.Title, itemCodes[line.BookId.Value], CodeOf(line.BookId),
         line.UnitPrice, line.Quantity, line.Total, line.VatTreatment, line.VatRate))
       .ToList();
     if (invoice.ShippingFee > 0)
@@ -31,27 +34,83 @@ internal static class EtaDocumentBuilder
         invoice.ShippingFee, invoice.ShippingVatTreatment, invoice.ShippingVatRate));
     }
 
-    var taxTotals = lines.SelectMany(line => line.TaxableItems)
-      .GroupBy(tax => tax.TaxType)
-      .Select(group => new EtaTaxTotal(group.Key, group.Sum(tax => tax.Amount)))
-      .ToList();
-
-    return new EtaDocument(
+    var isExport = customer.TaxDetails?.Type == TaxpayerType.Foreigner;
+    return WithTotals(new EtaDocument(
       BuildIssuer(profile),
       BuildReceiver(customer),
-      customer.TaxDetails?.Type == TaxpayerType.Foreigner ? "ei" : "i",
+      isExport ? ExportInvoice : "i",
       version,
-      invoice.IssuedAtUtc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
+      Format(invoice.IssuedAtUtc),
+      isExport ? BusinessCalendar.DayOf(invoice.IssuedAtUtc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
       profile.ActivityCode,
       number,
+      References: null,
       lines,
-      lines.Sum(line => line.SalesTotal),
-      lines.Sum(line => line.Discount.Amount),
-      lines.Sum(line => line.NetTotal),
-      taxTotals,
-      ExtraDiscountAmount: 0,
-      TotalItemsDiscountAmount: 0,
-      lines.Sum(line => line.Total));
+      0, 0, 0, [], 0, 0, 0));
+  }
+
+  /// <summary>
+  /// The invoice as it was sent, with only the copies that came back. The tax authority refuses a credit note
+  /// that differs from its invoice in anything but quantities and amounts, so the company's and the customer's
+  /// newer details are not used.
+  /// </summary>
+  public static EtaDocument BuildCreditNote(ElectronicCreditNoteData data, string version)
+  {
+    var invoice = EtaSerializer.FromJson(data.InvoiceContent);
+    var lines = data.Return.Lines
+      .Where(line => line.ReceivedQuantity > 0)
+      .Select(line => BuildCreditLine(invoice.InvoiceLines.Single(l => l.InternalCode == CodeOf(line.BookId)),
+        line.ReceivedQuantity, line.Credit))
+      .ToList();
+
+    return WithTotals(invoice with
+    {
+      DocumentType = invoice.DocumentType == ExportInvoice ? "ec" : "c",
+      DocumentTypeVersion = version,
+      DateTimeIssued = Format(data.Return.ReceivedAtUtc!.Value),
+      InternalId = data.Number,
+      References = [data.InvoiceUuid],
+      InvoiceLines = lines
+    });
+  }
+
+  private static EtaLine BuildCreditLine(EtaLine sold, int quantity, decimal credit)
+  {
+    var price = sold.UnitValue.AmountSold ?? sold.UnitValue.AmountEgp;
+    var exchangeRate = sold.UnitValue.CurrencyExchangeRate ?? 1;
+
+    // The discount is rounded up, so that all credit notes of an invoice together never exceed it.
+    var sales = Round(sold.UnitValue.AmountEgp * quantity);
+    var discount = Math.Clamp(
+      Math.Round((price * quantity - credit) * exchangeRate, 5, MidpointRounding.ToPositiveInfinity), 0, sales);
+    var net = sales - discount;
+    var taxes = sold.TaxableItems.Select(tax => tax with { Amount = Round(net * tax.Rate / 100) }).ToList();
+
+    return sold with
+    {
+      Quantity = quantity,
+      SalesTotal = sales,
+      Discount = new EtaDiscount(0, discount),
+      NetTotal = net,
+      TaxableItems = taxes,
+      Total = net + taxes.Sum(tax => tax.Amount)
+    };
+  }
+
+  private static EtaDocument WithTotals(EtaDocument document)
+  {
+    var lines = document.InvoiceLines;
+    return document with
+    {
+      TotalSalesAmount = lines.Sum(line => line.SalesTotal),
+      TotalDiscountAmount = lines.Sum(line => line.Discount.Amount),
+      NetAmount = lines.Sum(line => line.NetTotal),
+      TaxTotals = lines.SelectMany(line => line.TaxableItems)
+        .GroupBy(tax => tax.TaxType)
+        .Select(group => new EtaTaxTotal(group.Key, group.Sum(tax => tax.Amount)))
+        .ToList(),
+      TotalAmount = lines.Sum(line => line.Total)
+    };
   }
 
   private static EtaLine BuildLine(Invoice invoice, string description, string itemCode, string internalCode,
@@ -62,7 +121,8 @@ internal static class EtaDocumentBuilder
     var unitPriceEgp = isEgp ? unitPrice : Round(unitPrice * exchangeRate);
 
     var sales = Round(unitPriceEgp * quantity);
-    var discount = Math.Min(sales, Round((unitPrice * quantity - totalAfterDiscount) * (isEgp ? 1 : exchangeRate)));
+    var discount = Math.Clamp(
+      Round((unitPrice * quantity - totalAfterDiscount) * (isEgp ? 1 : exchangeRate)), 0, sales);
     var net = sales - discount;
     var vat = Round(net * vatRate / 100);
 
@@ -107,6 +167,12 @@ internal static class EtaDocumentBuilder
       : treatment == VatTreatment.Exempt ? "V003"
       : treatment == VatTreatment.Export ? "V001"
       : null;
+
+  /// <summary>Also how a credit note finds the book's line on the invoice.</summary>
+  private static string CodeOf(BookId bookId) => $"BOOK-{bookId.Value}";
+
+  private static string Format(DateTime utc) =>
+    utc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
   private static decimal Round(decimal amount) => Math.Round(amount, 5, MidpointRounding.AwayFromZero);
 

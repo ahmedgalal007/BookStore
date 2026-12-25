@@ -42,6 +42,6 @@ public class CancelElectronicInvoiceValidator : Validator<CancelElectronicInvoic
 {
   public CancelElectronicInvoiceValidator()
   {
-    RuleFor(x => x.Reason).NotEmpty().MaximumLength(ElectronicInvoice.ReasonMaxLength);
+    RuleFor(x => x.Reason).NotEmpty().MaximumLength(ElectronicDocument.ReasonMaxLength);
   }
 }
