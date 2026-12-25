@@ -165,6 +165,14 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
   public Task ResetStaffPasswordAsync(int id, string temporaryPassword) =>
     SendAsync(HttpMethod.Post, $"/Staff/{id}/ResetPassword", new { temporaryPassword });
 
+  public Task<PagedList<ActivityItem>> ListActivityAsync(int? staffId, string? subject, string? search, DateOnly? from,
+    DateOnly? to, int page, int perPage, CancellationToken ct = default) =>
+    GetAsync<PagedList<ActivityItem>>(Url("/Activity", page, perPage, ("staff_id", staffId?.ToString()),
+      ("subject", subject), ("search", search), ("from", from?.ToString("O")), ("to", to?.ToString("O"))), ct);
+
+  public Task<IReadOnlyList<ActivityPerson>> ListActivityPeopleAsync(CancellationToken ct = default) =>
+    GetAsync<IReadOnlyList<ActivityPerson>>("/Activity/People", ct);
+
   private static string Url(string path, DateOnly from, DateOnly to) =>
     QueryHelpers.AddQueryString(path, new Dictionary<string, string?>
     {

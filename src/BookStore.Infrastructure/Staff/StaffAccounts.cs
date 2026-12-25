@@ -1,13 +1,15 @@
 using Ardalis.Result;
 using BookStore.Core;
+using BookStore.Infrastructure.Activity;
 using BookStore.Infrastructure.Data;
 using BookStore.Infrastructure.Data.Queries;
+using BookStore.UseCases.Activity;
 using BookStore.UseCases.Staff;
 using Microsoft.AspNetCore.Identity;
 
 namespace BookStore.Infrastructure.Staff;
 
-public class StaffAccounts(AppDbContext db, UserManager<StaffUser> users) : IStaffAccounts
+public class StaffAccounts(AppDbContext db, UserManager<StaffUser> users, ActivityRecorder activity) : IStaffAccounts
 {
   public async Task<UseCases.PagedResult<StaffMemberDto>> ListAsync(string? search, int page, int perPage, CancellationToken ct)
   {
@@ -35,12 +37,15 @@ public class StaffAccounts(AppDbContext db, UserManager<StaffUser> users) : ISta
     var user = new StaffUser { Name = name.Trim(), MustChangePassword = true };
     SetEmail(user, email);
 
-    await using var transaction = await db.Database.BeginTransactionAsync(ct);
+    // The activity log already has a transaction, unless this is the first administrator.
+    await using var transaction = db.Database.CurrentTransaction is null
+      ? await db.Database.BeginTransactionAsync(ct)
+      : null;
     var result = await users.CreateAsync(user, temporaryPassword.Reveal());
     if (result.Succeeded) result = await users.AddToRolesAsync(user, roles.Distinct());
     if (!result.Succeeded) return ToError(result);
 
-    await transaction.CommitAsync(ct);
+    if (transaction is not null) await transaction.CommitAsync(ct);
     return user.Id;
   }
 
@@ -53,6 +58,10 @@ public class StaffAccounts(AppDbContext db, UserManager<StaffUser> users) : ISta
     user.IsActive = isActive;
     SetEmail(user, email);
     var oldRoles = await users.GetRolesAsync(user);
+    if (!oldRoles.ToHashSet().SetEquals(roles))
+    {
+      activity.Note(new ActivityDetail("Roles", string.Join(", ", oldRoles), string.Join(", ", roles.Distinct())));
+    }
 
     await using var transaction = await db.Database.BeginTransactionAsync(ct);
     var result = await users.UpdateAsync(user);

@@ -1,10 +1,12 @@
 using BookStore.Core.Interfaces;
 using BookStore.Core.Services;
+using BookStore.Infrastructure.Activity;
 using BookStore.Infrastructure.Data;
 using BookStore.Infrastructure.Data.Queries;
 using BookStore.Infrastructure.Eta;
 using BookStore.Infrastructure.Shop;
 using BookStore.Infrastructure.Staff;
+using BookStore.UseCases.Activity;
 using BookStore.UseCases.Books;
 using BookStore.UseCases.Contributors.List;
 using BookStore.UseCases.Customers;
@@ -39,11 +41,13 @@ public static class InfrastructureServiceExtensions
     Guard.Against.NullOrWhiteSpace(connectionString);
 
     services.AddScoped<EventDispatchInterceptor>();
+    services.AddScoped<ActivityRecorder>();
     services.AddScoped<IDomainEventDispatcher, MediatorDomainEventDispatcher>();
 
     services.AddDbContext<AppDbContext>((serviceProvider, options) => options
       .UseBookStoreDatabase(provider, connectionString)
-      .AddInterceptors(serviceProvider.GetRequiredService<EventDispatchInterceptor>()));
+      .AddInterceptors(serviceProvider.GetRequiredService<EventDispatchInterceptor>(),
+        serviceProvider.GetRequiredService<ActivityRecorder>()));
 
     services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>))
            .AddScoped(typeof(IReadRepository<>), typeof(EfRepository<>))
@@ -58,6 +62,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped<ISalesReportQueryService, SalesReportQueryService>()
            .AddScoped<IVatReportQueryService, VatReportQueryService>()
            .AddScoped<IPayoutQueryService, PayoutQueryService>()
+           .AddScoped<IActivityQueryService, ActivityQueryService>()
            .AddSingleton(TimeProvider.System)
            .AddScoped<IDeleteContributorService, DeleteContributorService>();
 

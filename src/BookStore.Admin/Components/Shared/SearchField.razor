@@ -1,12 +1,18 @@
 @inject IStringLocalizer<SharedResource> L
 
-<MudTextField T="string" Value="_text" ValueChanged="SetAsync" Label="@L["Search"]" Clearable="true" DebounceInterval="300" MaxLength="100"
+<MudTextField T="string" Value="_text" ValueChanged="SetAsync" Label="@(Label ?? L["Search"])" Clearable="true" DebounceInterval="300" MaxLength="100"
               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="flex-grow-0" Style="min-width: 14rem" />
 
 @code {
     private string? _text;
 
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>What it starts with.</summary>
+    [Parameter] public string? Text { get; set; }
     [Parameter] public EventCallback<string?> OnSearch { get; set; }
+
+    protected override void OnInitialized() => _text = Text;
 
     private Task SetAsync(string? text)
     {

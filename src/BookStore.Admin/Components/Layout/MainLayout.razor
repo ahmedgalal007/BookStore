@@ -56,8 +56,11 @@
                     <MudDivider Class="my-2" />
                     <MudNavLink Href="/contributors" Icon="@Icons.Material.Filled.Science">@L["Contributors"]</MudNavLink>
                 </Can>
-                <Can Do="@Permission.StaffManage">
+                <Can Do="@Permission.ActivityView">
                     <MudDivider Class="my-2" />
+                    <MudNavLink Href="/activity" Icon="@Icons.Material.Filled.History">@L["Activity"]</MudNavLink>
+                </Can>
+                <Can Do="@Permission.StaffManage">
                     <MudNavLink Href="/staff" Icon="@Icons.Material.Filled.Badge">@L["Staff"]</MudNavLink>
                 </Can>
             </MudNavMenu>

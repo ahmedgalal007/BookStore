@@ -20,5 +20,8 @@ public static class StaffPermissions
 
   /// <summary>Change the company's tax details, and send invoices to the tax authority.</summary>
   public const string TaxManage = "tax.manage";
+
+  /// <summary>See what every member of staff did.</summary>
+  public const string ActivityView = "activity.view";
   public const string StaffManage = "staff.manage";
 }

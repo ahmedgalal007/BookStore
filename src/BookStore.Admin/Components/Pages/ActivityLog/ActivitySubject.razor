@@ -1,0 +1,21 @@
+@* What an action was done to, with a link where it has a page. *@
+@if (Href is null)
+{
+    <bdi>@Item.SubjectText</bdi>
+}
+else
+{
+    <MudLink Href="@Href" Class="@(Item.Subject == "Publisher" ? null : "ltr")"><bdi>@Item.SubjectText</bdi></MudLink>
+}
+
+@code {
+    [Parameter, EditorRequired] public ActivityItem Item { get; set; } = null!;
+
+    private string? Href => Item.Subject switch
+    {
+        "Order" => $"/orders/{Item.SubjectId}",
+        "Invoice" => $"/invoices/{Item.SubjectId}",
+        "Publisher" => $"/payouts/{Item.SubjectId}",
+        _ => null
+    };
+}

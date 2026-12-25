@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225133812_ElectronicReceipts";
+    public override string LastMigrationId => "20261225145939_AddStaffActivity";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -828,6 +828,58 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("TaxProfiles");
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Activity.ActivityEntry", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("Details")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("OccurredAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("StaffName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<int>("StaffUserId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Subject")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<int?>("SubjectId")
+                    .HasColumnType("int");
+
+                b.Property<string>("SubjectText")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OccurredAtUtc");
+
+                b.HasIndex("StaffUserId");
+
+                b.HasIndex("Subject", "SubjectId");
+
+                b.ToTable("ActivityEntries");
             });
 
         modelBuilder.Entity("BookStore.Infrastructure.Shop.CustomerAccount", b =>
@@ -1747,6 +1799,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Address")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("BookStore.Infrastructure.Activity.ActivityEntry", b =>
+            {
+                b.HasOne("BookStore.Infrastructure.Staff.StaffUser", null)
+                    .WithMany()
+                    .HasForeignKey("StaffUserId")
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 

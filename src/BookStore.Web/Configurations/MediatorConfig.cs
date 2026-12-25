@@ -1,6 +1,7 @@
 ﻿using Ardalis.SharedKernel;
 using BookStore.Core.ContributorAggregate;
 using BookStore.Infrastructure;
+using BookStore.Infrastructure.Activity;
 using BookStore.UseCases.Contributors.Create;
 
 namespace BookStore.Web.Configurations;
@@ -29,7 +30,8 @@ public static class MediatorConfig
       // Register pipeline behaviors here (order matters)
       options.PipelineBehaviors =
       [
-        typeof(LoggingBehavior<,>)
+        typeof(LoggingBehavior<,>),
+        typeof(ActivityBehavior<,>)
       ];
 
       // If you have stream behaviors:
