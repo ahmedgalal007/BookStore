@@ -2,6 +2,7 @@
 using BookStore.Core.ContributorAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
+using BookStore.Core.CustomerReturnAggregate;
 using BookStore.Core.ElectronicInvoiceAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
@@ -28,6 +29,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<Shipment> Shipments => Set<Shipment>();
   public DbSet<TaxProfile> TaxProfiles => Set<TaxProfile>();
   public DbSet<ElectronicInvoice> ElectronicInvoices => Set<ElectronicInvoice>();
+  public DbSet<CustomerReturn> CustomerReturns => Set<CustomerReturn>();
   public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
 
   protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -43,6 +45,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     configurationBuilder.Properties<VatTreatment>().HaveConversion<SmartEnumConverter<VatTreatment>>();
     configurationBuilder.Properties<ElectronicInvoiceStatus>()
       .HaveConversion<SmartEnumConverter<ElectronicInvoiceStatus>>();
+    configurationBuilder.Properties<ReturnStatus>().HaveConversion<SmartEnumConverter<ReturnStatus>>();
+    configurationBuilder.Properties<ReturnReason>().HaveConversion<SmartEnumConverter<ReturnReason>>();
     configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 
     // Money: three decimals, because some Arab currencies have them.

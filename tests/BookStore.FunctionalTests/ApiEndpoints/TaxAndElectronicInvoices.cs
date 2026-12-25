@@ -74,6 +74,43 @@ public abstract class TaxAndElectronicInvoices(DatabaseFixture fixture) : IAsync
   }
 
   [Fact]
+  public async Task AReturnGivesTheVatBack()
+  {
+    var before = await GetVatReportAsync();
+    var orderId = await CreateOrderAsync(await CreateBusinessAsync(), shippingFee: 20);
+    var invoiceId = await ConfirmAsync(orderId);
+    var shipmentId = await CreateAsync($"/Orders/{orderId}/Shipments", new { });
+    await PostAsync($"/Shipments/{shipmentId}/Ship", new { carrier = "البريد المصري" });
+    await PostAsync($"/Shipments/{shipmentId}/Deliver");
+
+    var order = await GetAsync<OrderDto>($"/Orders/{orderId}");
+    var bookId = order.Lines.Single(l => l.Vat == 0).BookId;
+    var pensId = order.Lines.Single(l => l.Vat > 0).BookId;
+    var returnId = await CreateAsync($"/Orders/{orderId}/Returns", new
+    {
+      reason = "Unsold",
+      items = new[] { new { bookId, quantity = 1 }, new { bookId = pensId, quantity = 1 } }
+    });
+    await PostAsync($"/Returns/{returnId}/Receive", new
+    {
+      items = new[] { new { bookId, restocked = 1, damaged = 0 }, new { bookId = pensId, restocked = 0, damaged = 1 } }
+    });
+
+    var customerReturn = (await GetAsync<OrderDto>($"/Orders/{orderId}")).Returns.Single();
+    customerReturn.Credit.ShouldBe(157);
+    customerReturn.CreditVat.ShouldBe(7);
+    var invoice = await GetInvoiceAsync(invoiceId);
+    invoice.CreditedAmount.ShouldBe(157);
+    invoice.Balance.ShouldBe(120);
+
+    // What is left is one book and the shipping.
+    var after = await GetVatReportAsync();
+    (after.Vat - before.Vat).ShouldBe(0);
+    (after.Sales - before.Sales).ShouldBe(120);
+    (SalesOf(after, "Standard") - SalesOf(before, "Standard")).ShouldBe(0);
+  }
+
+  [Fact]
   public async Task AnInvoiceIsSignedSentCheckedAndCancelled()
   {
     var orderId = await CreateOrderAsync(await CreateBusinessAsync(), shippingFee: 20);

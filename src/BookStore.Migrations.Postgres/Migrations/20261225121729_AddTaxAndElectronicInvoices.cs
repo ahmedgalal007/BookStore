@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace BookStore.Migrations.Postgres.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225115135_AddTaxAndElectronicInvoices : Migration
+public partial class _20261225121729_AddTaxAndElectronicInvoices : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -168,6 +168,15 @@ public partial class _20261225115135_AddTaxAndElectronicInvoices : Migration
             table: "Customers",
             type: "integer",
             nullable: true);
+
+        migrationBuilder.AddColumn<decimal>(
+            name: "CreditVat",
+            table: "CustomerReturnLines",
+            type: "numeric(18,3)",
+            precision: 18,
+            scale: 3,
+            nullable: false,
+            defaultValue: 0m);
 
         migrationBuilder.AddColumn<bool>(
             name: "IsVatable",
@@ -337,6 +346,10 @@ public partial class _20261225115135_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.DropColumn(
             name: "TaxDetails_Type",
             table: "Customers");
+
+        migrationBuilder.DropColumn(
+            name: "CreditVat",
+            table: "CustomerReturnLines");
 
         migrationBuilder.DropColumn(
             name: "IsVatable",

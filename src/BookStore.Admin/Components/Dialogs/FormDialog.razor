@@ -6,6 +6,10 @@
         <MudForm @ref="_form" Spacing="2">
             @ChildContent
         </MudForm>
+        @if (_error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mt-4">@_error</MudAlert>
+        }
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="() => Dialog.Cancel()">@L["Back"]</MudButton>
@@ -15,15 +19,20 @@
 
 @code {
     private MudForm _form = null!;
+    private string? _error;
 
     [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = null!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string? SaveText { get; set; }
     [Parameter, EditorRequired] public Func<object> GetResult { get; set; } = null!;
 
+    /// <summary>Checks fields that depend on each other, and returns the text of what is wrong.</summary>
+    [Parameter] public Func<string?>? Validate { get; set; }
+
     private async Task SaveAsync()
     {
         await _form.ValidateAsync();
-        if (_form.IsValid) Dialog.Close(DialogResult.Ok(GetResult()));
+        _error = _form.IsValid ? Validate?.Invoke() : null;
+        if (_form.IsValid && _error is null) Dialog.Close(DialogResult.Ok(GetResult()));
     }
 }

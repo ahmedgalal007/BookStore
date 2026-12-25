@@ -15,6 +15,7 @@ public record InvoiceSummaryDto(
   decimal Total,
   decimal PaidAmount,
   decimal Balance,
+  decimal RefundDue,
   string? ElectronicInvoiceStatus);
 
 public record InvoiceDto(
@@ -33,7 +34,9 @@ public record InvoiceDto(
   decimal Vat,
   decimal Total,
   decimal PaidAmount,
+  decimal CreditedAmount,
   decimal Balance,
+  decimal RefundDue,
   IReadOnlyList<InvoiceLineDto> Lines,
   IReadOnlyList<PaymentDto> Payments,
   ElectronicInvoiceDto? ElectronicInvoice);

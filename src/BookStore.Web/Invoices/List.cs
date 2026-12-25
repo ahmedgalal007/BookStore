@@ -19,7 +19,7 @@ public class List(IMediator mediator)
     Summary(s =>
     {
       s.Summary = "List invoices";
-      s.Description = "Newest first. Filter by status or customer.";
+      s.Description = "Newest first. Filter by status or customer, or list only those with money to pay back.";
     });
   }
 
@@ -28,7 +28,8 @@ public class List(IMediator mediator)
   {
     CustomerId? customerId = request.CustomerId is { } id ? CustomerId.From(id) : null;
     var result = await mediator.Send(new ListInvoicesQuery(
-      ValidationRules.Parse<InvoiceStatus>(request.Status), customerId, request.Page, request.PerPage), ct);
+      ValidationRules.Parse<InvoiceStatus>(request.Status), customerId, request.OnlyRefundDue,
+      request.Page, request.PerPage), ct);
     return result.ToOk();
   }
 }
@@ -38,6 +39,10 @@ public class ListInvoicesRequest : PagedRequest
   /// <summary>Unpaid, PartiallyPaid, Paid or Void</summary>
   public string? Status { get; set; }
   public int? CustomerId { get; set; }
+
+  /// <summary>Only invoices whose customer must get money back</summary>
+  [BindFrom("only_refund_due")]
+  public bool OnlyRefundDue { get; set; }
 }
 
 public class ListInvoicesValidator : PagedRequestValidator<ListInvoicesRequest>

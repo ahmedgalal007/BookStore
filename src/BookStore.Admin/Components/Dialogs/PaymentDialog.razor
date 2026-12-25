@@ -18,8 +18,10 @@
     private string _method = Names.PaymentMethods[0];
     private string? _reference;
 
+    /// <summary>The amount to start with.</summary>
+    [Parameter] public decimal Amount { get; set; }
     [Parameter] public decimal MaxAmount { get; set; }
     [Parameter] public string Currency { get; set; } = "";
 
-    protected override void OnInitialized() => _amount = MaxAmount;
+    protected override void OnInitialized() => _amount = Amount;
 }

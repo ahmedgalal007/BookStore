@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225115135_AddTaxAndElectronicInvoices";
+    public override string LastMigrationId => "20261225121729_AddTaxAndElectronicInvoices";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -175,6 +175,48 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Customers");
             });
 
+        modelBuilder.Entity("BookStore.Core.CustomerReturnAggregate.CustomerReturn", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("InvoiceId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<int>("OrderId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Reason")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("ReceivedAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Status")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InvoiceId");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("ReceivedAtUtc");
+
+                b.ToTable("CustomerReturns");
+            });
+
         modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicInvoice", b =>
             {
                 var id = b.Property<int>("Id")
@@ -239,6 +281,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("CreditedAmount")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
 
                 b.Property<string>("Currency")
                     .IsRequired()
@@ -905,6 +951,64 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("TaxDetails");
             });
 
+        modelBuilder.Entity("BookStore.Core.CustomerReturnAggregate.CustomerReturn", b =>
+            {
+                b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
+                    .WithMany()
+                    .HasForeignKey("InvoiceId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.OrderAggregate.Order", null)
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.OwnsMany("BookStore.Core.CustomerReturnAggregate.CustomerReturnLine", "Lines", b1 =>
+                    {
+                        b1.Property<int>("CustomerReturnId")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("BookId")
+                            .HasColumnType("integer");
+
+                        b1.Property<decimal>("Credit")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("numeric(18,3)");
+
+                        b1.Property<decimal>("CreditVat")
+                            .HasPrecision(18, 3)
+                            .HasColumnType("numeric(18,3)");
+
+                        b1.Property<int>("DamagedQuantity")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("Quantity")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("RestockedQuantity")
+                            .HasColumnType("integer");
+
+                        b1.HasKey("CustomerReturnId", "BookId");
+
+                        b1.HasIndex("BookId");
+
+                        b1.ToTable("CustomerReturnLines");
+
+                        b1.HasOne("BookStore.Core.BookAggregate.Book", null)
+                            .WithMany()
+                            .HasForeignKey("BookId")
+                            .OnDelete(DeleteBehavior.Restrict)
+                            .IsRequired();
+
+                        b1.WithOwner()
+                            .HasForeignKey("CustomerReturnId");
+                    });
+
+                b.Navigation("Lines");
+            });
+
         modelBuilder.Entity("BookStore.Core.ElectronicInvoiceAggregate.ElectronicInvoice", b =>
             {
                 b.HasOne("BookStore.Core.InvoiceAggregate.Invoice", null)
@@ -934,6 +1038,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("integer");
 
                         b1.Property<int>("BookId")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("CreditedQuantity")
                             .HasColumnType("integer");
 
                         b1.Property<int>("Quantity")
@@ -1044,6 +1151,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("integer");
 
                         b1.Property<int>("Quantity")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("QuantityInReturns")
                             .HasColumnType("integer");
 
                         b1.Property<int>("ShippedQuantity")

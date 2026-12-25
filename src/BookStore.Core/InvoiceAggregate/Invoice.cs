@@ -1,3 +1,4 @@
+using BookStore.Core.BookAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.OrderAggregate;
@@ -28,12 +29,19 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
   public decimal Total { get; private set; }
   public decimal PaidAmount { get; private set; }
 
+  /// <summary>The value of returned books, with VAT. The total stays as it was issued.</summary>
+  public decimal CreditedAmount { get; private set; }
+
   /// <summary>See <see cref="Order.Version"/>.</summary>
   public int Version { get; private set; }
   public IReadOnlyList<InvoiceLine> Lines => _lines;
   public IReadOnlyList<Payment> Payments => _payments;
 
-  public decimal Balance => Status == InvoiceStatus.Void ? 0 : Total - PaidAmount;
+  /// <summary>What the customer still owes.</summary>
+  public decimal Balance => Status == InvoiceStatus.Void ? 0 : Math.Max(0, Total - CreditedAmount - PaidAmount);
+
+  /// <summary>What the customer paid too much, because they returned books after paying.</summary>
+  public decimal RefundDue => Status == InvoiceStatus.Void ? 0 : Math.Max(0, PaidAmount + CreditedAmount - Total);
 
   private Invoice() { }
 
@@ -114,6 +122,18 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
     return Result.Success();
   }
 
+  /// <summary>
+  /// Credits returned copies with their VAT, and returns both amounts. See <c>CustomerReturn.Receive</c>.
+  /// </summary>
+  internal (decimal Credit, decimal Vat) CreditReturn(BookId bookId, int quantity)
+  {
+    var credited = _lines.Single(line => line.BookId == bookId).Credit(quantity, Currency);
+    CreditedAmount += credited.Credit + credited.Vat;
+    UpdateStatus();
+    Version++;
+    return credited;
+  }
+
   private void AddPayment(decimal amount, PaymentMethod method, string? reference, DateTime nowUtc)
   {
     _payments.Add(new Payment(amount, method, reference, nowUtc));
@@ -123,7 +143,7 @@ public class Invoice : EntityBase<Invoice, InvoiceId>, IAggregateRoot
   }
 
   private void UpdateStatus() =>
-    Status = PaidAmount >= Total ? InvoiceStatus.Paid
+    Status = PaidAmount >= Total - CreditedAmount ? InvoiceStatus.Paid
       : PaidAmount > 0 ? InvoiceStatus.PartiallyPaid
       : InvoiceStatus.Unpaid;
 

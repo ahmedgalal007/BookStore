@@ -1,0 +1,36 @@
+@inherits StorePage
+
+@if (Return.Status == "Requested")
+{
+    <Can Do="@Permission.ShipmentsManage">
+        <MudButton Size="Size.Small" Color="Color.Primary" Disabled="Busy" OnClick="ReceiveAsync">@L["ReceiveReturn"]</MudButton>
+    </Can>
+    <Can Do="@Permission.OrdersManage">
+        <MudButton Size="Size.Small" Disabled="Busy" OnClick="CancelAsync">@L["CancelReturn"]</MudButton>
+    </Can>
+}
+
+@code {
+    [Parameter, EditorRequired] public CustomerReturn Return { get; set; } = null!;
+
+    /// <summary>Raised after an action, also a failed one, because then the shown status may be old.</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private async Task ReceiveAsync()
+    {
+        var items = await AskAsync<ReceiveReturnDialog, List<ReceivedCopies>>($"{L["ReceiveReturn"]} {Return.Number}",
+            new() { { d => d.Lines, Return.Lines } });
+        if (items is null) return;
+
+        await RunAsync(() => Api.ReceiveReturnAsync(Return.Id, items), "ReturnReceived");
+        await OnChanged.InvokeAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        if (!await ConfirmAsync("CancelReturnQuestion", "CancelReturn")) return;
+
+        await RunAsync(() => Api.CancelReturnAsync(Return.Id), "ReturnCancelled");
+        await OnChanged.InvokeAsync();
+    }
+}

@@ -101,8 +101,16 @@ else
                         <dt>@L["Vat"]</dt><dd><span class="ltr">@Display.Money(_invoice.Vat, _invoice.Currency)</span></dd>
                     }
                     <dt class="total">@L["Total"]</dt><dd class="total"><span class="ltr">@Display.Money(_invoice.Total, _invoice.Currency)</span></dd>
+                    @if (_invoice.CreditedAmount > 0)
+                    {
+                        <dt>@L["Returned"]</dt><dd><span class="ltr">@Display.Money(-_invoice.CreditedAmount, _invoice.Currency)</span></dd>
+                    }
                     <dt>@L["Paid"]</dt><dd><span class="ltr">@Display.Money(_invoice.PaidAmount, _invoice.Currency)</span></dd>
                     <dt class="total">@L["Balance"]</dt><dd class="total"><span class="ltr">@Display.Money(_invoice.Balance, _invoice.Currency)</span></dd>
+                    @if (_invoice.RefundDue > 0)
+                    {
+                        <dt class="total">@L["RefundDue"]</dt><dd class="total"><span class="ltr">@Display.Money(_invoice.RefundDue, _invoice.Currency)</span></dd>
+                    }
                 </dl>
             </MudPaper>
             <ElectronicInvoiceCard Invoice="_invoice" OnChanged="ReloadAsync" />
@@ -139,16 +147,18 @@ else
         }
     }
 
-    private Task RecordPaymentAsync() => AskAndSendAsync("RecordPayment", _invoice!.Balance,
+    private Task RecordPaymentAsync() => AskAndSendAsync("RecordPayment", _invoice!.Balance, _invoice.Balance,
         payment => Api.RecordPaymentAsync(Id, payment), "PaymentRecorded");
 
-    private Task RefundAsync() => AskAndSendAsync("Refund", _invoice!.PaidAmount,
+    private Task RefundAsync() => AskAndSendAsync("Refund",
+        _invoice!.RefundDue > 0 ? _invoice.RefundDue : _invoice.PaidAmount, _invoice.PaidAmount,
         refund => Api.RefundAsync(Id, refund), "RefundRecorded");
 
-    private async Task AskAndSendAsync(string titleText, decimal maxAmount, Func<PaymentInput, Task> send, string successText)
+    private async Task AskAndSendAsync(string titleText, decimal amount, decimal maxAmount, Func<PaymentInput, Task> send,
+        string successText)
     {
         var input = await AskAsync<PaymentDialog, PaymentInput>(L[titleText],
-            new() { { d => d.MaxAmount, maxAmount }, { d => d.Currency, _invoice!.Currency } });
+            new() { { d => d.Amount, amount }, { d => d.MaxAmount, maxAmount }, { d => d.Currency, _invoice!.Currency } });
         if (input is null) return;
 
         await RunAsync(() => send(input), successText);

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BookStore.Migrations.SqlServer.Migrations;
 
 /// <inheritdoc />
-public partial class _20261225115143_AddTaxAndElectronicInvoices : Migration
+public partial class _20261225121733_AddTaxAndElectronicInvoices : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -167,6 +167,15 @@ public partial class _20261225115143_AddTaxAndElectronicInvoices : Migration
             table: "Customers",
             type: "int",
             nullable: true);
+
+        migrationBuilder.AddColumn<decimal>(
+            name: "CreditVat",
+            table: "CustomerReturnLines",
+            type: "decimal(18,3)",
+            precision: 18,
+            scale: 3,
+            nullable: false,
+            defaultValue: 0m);
 
         migrationBuilder.AddColumn<bool>(
             name: "IsVatable",
@@ -336,6 +345,10 @@ public partial class _20261225115143_AddTaxAndElectronicInvoices : Migration
         migrationBuilder.DropColumn(
             name: "TaxDetails_Type",
             table: "Customers");
+
+        migrationBuilder.DropColumn(
+            name: "CreditVat",
+            table: "CustomerReturnLines");
 
         migrationBuilder.DropColumn(
             name: "IsVatable",

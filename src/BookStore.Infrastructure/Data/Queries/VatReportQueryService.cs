@@ -1,4 +1,5 @@
 using BookStore.Core.CurrencyAggregate;
+using BookStore.Core.CustomerReturnAggregate;
 using BookStore.Core.InvoiceAggregate;
 using BookStore.UseCases;
 using BookStore.UseCases.Tax;
@@ -39,7 +40,25 @@ public class VatReportQueryService(AppDbContext db) : IVatReportQueryService
       .Select(g => new { g.Key.VatTreatment, g.Key.VatRate, Sales = g.Sum(s => s.Sales), Vat = g.Sum(s => s.Vat) })
       .ToListAsync(ct);
 
-    var rows = books.Concat(shipping)
+    // Returns count in the period they came back, whenever the invoice was issued.
+    var returned = await db.CustomerReturns.AsNoTracking()
+      .Where(r => r.Status == ReturnStatus.Received && r.ReceivedAtUtc >= start && r.ReceivedAtUtc < end)
+      .SelectMany(r => r.Lines, (r, l) => new { r.InvoiceId, l.BookId, l.Credit, l.CreditVat })
+      .Join(db.Invoices.SelectMany(i => i.Lines,
+          (i, l) => new { InvoiceId = i.Id, l.BookId, l.VatTreatment, l.VatRate, i.ExchangeRate }),
+        r => new { r.InvoiceId, r.BookId }, l => new { l.InvoiceId, l.BookId },
+        (r, l) => new
+        {
+          l.VatTreatment,
+          l.VatRate,
+          Sales = -r.Credit * l.ExchangeRate,
+          Vat = -r.CreditVat * l.ExchangeRate
+        })
+      .GroupBy(l => new { l.VatTreatment, l.VatRate })
+      .Select(g => new { g.Key.VatTreatment, g.Key.VatRate, Sales = g.Sum(l => l.Sales), Vat = g.Sum(l => l.Vat) })
+      .ToListAsync(ct);
+
+    var rows = books.Concat(shipping).Concat(returned)
       .GroupBy(row => (row.VatTreatment, row.VatRate))
       .OrderBy(g => g.Key.VatTreatment.Value).ThenBy(g => g.Key.VatRate)
       .Select(g => new VatReportRowDto(g.Key.VatTreatment.Name, g.Key.VatRate,

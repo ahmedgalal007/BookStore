@@ -9,11 +9,15 @@ namespace BookStore.Infrastructure.Data.Queries;
 public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : IInvoiceQueryService
 {
   public Task<UseCases.PagedResult<InvoiceSummaryDto>> ListAsync(InvoiceStatus? status, CustomerId? customerId,
-    int page, int perPage, CancellationToken ct)
+    bool onlyRefundDue, int page, int perPage, CancellationToken ct)
   {
     var invoices = db.Invoices.AsNoTracking();
     if (status is not null) invoices = invoices.Where(i => i.Status == status);
     if (customerId is { } id) invoices = invoices.Where(i => i.CustomerId == id);
+    if (onlyRefundDue)
+    {
+      invoices = invoices.Where(i => i.Status != InvoiceStatus.Void && i.PaidAmount + i.CreditedAmount > i.Total);
+    }
 
     var isProduction = taxAuthority.Connection == TaxAuthorityConnection.Production;
     return invoices
@@ -30,7 +34,10 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
         i.Currency.Name,
         i.Total,
         i.PaidAmount,
-        i.Status == InvoiceStatus.Void ? 0 : i.Total - i.PaidAmount,
+        i.Status == InvoiceStatus.Void || i.PaidAmount + i.CreditedAmount > i.Total
+          ? 0 : i.Total - i.CreditedAmount - i.PaidAmount,
+        i.Status == InvoiceStatus.Void || i.PaidAmount + i.CreditedAmount < i.Total
+          ? 0 : i.PaidAmount + i.CreditedAmount - i.Total,
         db.ElectronicInvoices.Where(d => d.InvoiceId == i.Id && d.IsProduction == isProduction)
           .Select(d => d.Status.Name).SingleOrDefault()))
       .ToPagedResultAsync(page, perPage, ct);
@@ -63,7 +70,9 @@ public class InvoiceQueryService(AppDbContext db, ITaxAuthority taxAuthority) : 
       invoice.Vat,
       invoice.Total,
       invoice.PaidAmount,
+      invoice.CreditedAmount,
       invoice.Balance,
+      invoice.RefundDue,
       invoice.Lines.Select(l => new InvoiceLineDto(l.BookId.Value, l.Title, l.UnitPrice, l.Quantity, l.Total,
         l.VatTreatment.Name, l.VatRate, l.Vat)).ToList(),
       invoice.Payments.OrderBy(p => p.PaidAtUtc)
