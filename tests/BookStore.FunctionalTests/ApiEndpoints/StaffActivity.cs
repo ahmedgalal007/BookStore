@@ -61,7 +61,7 @@ public abstract class StaffActivity(DatabaseFixture fixture) : IAsyncLifetime
 
     entries.Select(e => e.Action).ShouldBe(["stock.adjusted", "book.changed", "book.added"]);
     entries.ShouldAllBe(e => e.StaffId == _me.Id && e.StaffName == _me.Name && e.SubjectId == id && e.SubjectText == title);
-    entries[0].Details.ShouldBe([new("Stock", "5", "3")]);
+    entries[0].Details.ShouldBe([new("StockReason", null, "Correction"), new("Stock", "5", "3")]);
     entries[1].Details.ShouldBe([new("Price", "100 EGP", "120.5 EGP"), new("BookIsSold", "true", "false")]);
     entries[2].Details.ShouldBe([new("Price", null, "100 EGP"), new("Stock", null, "5")]);
     entries[0].OccurredAtUtc.ShouldBe(DateTime.UtcNow, TimeSpan.FromMinutes(5));

@@ -18,6 +18,7 @@ using BookStore.UseCases.Categories;
 using BookStore.UseCases.Customers;
 using BookStore.UseCases.ElectronicInvoices;
 using BookStore.UseCases.ExchangeRates;
+using BookStore.UseCases.Inventory;
 using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
 using BookStore.UseCases.Payouts;
@@ -92,7 +93,17 @@ internal record StaffAction(string Name, string Subject, Func<object, AppDbConte
       c => c.BookId.Value),
     [typeof(RemoveBookCoverCommand)] = On<RemoveBookCoverCommand>("book.cover_removed", ActivitySubjects.Book,
       c => c.BookId.Value),
-    [typeof(AdjustStockCommand)] = On<AdjustStockCommand>("stock.adjusted", ActivitySubjects.Book, c => c.BookId.Value),
+    [typeof(AdjustStockCommand)] = On<AdjustStockCommand>("stock.adjusted", ActivitySubjects.Book, c => c.BookId.Value,
+      (c, _) => [Text("StockReason", c.Reason.Name)]),
+    [typeof(CountStockCommand)] = On<CountStockCommand>("stock.counted", ActivitySubjects.Book, c => c.BookId.Value),
+    [typeof(SetLowStockLevelCommand)] = On<SetLowStockLevelCommand>("stock.low_level_set", ActivitySubjects.Book,
+      c => c.BookId.Value),
+    [typeof(ReceiveFromPublisherCommand)] = On<ReceiveFromPublisherCommand>("stock.received", ActivitySubjects.Publisher,
+      c => c.PublisherId.Value, (c, _) => [Number("Copies", c.Items.Sum(item => item.Quantity)), .. Note(c.Note)]),
+    [typeof(ReturnToPublisherCommand)] = On<ReturnToPublisherCommand>("stock.sent_back", ActivitySubjects.Publisher,
+      c => c.PublisherId.Value, (c, _) => [Number("Copies", c.Items.Sum(item => item.Quantity)), .. Note(c.Note)]),
+    [typeof(ReportPublisherStockCommand)] = On<ReportPublisherStockCommand>("stock.publisher_reported",
+      ActivitySubjects.Publisher, c => c.PublisherId.Value, (c, _) => [Number("Books", c.Items.Count), .. Note(c.Note)]),
 
     [typeof(CreatePublisherCommand)] = Creates<CreatePublisherCommand, PublisherId>("publisher.added",
       ActivitySubjects.Publisher, id => id.Value),
@@ -204,6 +215,9 @@ internal record StaffAction(string Name, string Subject, Func<object, AppDbConte
 
   private static ActivityDetail Number(string field, int number) =>
     Text(field, number.ToString(CultureInfo.InvariantCulture));
+
+  private static ActivityDetail[] Note(string? note) =>
+    string.IsNullOrWhiteSpace(note) ? [] : [Text("Notes", note.Trim())];
 
   private static ActivityDetail Text(string field, string text) => new(field, null, text);
 }

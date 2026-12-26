@@ -14,6 +14,9 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
   public Task<PagedList<Publisher>> ListPublishersAsync(string? search, int page, int perPage, CancellationToken ct = default) =>
     GetAsync<PagedList<Publisher>>(Url("/Publishers", page, perPage, ("search", search)), ct);
 
+  public Task<Publisher> GetPublisherAsync(int id, CancellationToken ct = default) =>
+    GetAsync<Publisher>($"/Publishers/{id}", ct);
+
   public Task CreatePublisherAsync(string name) => CreateAsync("/Publishers", new { name });
 
   public Task RenamePublisherAsync(int id, string name) => SendAsync(HttpMethod.Put, $"/Publishers/{id}", new { name });
@@ -60,8 +63,37 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
 
   public Task RemoveBookCoverAsync(int bookId) => SendAsync(HttpMethod.Delete, $"/Books/{bookId}/Cover");
 
-  public Task AdjustStockAsync(int bookId, int change) =>
-    SendAsync(HttpMethod.Post, $"/Books/{bookId}/StockAdjustments", new { change });
+  public Task<PagedList<InventoryItem>> ListInventoryAsync(string? search, int? publisherId, bool onlyLow, int page,
+    int perPage, CancellationToken ct = default) =>
+    GetAsync<PagedList<InventoryItem>>(Url("/Inventory", page, perPage, ("search", search),
+      ("publisherId", publisherId?.ToString()), ("only_low", onlyLow ? "true" : null)), ct);
+
+  public Task<PagedList<PublisherInventory>> ListPublisherInventoryAsync(string? search, int page, int perPage,
+    CancellationToken ct = default) =>
+    GetAsync<PagedList<PublisherInventory>>(Url("/Inventory/Publishers", page, perPage, ("search", search)), ct);
+
+  public Task<PagedList<StockMovement>> ListStockMovementsAsync(int? bookId, int? publisherId, string? place,
+    string? reason, int page, int perPage, CancellationToken ct = default) =>
+    GetAsync<PagedList<StockMovement>>(Url("/Inventory/Movements", page, perPage, ("bookId", bookId?.ToString()),
+      ("publisherId", publisherId?.ToString()), ("place", place), ("reason", reason)), ct);
+
+  public Task AdjustStockAsync(int bookId, StockAdjustment adjustment) =>
+    SendAsync(HttpMethod.Post, $"/Books/{bookId}/StockAdjustments", adjustment);
+
+  public Task CountStockAsync(int bookId, StockCount count) =>
+    SendAsync(HttpMethod.Post, $"/Books/{bookId}/StockCounts", count);
+
+  public Task SetLowStockLevelAsync(int bookId, LowStockLevel level) =>
+    SendAsync(HttpMethod.Put, $"/Books/{bookId}/LowStockLevel", level);
+
+  public Task ReceiveFromPublisherAsync(int publisherId, PublisherStockInput books) =>
+    SendAsync(HttpMethod.Post, $"/Publishers/{publisherId}/Deliveries", books);
+
+  public Task ReturnToPublisherAsync(int publisherId, PublisherStockInput books) =>
+    SendAsync(HttpMethod.Post, $"/Publishers/{publisherId}/BooksSentBack", books);
+
+  public Task ReportPublisherStockAsync(int publisherId, PublisherStockInput books) =>
+    SendAsync(HttpMethod.Put, $"/Publishers/{publisherId}/Stock", books);
 
   public Task<PagedList<Customer>> ListCustomersAsync(string? search, int page, int perPage, CancellationToken ct = default) =>
     GetAsync<PagedList<Customer>>(Url("/Customers", page, perPage, ("search", search)), ct);

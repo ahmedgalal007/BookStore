@@ -27,7 +27,7 @@
         (_, null) => L["ActivityEmpty"],
         (_, "true") => L["ActivityYes"],
         (_, "false") => L["ActivityNo"],
-        ("PaymentMethod" or "ShareBasis" or "CustomerType" or "ReturnReason", _) => L[$"{field}_{value}"],
+        ("PaymentMethod" or "ShareBasis" or "CustomerType" or "ReturnReason" or "StockReason", _) => L[$"{field}_{value}"],
         ("Roles", _) => string.Join(L["ListSeparator"], value.Split(", ").Select(role => L[$"StaffRole_{role}"].Value)),
         _ => value
     };

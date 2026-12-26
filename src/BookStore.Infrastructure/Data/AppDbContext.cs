@@ -28,6 +28,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<Publisher> Publishers => Set<Publisher>();
   public DbSet<BookSeries> BookSeries => Set<BookSeries>();
   public DbSet<Book> Books => Set<Book>();
+  public DbSet<StockMovement> StockMovements => Set<StockMovement>();
   public DbSet<BookCover> BookCovers => Set<BookCover>();
   public DbSet<Customer> Customers => Set<Customer>();
   public DbSet<Order> Orders => Set<Order>();
@@ -62,6 +63,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
       .HaveConversion<SmartEnumConverter<ElectronicInvoiceStatus>>();
     configurationBuilder.Properties<ReturnStatus>().HaveConversion<SmartEnumConverter<ReturnStatus>>();
     configurationBuilder.Properties<ReturnReason>().HaveConversion<SmartEnumConverter<ReturnReason>>();
+    configurationBuilder.Properties<StockPlace>().HaveConversion<SmartEnumConverter<StockPlace>>();
+    configurationBuilder.Properties<StockReason>().HaveConversion<SmartEnumConverter<StockReason>>();
     configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
 
     // Money: three decimals, because some Arab currencies have them.

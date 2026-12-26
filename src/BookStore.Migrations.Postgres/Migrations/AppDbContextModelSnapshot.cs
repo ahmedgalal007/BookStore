@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226110508_AddCategories";
+    public override string LastMigrationId => "20261226132808_AddInventory";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -65,6 +65,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
+                b.Property<int?>("LowStockLevel")
+                    .HasColumnType("integer");
+
                 b.Property<int?>("NumberInSeries")
                     .HasColumnType("integer");
 
@@ -74,6 +77,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("PublisherId")
                     .HasColumnType("integer");
+
+                b.Property<int?>("PublisherStock")
+                    .IsConcurrencyToken()
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("PublisherStockReportedAtUtc")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<int?>("SeriesId")
                     .HasColumnType("integer");
@@ -115,6 +125,48 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("BookCovers");
+            });
+
+        modelBuilder.Entity("BookStore.Core.BookAggregate.StockMovement", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("Balance")
+                    .HasColumnType("integer");
+
+                b.Property<int>("BookId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Change")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateTime>("OccurredAtUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("OrderId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Place")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Reason")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BookId");
+
+                b.HasIndex("OrderId");
+
+                b.ToTable("StockMovements");
             });
 
         modelBuilder.Entity("BookStore.Core.CategoryAggregate.Category", b =>
@@ -1384,6 +1436,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Categories");
             });
 
+        modelBuilder.Entity("BookStore.Core.BookAggregate.StockMovement", b =>
+            {
+                b.HasOne("BookStore.Core.BookAggregate.Book", null)
+                    .WithMany("NewMovements")
+                    .HasForeignKey("BookId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("BookStore.Core.OrderAggregate.Order", null)
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
         modelBuilder.Entity("BookStore.Core.ContributorAggregate.Contributor", b =>
             {
                 b.OwnsOne("BookStore.Core.ContributorAggregate.PhoneNumber", "PhoneNumber", b1 =>
@@ -2002,6 +2068,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("BookStore.Core.BookAggregate.Book", b =>
+            {
+                b.Navigation("NewMovements");
             });
 #pragma warning restore 612, 618
     }

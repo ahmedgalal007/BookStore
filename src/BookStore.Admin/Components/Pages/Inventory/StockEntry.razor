@@ -1,0 +1,153 @@
+@page "/inventory/entry/{Kind}"
+@attribute [Authorize(Policy = Permission.StockAdjust)]
+@inherits StorePage
+
+<PageTitle>@Title</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@Title</MudText>
+</div>
+
+@* One page for the three things that are written down as a list of one publisher's books. *@
+<MudPaper Class="pa-4">
+    <MudText Typo="Typo.body2" Class="mb-3">@L[$"StockEntryText_{Kind}"]</MudText>
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="6">
+            <PublisherSelect Value="PublisherId" ValueChanged="SetPublisher" Width="100%" Disabled="_items.Count > 0" />
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudTextField @bind-Value="_note" Label="@L["StockNote"]" MaxLength="200" />
+        </MudItem>
+    </MudGrid>
+    @if (PublisherId is not null)
+    {
+        <div class="d-flex flex-wrap align-center gap-3 mt-3">
+            <div class="flex-grow-1" style="min-width: 16rem">
+                <MudAutocomplete @ref="_bookSearch" T="InventoryItem" Value="_bookToAdd" ValueChanged="AddBookAsync" Label="@L["AddBook"]"
+                                 SearchFunc="SearchBooksAsync" ToStringFunc="@(book => book?.Title ?? "")" Clearable="true"
+                                 AdornmentIcon="@Icons.Material.Filled.Search" />
+            </div>
+            <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="AddAllAsync">@L["AddAllBooks"]</MudButton>
+        </div>
+    }
+
+    <MudTable Items="_items" Breakpoint="Breakpoint.Sm" Elevation="0" Class="mt-3">
+        <HeaderContent>
+            <MudTh>@L["Book"]</MudTh>
+            <MudTh>@L["StockAvailable"]</MudTh>
+            <MudTh>@L["AtPublisher"]</MudTh>
+            <MudTh>@L[QuantityLabel]</MudTh>
+            <MudTh></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["Book"]"><bdi>@context.Book.Title</bdi></MudTd>
+            <MudTd DataLabel="@L["StockAvailable"]">@Display.Number(context.Book.Available)</MudTd>
+            <MudTd DataLabel="@L["AtPublisher"]">@(context.Book.AtPublisher is { } copies ? Display.Number(copies) : L["StockUnknown"])</MudTd>
+            <MudTd DataLabel="@L[QuantityLabel]">
+                <MudNumericField T="int?" @bind-Value="context.Quantity" Min="0" Max="MaxOf(context.Book)" Margin="Margin.Dense"
+                                 Style="max-width: 8rem" aria-label="@L[QuantityLabel]" />
+            </MudTd>
+            <MudTd><MudIconButton Icon="@Icons.Material.Filled.Delete" aria-label="@L["Remove"]" OnClick="() => _items.Remove(context)" /></MudTd>
+        </RowTemplate>
+        <NoRecordsContent>@L[PublisherId is null ? "ChoosePublisherFirst" : "NoBooksYet"]</NoRecordsContent>
+    </MudTable>
+
+    <div class="d-flex gap-2 mt-4">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || Filled.Count == 0" OnClick="SaveAsync">@L["Save"]</MudButton>
+        <MudButton Href="@BackUrl">@L["Back"]</MudButton>
+    </div>
+</MudPaper>
+
+@code {
+    private const string Receive = "receive";
+    private const string SendBack = "send-back";
+    private const string PublisherStock = "publisher-stock";
+    private const int PageSize = 100;
+
+    private readonly List<Item> _items = [];
+    private MudAutocomplete<InventoryItem> _bookSearch = null!;
+    private InventoryItem? _bookToAdd;
+    private string? _note;
+
+    /// <summary>receive, send-back or publisher-stock.</summary>
+    [Parameter] public string Kind { get; set; } = "";
+    [SupplyParameterFromQuery] private int? PublisherId { get; set; }
+
+    public static string UrlOf(string kind, int? publisherId) =>
+        $"/inventory/entry/{kind}{(publisherId is null ? "" : $"?publisherId={publisherId}")}";
+
+    private string Title => L[Kind switch
+    {
+        Receive => "ReceiveFromPublisher",
+        SendBack => "ReturnToPublisher",
+        _ => "ReportPublisherStock"
+    }];
+
+    private string QuantityLabel => Kind == PublisherStock ? "CopiesAtPublisherNow" : "Quantity";
+
+    private string BackUrl => PublisherId is null ? "/inventory" : $"/inventory?publisherId={PublisherId}";
+
+    /// <summary>
+    /// The rows with a number, so "add all" doesn't mean filling in all. Zero copies move nothing, but can be what a
+    /// publisher has.
+    /// </summary>
+    private List<BookQuantity> Filled => _items
+        .Where(item => item.Quantity > 0 || (item.Quantity == 0 && Kind == PublisherStock))
+        .Select(item => new BookQuantity(item.Book.BookId, item.Quantity!.Value)).ToList();
+
+    protected override void OnParametersSet()
+    {
+        if (Kind is not (Receive or SendBack or PublisherStock)) Navigation.NavigateTo("/inventory");
+    }
+
+    private int MaxOf(InventoryItem book) => Kind == SendBack ? book.Available : 1_000_000;
+
+    private void SetPublisher(int? publisherId) => PublisherId = publisherId;
+
+    private async Task<IEnumerable<InventoryItem>> SearchBooksAsync(string? text, CancellationToken ct) =>
+        (await LoadAsync(() => Api.ListInventoryAsync(text, PublisherId, false, 1, 20, ct)))?.Items ?? [];
+
+    private async Task AddBookAsync(InventoryItem? book)
+    {
+        if (book is null) return;
+
+        Add(book);
+        _bookToAdd = null;
+        await _bookSearch.ClearAsync();
+    }
+
+    private async Task AddAllAsync()
+    {
+        for (var page = 1; ; page++)
+        {
+            var books = await LoadAsync(() => Api.ListInventoryAsync(null, PublisherId, false, page, PageSize));
+            if (books is null) return;
+
+            foreach (var book in books.Items) Add(book);
+            if (page * PageSize >= books.TotalCount) return;
+        }
+    }
+
+    private void Add(InventoryItem book)
+    {
+        if (_items.All(item => item.Book.BookId != book.BookId)) _items.Add(new Item(book));
+    }
+
+    private async Task SaveAsync()
+    {
+        var stock = new PublisherStockInput(Filled, _note);
+        var saved = await RunAsync(() => Kind switch
+        {
+            Receive => Api.ReceiveFromPublisherAsync(PublisherId!.Value, stock),
+            SendBack => Api.ReturnToPublisherAsync(PublisherId!.Value, stock),
+            _ => Api.ReportPublisherStockAsync(PublisherId!.Value, stock)
+        }, "Saved");
+        if (saved) Navigation.NavigateTo(BackUrl);
+    }
+
+    private class Item(InventoryItem book)
+    {
+        public InventoryItem Book { get; } = book;
+        public int? Quantity { get; set; }
+    }
+}

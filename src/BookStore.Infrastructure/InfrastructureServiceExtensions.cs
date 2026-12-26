@@ -13,6 +13,7 @@ using BookStore.UseCases.Categories;
 using BookStore.UseCases.Contributors.List;
 using BookStore.UseCases.Customers;
 using BookStore.UseCases.ElectronicInvoices;
+using BookStore.UseCases.Inventory;
 using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
 using BookStore.UseCases.Payouts;
@@ -57,6 +58,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped<IPublisherQueryService, PublisherQueryService>()
            .AddScoped<ICategoryQueryService, CategoryQueryService>()
            .AddScoped<IBookQueryService, BookQueryService>()
+           .AddScoped<IInventoryQueryService, InventoryQueryService>()
            .AddScoped<ICustomerQueryService, CustomerQueryService>()
            .AddScoped<IOrderQueryService, OrderQueryService>()
            .AddScoped<IShipmentQueryService, ShipmentQueryService>()

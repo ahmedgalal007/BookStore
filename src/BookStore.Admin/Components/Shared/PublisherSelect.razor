@@ -1,0 +1,35 @@
+@inherits StorePage
+
+@* Finds a publisher by name. *@
+<div style="width: @Width">
+    <MudAutocomplete T="Publisher" Value="_publisher" ValueChanged="SetAsync" Label="@L["Publisher"]" SearchFunc="SearchAsync" Disabled="Disabled"
+                     ToStringFunc="@(publisher => publisher?.Name ?? "")" ResetValueOnEmptyText="true" Clearable="true" Dense="true" />
+</div>
+
+@code {
+    private Publisher? _publisher;
+
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+    [Parameter] public string Width { get; set; } = "14rem";
+    [Parameter] public bool Disabled { get; set; }
+
+    // A link can name a publisher by its ID alone.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Value == _publisher?.Id) return;
+
+        _publisher = Value is { } id ? await LoadAsync(() => Api.GetPublisherAsync(id)) : null;
+    }
+
+    private Task SetAsync(Publisher? publisher)
+    {
+        if (publisher?.Id == _publisher?.Id) return Task.CompletedTask;
+
+        _publisher = publisher;
+        return ValueChanged.InvokeAsync(publisher?.Id);
+    }
+
+    private async Task<IEnumerable<Publisher>> SearchAsync(string? text, CancellationToken ct) =>
+        (await LoadAsync(() => Api.ListPublishersAsync(text, 1, 20, ct)))?.Items ?? [];
+}

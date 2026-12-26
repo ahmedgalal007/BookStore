@@ -6,7 +6,7 @@ using BookStore.UseCases.Categories;
 
 namespace BookStore.UseCases.Books;
 
-/// <summary>Changes a book's details. Stock changes only through <see cref="AdjustStockCommand"/> and orders.</summary>
+/// <summary>Changes a book's details. Stock changes only through the inventory, orders and returns.</summary>
 public record UpdateBookCommand(
   BookId BookId,
   string Title,

@@ -1506,4 +1506,184 @@
   <data name="Activity_series.changed" xml:space="preserve">
     <value>Changed a series of</value>
   </data>
+  <data name="Inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="InventoryBooks" xml:space="preserve">
+    <value>Books</value>
+  </data>
+  <data name="InventoryPublishers" xml:space="preserve">
+    <value>By publisher</value>
+  </data>
+  <data name="StockMovements" xml:space="preserve">
+    <value>Stock movements</value>
+  </data>
+  <data name="StockHistory" xml:space="preserve">
+    <value>Stock history</value>
+  </data>
+  <data name="StockAvailable" xml:space="preserve">
+    <value>For sale</value>
+  </data>
+  <data name="StockReserved" xml:space="preserve">
+    <value>Reserved for orders</value>
+  </data>
+  <data name="StockOnHand" xml:space="preserve">
+    <value>In the warehouse</value>
+  </data>
+  <data name="AtPublisher" xml:space="preserve">
+    <value>At the publisher</value>
+  </data>
+  <data name="PublisherReportedOn" xml:space="preserve">
+    <value>As of</value>
+  </data>
+  <data name="StockUnknown" xml:space="preserve">
+    <value>Not known</value>
+  </data>
+  <data name="LowStock" xml:space="preserve">
+    <value>Low stock</value>
+  </data>
+  <data name="LowStockLevel" xml:space="preserve">
+    <value>Low stock level</value>
+  </data>
+  <data name="SetLowStockLevel" xml:space="preserve">
+    <value>Low level</value>
+  </data>
+  <data name="LowStockLevelHelp" xml:space="preserve">
+    <value>The book is listed as low when this many copies or fewer can be sold. Leave it empty to stop watching the book.</value>
+  </data>
+  <data name="CountStock" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="CountStockText" xml:space="preserve">
+    <value>There should be {0} copies on the shelf, {1} of them reserved for confirmed orders. Count all of them.</value>
+  </data>
+  <data name="CountedCopies" xml:space="preserve">
+    <value>Copies on the shelf</value>
+  </data>
+  <data name="StockChangeIsZero" xml:space="preserve">
+    <value>Enter how many copies to add or remove.</value>
+  </data>
+  <data name="StockChangeMustBeNegative" xml:space="preserve">
+    <value>Damaged and lost copies are removed, so enter a negative number.</value>
+  </data>
+  <data name="InventoryNote" xml:space="preserve">
+    <value>Confirming an order moves its copies from “For sale” to “Reserved”. They leave the warehouse when the shipment is sent. Only copies in the warehouse can be sold.</value>
+  </data>
+  <data name="StockMovementsNote" xml:space="preserve">
+    <value>For the warehouse, the balance is the copies for sale. A confirmed order is subtracted at once, so sending its shipment adds no line.</value>
+  </data>
+  <data name="ReceiveFromPublisher" xml:space="preserve">
+    <value>Receive from publisher</value>
+  </data>
+  <data name="ReturnToPublisher" xml:space="preserve">
+    <value>Send back to publisher</value>
+  </data>
+  <data name="ReportPublisherStock" xml:space="preserve">
+    <value>Publisher's own stock</value>
+  </data>
+  <data name="StockEntryText_receive" xml:space="preserve">
+    <value>Enter the copies that arrived. They are added to the warehouse and taken off the publisher's own stock, if that is known.</value>
+  </data>
+  <data name="StockEntryText_send-back" xml:space="preserve">
+    <value>Enter the copies that go back. They are taken out of the warehouse and added to the publisher's own stock, if that is known.</value>
+  </data>
+  <data name="StockEntryText_publisher-stock" xml:space="preserve">
+    <value>Enter how many copies the publisher says it has. Books that you leave empty stay as they are.</value>
+  </data>
+  <data name="StockNote" xml:space="preserve">
+    <value>Notes, such as the delivery note number</value>
+  </data>
+  <data name="AddAllBooks" xml:space="preserve">
+    <value>Add all the publisher's books</value>
+  </data>
+  <data name="CopiesAtPublisherNow" xml:space="preserve">
+    <value>Copies there now</value>
+  </data>
+  <data name="ChoosePublisherFirst" xml:space="preserve">
+    <value>Choose the publisher first.</value>
+  </data>
+  <data name="Titles" xml:space="preserve">
+    <value>Titles</value>
+  </data>
+  <data name="StockPlace" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="StockPlace_Warehouse" xml:space="preserve">
+    <value>Our warehouse</value>
+  </data>
+  <data name="StockPlace_Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="StockReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="StockMovementChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="StockBalance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="StockReason_Opening" xml:space="preserve">
+    <value>Opening stock</value>
+  </data>
+  <data name="StockReason_OrderConfirmed" xml:space="preserve">
+    <value>Order confirmed</value>
+  </data>
+  <data name="StockReason_OrderCancelled" xml:space="preserve">
+    <value>Order cancelled</value>
+  </data>
+  <data name="StockReason_CustomerReturn" xml:space="preserve">
+    <value>Customer return</value>
+  </data>
+  <data name="StockReason_ReceivedFromPublisher" xml:space="preserve">
+    <value>Received from publisher</value>
+  </data>
+  <data name="StockReason_ReturnedToPublisher" xml:space="preserve">
+    <value>Sent back to publisher</value>
+  </data>
+  <data name="StockReason_Count" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="StockReason_Damaged" xml:space="preserve">
+    <value>Damaged</value>
+  </data>
+  <data name="StockReason_Lost" xml:space="preserve">
+    <value>Lost</value>
+  </data>
+  <data name="StockReason_Correction" xml:space="preserve">
+    <value>Correction</value>
+  </data>
+  <data name="StockReason_PublisherReport" xml:space="preserve">
+    <value>Reported by publisher</value>
+  </data>
+  <data name="Error_stock.fewer_than_reserved" xml:space="preserve">
+    <value>Confirmed orders need more copies than you counted. Cancel an order first, or count again.</value>
+  </data>
+  <data name="Error_stock.changed_during_count" xml:space="preserve">
+    <value>Copies came or left during the count. Look at the new numbers and count again.</value>
+  </data>
+  <data name="Error_stock.no_books" xml:space="preserve">
+    <value>Enter the copies of at least one book.</value>
+  </data>
+  <data name="Error_stock.duplicate_book" xml:space="preserve">
+    <value>A book is in the list twice.</value>
+  </data>
+  <data name="Error_stock.book_of_other_publisher" xml:space="preserve">
+    <value>One of the books belongs to another publisher.</value>
+  </data>
+  <data name="Activity_stock.counted" xml:space="preserve">
+    <value>Counted the stock of</value>
+  </data>
+  <data name="Activity_stock.low_level_set" xml:space="preserve">
+    <value>Set the low stock level of</value>
+  </data>
+  <data name="Activity_stock.received" xml:space="preserve">
+    <value>Received books from</value>
+  </data>
+  <data name="Activity_stock.sent_back" xml:space="preserve">
+    <value>Sent books back to</value>
+  </data>
+  <data name="Activity_stock.publisher_reported" xml:space="preserve">
+    <value>Updated the own stock of</value>
+  </data>
 </root>

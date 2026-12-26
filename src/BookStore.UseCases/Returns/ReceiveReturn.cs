@@ -39,7 +39,8 @@ public class ReceiveReturnHandler(
       .ToDictionary(book => book.Id);
     foreach (var line in customerReturn.Lines)
     {
-      var restocked = booksById[line.BookId].AdjustStock(line.RestockedQuantity);
+      var restocked = booksById[line.BookId].MoveStock(line.RestockedQuantity, StockReason.CustomerReturn, now,
+        order.Id);
       if (!restocked.IsSuccess) return restocked;
     }
 

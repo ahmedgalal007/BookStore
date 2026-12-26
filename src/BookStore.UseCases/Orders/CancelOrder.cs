@@ -18,7 +18,8 @@ public class CancelOrderHandler(
   IReadRepository<Book> books,
   IReadRepository<Invoice> invoices,
   IReadRepository<ElectronicInvoice> electronicInvoices,
-  ITaxAuthority taxAuthority) : ICommandHandler<CancelOrderCommand, Result>
+  ITaxAuthority taxAuthority,
+  TimeProvider clock) : ICommandHandler<CancelOrderCommand, Result>
 {
   public async ValueTask<Result> Handle(CancelOrderCommand command, CancellationToken ct)
   {
@@ -46,9 +47,10 @@ public class CancelOrderHandler(
 
       var booksById = (await books.ListAsync(new BooksByIdsSpec(order.Lines.Select(l => l.BookId)), ct))
         .ToDictionary(book => book.Id);
+      var now = clock.GetUtcNow().UtcDateTime;
       foreach (var line in order.Lines)
       {
-        var returned = booksById[line.BookId].AdjustStock(line.Quantity);
+        var returned = booksById[line.BookId].MoveStock(line.Quantity, StockReason.OrderCancelled, now, order.Id);
         if (!returned.IsSuccess) return returned;
       }
     }

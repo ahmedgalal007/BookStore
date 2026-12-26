@@ -18,8 +18,28 @@ public record CategoryName(int Id, string Name);
 
 public record Book(int Id, string Title, string? Author, string? Isbn, int PublisherId, string PublisherName,
   int? SeriesId, string? SeriesName, int? NumberInSeries, decimal Price, string Currency, int StockQuantity,
+  int? PublisherStock,
   bool IsActive, bool IsVatable, string? ItemCode, string? Description, Guid? CoverId,
   IReadOnlyList<CategoryName> Categories, IReadOnlyList<CategoryName> SeriesCategories);
+
+/// <summary>OnHand is all that a count of the shelf should find: what can be sold and what confirmed orders wait for.</summary>
+public record InventoryItem(int BookId, string Title, string? Isbn, int PublisherId, string PublisherName, bool IsActive,
+  int Available, int Reserved, int OnHand, int? AtPublisher, DateTime? PublisherReportedAtUtc, int? LowStockLevel,
+  bool IsLow);
+
+public record PublisherInventory(int PublisherId, string PublisherName, int Titles, int LowTitles, int Available,
+  int Reserved, int OnHand, int AtPublisher);
+
+public record StockMovement(long Id, DateTime OccurredAtUtc, int BookId, string Title, string PublisherName,
+  string Place, string Reason, int Change, int Balance, int? OrderId, string? OrderNumber, string? Note);
+
+public record StockAdjustment(int Change, string Reason, string? Note);
+
+public record StockCount(int Counted, int Expected, string? Note);
+
+public record LowStockLevel(int? Level);
+
+public record PublisherStockInput(IReadOnlyList<BookQuantity> Items, string? Note);
 
 public record Customer(int Id, string Name, string Type, string? Phone, string? Email, string? Address,
   decimal DiscountPercent, CustomerTaxDetails? TaxDetails);
@@ -227,5 +247,11 @@ public static class Names
   public static readonly string[] ShipmentStatuses = ["Preparing", "Shipped", "Delivered", "Cancelled"];
   public static readonly string[] ReturnStatuses = ["Requested", "Received", "Cancelled"];
   public static readonly string[] ReturnReasons = ["Unsold", "Damaged", "WrongBook", "ChangedMind", "Other"];
+  public const string StockCorrection = "Correction";
+  public static readonly string[] StockAdjustmentReasons = ["Damaged", "Lost", StockCorrection];
+  public static readonly string[] StockPlaces = ["Warehouse", "Publisher"];
+  public static readonly string[] StockReasons =
+    ["Opening", "OrderConfirmed", "OrderCancelled", "CustomerReturn", "ReceivedFromPublisher", "ReturnedToPublisher",
+      "PublisherReport", "Count", .. StockAdjustmentReasons];
   public static readonly string[] InvoiceStatuses = ["Unpaid", "PartiallyPaid", "Paid", "Void"];
 }

@@ -43,16 +43,17 @@ public class ConfirmOrderHandler(
     var confirmed = order.Confirm();
     if (!confirmed.IsSuccess) return confirmed;
 
+    var now = clock.GetUtcNow().UtcDateTime;
     foreach (var line in order.Lines)
     {
-      var reserved = booksById[line.BookId].AdjustStock(-line.Quantity);
+      var reserved = booksById[line.BookId].MoveStock(-line.Quantity, StockReason.OrderConfirmed, now, order.Id);
       if (!reserved.IsSuccess) return reserved;
     }
 
     var publishersById = (await publishers.ListAsync(
         new PublishersByIdsSpec(booksById.Values.Select(book => book.PublisherId)), ct))
       .ToDictionary(publisher => publisher.Id);
-    var invoice = new Invoice(order, clock.GetUtcNow().UtcDateTime);
+    var invoice = new Invoice(order, now);
     var soldOn = BusinessCalendar.DayOf(invoice.IssuedAtUtc);
 
     emails.AddConfirmed(order.Id);

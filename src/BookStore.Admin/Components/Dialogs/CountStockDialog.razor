@@ -1,0 +1,15 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => new StockCount(_counted!.Value, Item.OnHand, _note)">
+    <MudText Typo="Typo.body2">@L["CountStockText", Item.OnHand, Item.Reserved]</MudText>
+    <MudNumericField T="int?" @bind-Value="_counted" Label="@L["CountedCopies"]" Min="0" Max="1_000_000" Required="true"
+                     RequiredError="@L["Required"]" HideSpinButtons="true" AutoFocus="true" />
+    <MudTextField @bind-Value="_note" Label="@L["Notes"]" MaxLength="200" />
+</FormDialog>
+
+@code {
+    private int? _counted;
+    private string? _note;
+
+    [Parameter, EditorRequired] public InventoryItem Item { get; set; } = null!;
+}
