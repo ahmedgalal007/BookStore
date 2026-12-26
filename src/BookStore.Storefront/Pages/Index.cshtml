@@ -6,6 +6,8 @@
     ViewData["Title"] = Model.IsHome ? L["Books"] : heading;
     ViewData["Description"] = L["WelcomeText"];
     ViewData["HasSearch"] = true;
+    ViewData["StructuredData"] = StructuredData.ForBookList(heading, Model.Books, IndexModel.BooksPerPage, search,
+        Model.CategoryId, Model.PublisherId, Model.SeriesId);
 }
 
 @if (Model.IsHome)

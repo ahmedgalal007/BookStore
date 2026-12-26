@@ -17,6 +17,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<Cart>();
 builder.Services.AddScoped<CurrencyChoice>();
+builder.Services.AddScoped(StructuredData.Create);
 
 // Sends Arabic letters as they are, not as codes six times as long.
 builder.Services.Configure<WebEncoderOptions>(options =>

@@ -6,7 +6,7 @@ namespace BookStore.Storefront.Pages;
 
 public class IndexModel(ShopApi api, CurrencyChoice currency) : PageModel
 {
-  private const int BooksPerPage = 24;
+  public const int BooksPerPage = 24;
 
   [BindProperty(SupportsGet = true)] public string? Search { get; set; }
   [BindProperty(SupportsGet = true)] public int? CategoryId { get; set; }
