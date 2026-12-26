@@ -53,3 +53,7 @@ the MIT license:
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
     THE SOFTWARE.
+
+The storefront's fonts (`src/BookStore.Storefront/wwwroot/fonts`) are IBM Plex Sans Arabic, Copyright 2019 IBM Corp.,
+and [Rakkas](https://github.com/zeynepakay/Rakkas), Copyright 2017 The Rakkas Project Authors. Both are distributed under
+the SIL Open Font License 1.1. The licenses are in the same folder.

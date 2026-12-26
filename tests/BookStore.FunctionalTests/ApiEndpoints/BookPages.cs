@@ -83,6 +83,9 @@ public abstract class BookPages(DatabaseFixture fixture) : IAsyncLifetime
     var first = (await GetBookAsync(id)).CoverId.ShouldNotBeNull();
     (await _visitor.GetFromJsonAsync<BookStore.UseCases.PagedResult<ShopBookDto>>(
       $"/Shop/Books?publisherId={publisherId}", _ct))!.Items.Single().CoverId.ShouldBe(first);
+    var quote = await _visitor.PostAsJsonAsync("/Shop/Quote",
+      new { currency = "EGP", items = new[] { new { bookId = id, quantity = 1 } } }, _ct);
+    (await quote.Content.ReadFromJsonAsync<QuoteDto>(_ct))!.Lines.Single().CoverId.ShouldBe(first);
     foreach (var url in new[] { $"/Shop/Covers/{first}", $"/Shop/Covers/{first}?small=true" })
     {
       var picture = await _visitor.GetAsync(url, _ct);

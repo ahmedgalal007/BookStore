@@ -13,6 +13,6 @@ else
     <form method="post" asp-page="/Cart" asp-page-handler="Add">
         <input type="hidden" name="bookId" value="@Model.Id" />
         <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
-        <button class="btn btn-sm btn-outline-primary" aria-label="@L["AddToCart"]: @Model.Title">@L["Add"]</button>
+        <button class="btn btn-sm btn-buy" aria-label="@L["AddToCart"]: @Model.Title">@L["Add"]</button>
     </form>
 }

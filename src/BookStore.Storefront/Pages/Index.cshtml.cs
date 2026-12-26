@@ -19,6 +19,9 @@ public class IndexModel(ShopApi api, CurrencyChoice currency) : PageModel
   public bool IsFiltered => CategoryId is not null || PublisherId is not null || SeriesId is not null
     || !string.IsNullOrWhiteSpace(Search);
 
+  /// <summary>The first page of all books, which welcomes the visitor.</summary>
+  public bool IsHome => !IsFiltered && Books.Page == 1;
+
   /// <summary>The series, publisher or category whose books are shown.</summary>
   public string? FilterName { get; private set; }
 

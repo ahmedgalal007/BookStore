@@ -6,66 +6,68 @@
     ViewData["Description"] = Model.Summary;
 }
 
-<article class="book-page">
-    <partial name="_Cover" model="(book, false)" />
-    <div>
-        <h1><bdi>@book.Title</bdi></h1>
-        <dl class="details">
+<article>
+    <div class="book-page bleed">
+        <partial name="_Cover" model="new Cover(book.Id, book.Title, book.Author, book.CoverId, false)" />
+        <div>
+            <h1><bdi>@book.Title</bdi></h1>
             @if (book.Author is not null)
             {
-                <dt>@L["Author"]</dt><dd><bdi>@book.Author</bdi></dd>
+                <p class="book-page-author"><span class="visually-hidden">@L["Author"]:</span> <bdi>@book.Author</bdi></p>
             }
-            <dt>@L["Publisher"]</dt>
-            <dd><a asp-page="/Index" asp-route-publisherId="@book.PublisherId"><bdi>@book.PublisherName</bdi></a></dd>
-            @if (book.SeriesId is not null)
-            {
-                <dt>@L["Series"]</dt>
-                <dd>
-                    <a asp-page="/Index" asp-route-seriesId="@book.SeriesId"><bdi>@book.SeriesName</bdi></a>
-                    @if (book.NumberInSeries is not null)
-                    {
-                        <span>(@book.NumberInSeries)</span>
-                    }
-                </dd>
-            }
-            @if (book.Categories.Count > 0)
-            {
-                <dt>@L["Categories"]</dt>
-                <dd class="category-links">
-                    @foreach (var category in book.Categories)
-                    {
-                        <a asp-page="/Index" asp-route-categoryId="@category.Id"><bdi>@category.Name</bdi></a>
-                    }
-                </dd>
-            }
-            @if (book.Isbn is not null)
-            {
-                <dt>ISBN</dt><dd><span class="ltr">@book.Isbn</span></dd>
-            }
-        </dl>
+            <dl class="details">
+                <dt>@L["Publisher"]</dt>
+                <dd><a asp-page="/Index" asp-route-publisherId="@book.PublisherId"><bdi>@book.PublisherName</bdi></a></dd>
+                @if (book.SeriesId is not null)
+                {
+                    <dt>@L["Series"]</dt>
+                    <dd>
+                        <a asp-page="/Index" asp-route-seriesId="@book.SeriesId"><bdi>@book.SeriesName</bdi></a>
+                        @if (book.NumberInSeries is not null)
+                        {
+                            <span>(@book.NumberInSeries)</span>
+                        }
+                    </dd>
+                }
+                @if (book.Categories.Count > 0)
+                {
+                    <dt>@L["Categories"]</dt>
+                    <dd class="category-links">
+                        @foreach (var category in book.Categories)
+                        {
+                            <a asp-page="/Index" asp-route-categoryId="@category.Id"><bdi>@category.Name</bdi></a>
+                        }
+                    </dd>
+                }
+                @if (book.Isbn is not null)
+                {
+                    <dt>ISBN</dt><dd><span class="ltr">@book.Isbn</span></dd>
+                }
+            </dl>
 
-        @if (book.Price is { } price)
-        {
-            <p class="price price-large">@Display.Money(price, book.Currency)</p>
-        }
-        @if (book.Price is null)
-        {
-            <p>@L["PriceOnRequest"]</p>
-        }
-        else if (!book.IsInStock)
-        {
-            <p>@L["OutOfStock"]</p>
-        }
-        else
-        {
-            <form method="post" asp-page="/Cart" asp-page-handler="Add" class="add-form">
-                <input type="hidden" name="bookId" value="@book.Id" />
-                <input type="hidden" name="returnUrl" value="@HttpContext.Request.Path" />
-                <label for="quantity">@L["Quantity"]</label>
-                <input id="quantity" class="form-control quantity" type="number" inputmode="numeric" name="quantity" value="1" min="1" max="@Cart.MaxQuantity" required />
-                <button class="btn btn-primary">@L["AddToCart"]</button>
-            </form>
-        }
+            @if (book.Price is { } price)
+            {
+                <p class="price price-large">@Display.Money(price, book.Currency)</p>
+            }
+            @if (book.Price is null)
+            {
+                <p>@L["PriceOnRequest"]</p>
+            }
+            else if (!book.IsInStock)
+            {
+                <p>@L["OutOfStock"]</p>
+            }
+            else
+            {
+                <form method="post" asp-page="/Cart" asp-page-handler="Add" class="add-form">
+                    <input type="hidden" name="bookId" value="@book.Id" />
+                    <input type="hidden" name="returnUrl" value="@HttpContext.Request.Path" />
+                    <label for="quantity">@L["Quantity"]</label>
+                    <input id="quantity" class="form-control quantity" type="number" inputmode="numeric" name="quantity" value="1" min="1" max="@Cart.MaxQuantity" required />
+                    <button class="btn btn-buy"><partial name="_Icon" model="@("cart")" />@L["AddToCart"]</button>
+                </form>
+            }
+        </div>
     </div>
     @if (book.Description is not null)
     {
@@ -76,3 +78,11 @@
         </section>
     }
 </article>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="related">
+        <div class="section-top"><h2>@L["MoreFrom", Model.RelatedName!]</h2></div>
+        <partial name="_BookList" model="Model.Related" />
+    </section>
+}

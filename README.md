@@ -86,6 +86,13 @@ The API answers a broken business rule with a 400 problem that has a `code`, suc
 
 In Development, the database starts with a few made-up publishers, books and customers.
 
+## Look of the storefront
+
+- The colours, fonts and corners are variables at the top of `src/BookStore.Storefront/wwwroot/css/site.css`. The shop's name is `AppName` in the storefront's resource files.
+- The picture on the home page is `wwwroot/img/shelf.svg`, and its headline is `HomeTitle` in the resource files.
+- The fonts, Rakkas for headings and IBM Plex Sans Arabic for the rest, are served by the storefront itself.
+- A book without a picture gets one of six drawn covers. It keeps the same one on every page.
+
 ## Ordering on the storefront
 
 Visitors browse the books and fill a cart without an account. To order, they register with an email and password, then give a phone and an address. The order arrives in Admin as Pending, and staff confirm it like any other.
