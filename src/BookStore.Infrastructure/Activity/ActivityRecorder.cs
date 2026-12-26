@@ -1,4 +1,5 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.PublisherAggregate;
@@ -95,6 +96,7 @@ public class ActivityRecorder(TimeProvider clock) : SaveChangesInterceptor
       ActivitySubjects.Invoice => DocumentNumber.ForInvoice(key),
       ActivitySubjects.Book => (await db.Books.FindAsync([BookId.From(key)], ct))?.Title,
       ActivitySubjects.Publisher => (await db.Publishers.FindAsync([PublisherId.From(key)], ct))?.Name,
+      ActivitySubjects.Category => (await db.Categories.FindAsync([CategoryId.From(key)], ct))?.Name,
       ActivitySubjects.Customer => (await db.Customers.FindAsync([CustomerId.From(key)], ct))?.Name,
       ActivitySubjects.Staff => (await db.Users.FindAsync([key], ct))?.Name,
       _ => null

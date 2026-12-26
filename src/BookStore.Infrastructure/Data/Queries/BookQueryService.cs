@@ -1,5 +1,6 @@
 using BookStore.Core.BookAggregate;
 using BookStore.UseCases.Books;
+using BookStore.UseCases.Categories;
 
 namespace BookStore.Infrastructure.Data.Queries;
 
@@ -10,6 +11,12 @@ public class BookQueryService(AppDbContext db) : IBookQueryService
     var books = db.Books.AsNoTracking();
     if (filter.PublisherId is { } publisherId) books = books.Where(b => b.PublisherId == publisherId);
     if (filter.SeriesId is { } seriesId) books = books.Where(b => b.SeriesId == seriesId);
+    if (filter.CategoryId is { } categoryId)
+    {
+      books = books.Where(b => b.Categories.Any(link => link.CategoryId == categoryId)
+        || db.BookSeries.Any(s => s.Id == b.SeriesId && s.Categories.Any(link => link.CategoryId == categoryId)));
+    }
+
     if (filter.OnlyActive) books = books.Where(b => b.IsActive);
     if (!string.IsNullOrWhiteSpace(filter.Search))
     {
@@ -52,5 +59,10 @@ public class BookQueryService(AppDbContext db) : IBookQueryService
       b.IsVatable,
       b.ItemCode,
       withDescription ? b.Description : null,
-      b.CoverId == null ? null : b.CoverId.Value.Value));
+      b.CoverId == null ? null : b.CoverId.Value.Value,
+      b.Categories.Join(db.Categories, link => link.CategoryId, c => c.Id, (link, c) => c)
+        .OrderBy(c => c.Name).Select(c => new CategoryNameDto(c.Id.Value, c.Name)).ToList(),
+      db.BookSeries.Where(s => s.Id == b.SeriesId).SelectMany(s => s.Categories)
+        .Join(db.Categories, link => link.CategoryId, c => c.Id, (link, c) => c)
+        .OrderBy(c => c.Name).Select(c => new CategoryNameDto(c.Id.Value, c.Name)).ToList()));
 }

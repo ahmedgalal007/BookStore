@@ -1,4 +1,5 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.UseCases.Books;
@@ -40,7 +41,8 @@ public class Create(IMediator mediator)
       request.StockQuantity,
       request.IsVatable,
       request.ItemCode,
-      request.Description), ct);
+      request.Description,
+      [.. request.CategoryIds.Select(CategoryId.From)]), ct);
     return result.ToCreated("/Books", bookId => bookId.Value);
   }
 }
@@ -65,6 +67,9 @@ public class CreateBookRequest
 
   /// <summary>HTML for the book's page: paragraphs, h3 and h4, lists, quotes, links, bold, italic and underlined text. Everything else is removed</summary>
   public string? Description { get; set; }
+
+  /// <summary>The categories it is in, beside those of its series</summary>
+  public IReadOnlyList<int> CategoryIds { get; set; } = [];
 }
 
 public class CreateBookValidator : Validator<CreateBookRequest>
@@ -75,6 +80,7 @@ public class CreateBookValidator : Validator<CreateBookRequest>
     RuleFor(x => x.Author).MaximumLength(Book.AuthorMaxLength);
     RuleFor(x => x.Isbn).MaximumLength(Book.IsbnMaxLength);
     RuleFor(x => x.PublisherId).GreaterThan(0);
+    RuleFor(x => x.CategoryIds).CategoryIds();
     RuleFor(x => x.SeriesId).GreaterThan(0);
     RuleFor(x => x.NumberInSeries).GreaterThan(0);
     RuleFor(x => x.Price).InclusiveBetween(0, ValidationRules.MaxAmount);

@@ -724,7 +724,7 @@
     <value>Everything except staff accounts</value>
   </data>
   <data name="StaffRoleHelp_CatalogEditor" xml:space="preserve">
-    <value>Books, publishers and series</value>
+    <value>Books, categories, publishers and series</value>
   </data>
   <data name="StaffRoleHelp_Sales" xml:space="preserve">
     <value>Customers and orders, and sees invoices</value>
@@ -1457,5 +1457,53 @@
   </data>
   <data name="Activity_book.cover_removed" xml:space="preserve">
     <value>Removed the picture of</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="NewCategory" xml:space="preserve">
+    <value>New category</value>
+  </data>
+  <data name="CategoriesText" xml:space="preserve">
+    <value>Customers find books by category in the store. A category without books for sale isn't shown there.</value>
+  </data>
+  <data name="SeriesCategoriesHelp" xml:space="preserve">
+    <value>All books of the series are in these categories too.</value>
+  </data>
+  <data name="CategoriesOfSeries" xml:space="preserve">
+    <value>Also from its series: {0}</value>
+  </data>
+  <data name="NoCategoriesYet" xml:space="preserve">
+    <value>Add categories on the Categories page first.</value>
+  </data>
+  <data name="TooManyCategories" xml:space="preserve">
+    <value>Choose at most {0} categories.</value>
+  </data>
+  <data name="RemoveCategoryQuestion" xml:space="preserve">
+    <value>Remove this category? Its books and series stay, without it.</value>
+  </data>
+  <data name="Error_category.not_found" xml:space="preserve">
+    <value>One of the categories doesn't exist any more.</value>
+  </data>
+  <data name="Error_category.name_taken" xml:space="preserve">
+    <value>Another category has this name.</value>
+  </data>
+  <data name="ActivitySubject_Category" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="Activity_category.added" xml:space="preserve">
+    <value>Added the category</value>
+  </data>
+  <data name="Activity_category.renamed" xml:space="preserve">
+    <value>Renamed the category</value>
+  </data>
+  <data name="Activity_category.deleted" xml:space="preserve">
+    <value>Removed the category</value>
+  </data>
+  <data name="Activity_series.changed" xml:space="preserve">
+    <value>Changed a series of</value>
   </data>
 </root>

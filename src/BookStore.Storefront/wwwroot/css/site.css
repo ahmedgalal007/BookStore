@@ -71,6 +71,16 @@ ul.books, ul.lines, ul.orders, .summary-lines { list-style: none; padding: 0; ma
 
 /* Books */
 .search { display: flex; gap: .5rem; max-width: 34rem; margin-bottom: 1rem; }
+/* One row that scrolls sideways on phones, so the books stay in view. */
+.categories { display: flex; gap: .5rem; margin-bottom: 1rem; overflow-x: auto; }
+.categories a { flex: none; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 1.5rem; text-decoration: none; }
+.categories a[aria-current] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.category-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+
+@media (min-width: 768px) {
+  .categories { flex-wrap: wrap; }
+}
+
 .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1rem; }
 .book { display: flex; flex-direction: column; gap: .25rem; padding: .75rem; background: #fff; border: 1px solid var(--line); border-radius: .5rem; }
 .book-link { text-decoration: none; }

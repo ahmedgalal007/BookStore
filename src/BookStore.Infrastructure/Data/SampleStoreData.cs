@@ -1,4 +1,5 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.PublisherAggregate;
@@ -16,7 +17,12 @@ public static class SampleStoreData
     db.Publishers.AddRange(publishers);
     await db.SaveChangesAsync();
 
+    Category children = new("كتب الأطفال"), novels = new("روايات وقصص"), press = new("صحافة وإعلام"), cookery = new("طبخ");
+    db.Categories.AddRange(children, novels, press, cookery);
+    await db.SaveChangesAsync();
+
     var series = new BookSeries(publishers[0].Id, "سلسلة حكايات النهر");
+    series.SetCategories([children, novels]);
     db.BookSeries.Add(series);
     await db.SaveChangesAsync();
 
@@ -32,6 +38,8 @@ public static class SampleStoreData
       <h3>في هذا الكتاب</h3>
       <ul><li><p>حكايات قصيرة تناسب القراءة قبل النوم</p></li><li><p>رسوم <strong>ملونة</strong> في كل فصل</p></li></ul>
       """);
+    books[2].SetCategories([press]);
+    books[3].SetCategories([cookery]);
     db.Books.AddRange(books);
 
     var bookstore = new Customer("مكتبة الميدان", CustomerType.Bookstore);

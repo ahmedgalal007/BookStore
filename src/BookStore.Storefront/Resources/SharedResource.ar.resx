@@ -405,4 +405,7 @@
   <data name="AboutThisBook" xml:space="preserve">
     <value>عن الكتاب</value>
   </data>
+  <data name="Categories" xml:space="preserve">
+    <value>التصنيفات</value>
+  </data>
 </root>

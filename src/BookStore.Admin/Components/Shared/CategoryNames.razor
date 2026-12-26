@@ -1,0 +1,9 @@
+@* The categories of a book or series in a table. *@
+@foreach (var category in Items)
+{
+    <MudChip T="string" Size="Size.Small"><bdi>@category.Name</bdi></MudChip>
+}
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<CategoryName> Items { get; set; } = [];
+}

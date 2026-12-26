@@ -13,11 +13,15 @@ public class ShopApi(HttpClient http, IHttpContextAccessor context)
 {
   public Task<List<string>> ListCurrenciesAsync() => GetAsync<List<string>>("/Shop/Currencies");
 
-  public Task<PagedList<Book>> ListBooksAsync(string? search, int? publisherId, int? seriesId, string currency,
-    int page, int perPage)
+  /// <summary>The categories that have books for sale.</summary>
+  public Task<List<Category>> ListCategoriesAsync() => GetAsync<List<Category>>("/Shop/Categories");
+
+  public Task<PagedList<Book>> ListBooksAsync(string? search, int? categoryId, int? publisherId, int? seriesId,
+    string currency, int page, int perPage)
   {
     var url = $"/Shop/Books?currency={currency}&page={page}&per_page={perPage}";
     if (!string.IsNullOrWhiteSpace(search)) url += $"&search={Uri.EscapeDataString(search)}";
+    if (categoryId is not null) url += $"&categoryId={categoryId}";
     if (publisherId is not null) url += $"&publisherId={publisherId}";
     if (seriesId is not null) url += $"&seriesId={seriesId}";
     return GetAsync<PagedList<Book>>(url);

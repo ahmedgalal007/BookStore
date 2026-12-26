@@ -1,3 +1,4 @@
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.TaxAggregate;
@@ -38,6 +39,11 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
 
   /// <summary>See <see cref="TaxAggregate.ItemCode"/>. The company's code for books is used when this is empty.</summary>
   public string? ItemCode { get; private set; }
+
+  private readonly List<CategoryLink> _categories = [];
+
+  /// <summary>The book's own categories. It is also in those of its series.</summary>
+  public IReadOnlyCollection<CategoryLink> Categories => _categories.AsReadOnly();
 
   private Book() { }
 
@@ -100,6 +106,8 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
     NumberInSeries = series is null ? null : numberInSeries;
     return Result.Success();
   }
+
+  public void SetCategories(IEnumerable<Category> categories) => CategoryLink.Replace(_categories, categories);
 
   /// <summary>Adds copies to the stock, or removes them when the change is negative.</summary>
   public Result AdjustStock(int change)

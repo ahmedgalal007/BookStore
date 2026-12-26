@@ -6,6 +6,15 @@
 
 <div class="page-header">
     <MudText Typo="Typo.h5" HtmlTag="h1">@L["Books"]</MudText>
+    <div style="width: 14rem">
+        <MudSelect T="int?" Value="_categoryId" ValueChanged="FilterByCategoryAsync" Label="@L["Category"]" Clearable="true" Dense="true"
+                   ToStringFunc="@(id => _categories.FirstOrDefault(c => c.Id == id)?.Name ?? "")">
+            @foreach (var category in _categories)
+            {
+                <MudSelectItem T="int?" Value="category.Id"><bdi>@category.Name</bdi></MudSelectItem>
+            }
+        </MudSelect>
+    </div>
     <SearchField OnSearch="SearchAsync" />
     <Can Do="@Permission.CatalogManage">
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" StartIcon="@Icons.Material.Filled.Add" OnClick="AddAsync">@L["NewBook"]</MudButton>
@@ -17,6 +26,7 @@
         <MudTh>@L["Title"]</MudTh>
         <MudTh>@L["Publisher"]</MudTh>
         <MudTh>@L["Series"]</MudTh>
+        <MudTh>@L["Categories"]</MudTh>
         <MudTh>@L["Price"]</MudTh>
         <MudTh>@L["Stock"]</MudTh>
         <MudTh></MudTh>
@@ -40,6 +50,7 @@
         </MudTd>
         <MudTd DataLabel="@L["Publisher"]"><bdi>@context.PublisherName</bdi></MudTd>
         <MudTd DataLabel="@L["Series"]"><bdi>@context.SeriesName</bdi> @(context.NumberInSeries is { } number ? $"({number})" : "")</MudTd>
+        <MudTd DataLabel="@L["Categories"]"><CategoryNames Items="context.Categories.Union(context.SeriesCategories)" /></MudTd>
         <MudTd DataLabel="@L["Price"]"><span class="ltr">@Display.Money(context.Price, context.Currency)</span></MudTd>
         <MudTd DataLabel="@L["Stock"]">@Display.Number(context.StockQuantity)</MudTd>
         <MudTd>
@@ -57,14 +68,30 @@
 
 @code {
     private MudTable<Book> _table = null!;
+    private IReadOnlyList<Category> _categories = [];
     private string? _search;
+    private int? _categoryId;
+
+    protected override async Task OnInitializedAsync() =>
+        _categories = await LoadAsync(() => Api.ListCategoriesAsync()) ?? [];
 
     private Task<TableData<Book>> LoadAsync(TableState state, CancellationToken ct) =>
-        LoadTableAsync(state, (page, perPage) => Api.ListBooksAsync(_search, false, page, perPage, ct));
+        LoadTableAsync(state, (page, perPage) => Api.ListBooksAsync(_search, _categoryId, false, page, perPage, ct));
 
-    private async Task SearchAsync(string? text)
+    private Task SearchAsync(string? text)
     {
         _search = text;
+        return ReloadFromStartAsync();
+    }
+
+    private Task FilterByCategoryAsync(int? categoryId)
+    {
+        _categoryId = categoryId;
+        return ReloadFromStartAsync();
+    }
+
+    private async Task ReloadFromStartAsync()
+    {
         _table.NavigateTo(0);
         await _table.ReloadServerData();
     }

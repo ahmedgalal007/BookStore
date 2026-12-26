@@ -1,7 +1,7 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = L["Books"];
+    ViewData["Title"] = Model.FilterName ?? L["Books"];
     ViewData["Description"] = L["WelcomeText"];
 }
 
@@ -12,15 +12,26 @@
 }
 
 <form method="get" role="search" class="search">
+    <input type="hidden" name="categoryId" value="@Model.CategoryId" />
     <input type="hidden" name="publisherId" value="@Model.PublisherId" />
     <input type="hidden" name="seriesId" value="@Model.SeriesId" />
     <input class="form-control" type="search" name="search" value="@Model.Search" maxlength="100"
            placeholder="@L["SearchPlaceholder"]" aria-label="@L["SearchPlaceholder"]" />
     <button class="btn btn-primary">@L["Search"]</button>
 </form>
+@if (Model.Categories.Count > 0)
+{
+    <nav class="categories" aria-label="@L["Categories"]">
+        @foreach (var category in Model.Categories)
+        {
+            <a asp-page="/Index" asp-route-categoryId="@category.Id" asp-route-search="" asp-route-publisherId="" asp-route-seriesId=""
+               aria-current="@(category.Id == Model.CategoryId ? "true" : null)"><bdi>@category.Name</bdi></a>
+        }
+    </nav>
+}
 @if (Model.IsFiltered)
 {
-    <p><a asp-page="/Index" asp-route-search="" asp-route-publisherId="" asp-route-seriesId="">@L["ShowAllBooks"]</a></p>
+    <p><a asp-page="/Index" asp-route-search="" asp-route-categoryId="" asp-route-publisherId="" asp-route-seriesId="">@L["ShowAllBooks"]</a></p>
 }
 
 @if (Model.Books.Items.Count == 0)

@@ -1,7 +1,9 @@
 using BookStore.Core;
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.PublisherAggregate;
+using BookStore.UseCases.Categories;
 
 namespace BookStore.UseCases.Books;
 
@@ -17,12 +19,14 @@ public record CreateBookCommand(
   int StockQuantity,
   bool IsVatable = false,
   string? ItemCode = null,
-  string? Description = null) : ICommand<Result<BookId>>;
+  string? Description = null,
+  IReadOnlyCollection<CategoryId>? CategoryIds = null) : ICommand<Result<BookId>>;
 
 public class CreateBookHandler(
   IRepository<Book> books,
   IReadRepository<Publisher> publishers,
   IReadRepository<BookSeries> series,
+  IReadRepository<Category> categories,
   IHtmlCleaner htmlCleaner) : ICommandHandler<CreateBookCommand, Result<BookId>>
 {
   public async ValueTask<Result<BookId>> Handle(CreateBookCommand command, CancellationToken ct)
@@ -37,6 +41,11 @@ public class CreateBookHandler(
 
     var seriesResult = await book.SetSeriesAsync(command.SeriesId, command.NumberInSeries, series, ct);
     if (!seriesResult.IsSuccess) return seriesResult;
+
+    var bookCategories = await categories.FindAllAsync(command.CategoryIds ?? [], ct);
+    if (bookCategories is null) return CategoryErrors.NotFound();
+
+    book.SetCategories(bookCategories);
 
     var taxResult = book.SetTax(command.IsVatable, command.ItemCode);
     if (!taxResult.IsSuccess) return taxResult;

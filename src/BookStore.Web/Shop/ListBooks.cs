@@ -1,3 +1,4 @@
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.UseCases.Books;
@@ -28,7 +29,8 @@ public class ListBooks(IMediator mediator)
   {
     PublisherId? publisherId = request.PublisherId is { } publisher ? PublisherId.From(publisher) : null;
     BookSeriesId? seriesId = request.SeriesId is { } series ? BookSeriesId.From(series) : null;
-    var filter = new BookFilter(request.Search, publisherId, true, seriesId);
+    CategoryId? categoryId = request.CategoryId is { } category ? CategoryId.From(category) : null;
+    var filter = new BookFilter(request.Search, publisherId, true, seriesId, categoryId);
     var result = await mediator.Send(
       new ListShopBooksQuery(filter, Currency.FromName(request.Currency), request.Page, request.PerPage), ct);
     return result.ToOk();
@@ -41,6 +43,9 @@ public class ListShopBooksRequest : PagedRequest
   public int? PublisherId { get; set; }
   public int? SeriesId { get; set; }
 
+  /// <summary>Also finds the books whose series is in the category</summary>
+  public int? CategoryId { get; set; }
+
   /// <summary>Prices are converted to this currency</summary>
   public string Currency { get; set; } = Core.CurrencyAggregate.Currency.Base.Name;
 }
@@ -52,6 +57,7 @@ public class ListShopBooksValidator : PagedRequestValidator<ListShopBooksRequest
     RuleFor(x => x.Search).MaximumLength(100);
     RuleFor(x => x.PublisherId).GreaterThan(0);
     RuleFor(x => x.SeriesId).GreaterThan(0);
+    RuleFor(x => x.CategoryId).GreaterThan(0);
     RuleFor(x => x.Currency).NotEmpty().NameOf<ListShopBooksRequest, Currency>();
   }
 }

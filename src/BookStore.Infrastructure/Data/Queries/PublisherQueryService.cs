@@ -1,4 +1,5 @@
 using BookStore.Core.PublisherAggregate;
+using BookStore.UseCases.Categories;
 using BookStore.UseCases.Publishers;
 
 namespace BookStore.Infrastructure.Data.Queries;
@@ -30,7 +31,9 @@ public class PublisherQueryService(AppDbContext db) : IPublisherQueryService
     return series
       .Join(db.Publishers, s => s.PublisherId, p => p.Id, (s, p) => new { Series = s, Publisher = p })
       .OrderBy(x => x.Series.Name).ThenBy(x => x.Series.Id)
-      .Select(x => new BookSeriesDto(x.Series.Id.Value, x.Series.Name, x.Publisher.Id.Value, x.Publisher.Name))
+      .Select(x => new BookSeriesDto(x.Series.Id.Value, x.Series.Name, x.Publisher.Id.Value, x.Publisher.Name,
+        x.Series.Categories.Join(db.Categories, link => link.CategoryId, c => c.Id, (link, c) => c)
+          .OrderBy(c => c.Name).Select(c => new CategoryNameDto(c.Id.Value, c.Name)).ToList()))
       .ToPagedResultAsync(page, perPage, ct);
   }
 }

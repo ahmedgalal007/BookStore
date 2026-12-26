@@ -1,5 +1,6 @@
 using System.Globalization;
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.CustomerReturnAggregate;
@@ -13,6 +14,7 @@ using BookStore.Infrastructure.Data;
 using BookStore.UseCases;
 using BookStore.UseCases.Activity;
 using BookStore.UseCases.Books;
+using BookStore.UseCases.Categories;
 using BookStore.UseCases.Customers;
 using BookStore.UseCases.ElectronicInvoices;
 using BookStore.UseCases.ExchangeRates;
@@ -84,7 +86,8 @@ internal record StaffAction(string Name, string Subject, Func<object, AppDbConte
 
     [typeof(CreateBookCommand)] = Creates<CreateBookCommand, BookId>("book.added", ActivitySubjects.Book,
       id => id.Value),
-    [typeof(UpdateBookCommand)] = On<UpdateBookCommand>("book.changed", ActivitySubjects.Book, c => c.BookId.Value),
+    [typeof(UpdateBookCommand)] = On<UpdateBookCommand>("book.changed", ActivitySubjects.Book, c => c.BookId.Value,
+      (_, db) => ChangedCategories(db)),
     [typeof(SetBookCoverCommand)] = On<SetBookCoverCommand>("book.cover_changed", ActivitySubjects.Book,
       c => c.BookId.Value),
     [typeof(RemoveBookCoverCommand)] = On<RemoveBookCoverCommand>("book.cover_removed", ActivitySubjects.Book,
@@ -97,6 +100,9 @@ internal record StaffAction(string Name, string Subject, Func<object, AppDbConte
       c => c.PublisherId.Value),
     [typeof(CreateBookSeriesCommand)] = On<CreateBookSeriesCommand>("series.added", ActivitySubjects.Publisher,
       c => c.PublisherId.Value, (c, _) => [Text("Series", c.Name.Trim())]),
+    [typeof(UpdateBookSeriesCommand)] = new("series.changed", ActivitySubjects.Publisher,
+      (_, db) => new(Tracked<BookSeries>(db).PublisherId.Value), null,
+      (_, db) => [SeriesName(db), .. ChangedCategories(db)]),
     [typeof(SetPayoutTermsCommand)] = On<SetPayoutTermsCommand>("payout_terms.changed", ActivitySubjects.Publisher,
       c => c.PublisherId.Value),
     [typeof(RecordPayoutCommand)] = On<RecordPayoutCommand>("payout.recorded", ActivitySubjects.Publisher,
@@ -105,6 +111,13 @@ internal record StaffAction(string Name, string Subject, Func<object, AppDbConte
     [typeof(CancelPayoutCommand)] = new("payout.cancelled", ActivitySubjects.Publisher,
       (_, db) => new(Tracked<Payout>(db).PublisherId.Value), null,
       (_, db) => Payment(Tracked<Payout>(db).Amount, Tracked<Payout>(db).Method, Currency.Base)),
+
+    [typeof(CreateCategoryCommand)] = Creates<CreateCategoryCommand, CategoryId>("category.added",
+      ActivitySubjects.Category, id => id.Value),
+    [typeof(RenameCategoryCommand)] = On<RenameCategoryCommand>("category.renamed", ActivitySubjects.Category,
+      c => c.CategoryId.Value),
+    [typeof(DeleteCategoryCommand)] = On<DeleteCategoryCommand>("category.deleted", ActivitySubjects.Category,
+      c => c.CategoryId.Value),
 
     [typeof(CreateCustomerCommand)] = Creates<CreateCustomerCommand, CustomerId>("customer.added",
       ActivitySubjects.Customer, id => id.Value),
@@ -161,6 +174,19 @@ internal record StaffAction(string Name, string Subject, Func<object, AppDbConte
 
   /// <summary>The only one that the command's handler loaded or created.</summary>
   private static T Tracked<T>(AppDbContext db) where T : class => db.ChangeTracker.Entries<T>().Single().Entity;
+
+  /// <summary>Which categories a book or series is in isn't among its own fields.</summary>
+  private static ActivityDetail[] ChangedCategories(AppDbContext db) =>
+    db.ChangeTracker.Entries<CategoryLink>().Any(entry => entry.State != EntityState.Unchanged)
+      ? [new("Categories", null, null)]
+      : [];
+
+  /// <summary>Which series it is, with the old name too if that changed.</summary>
+  private static ActivityDetail SeriesName(AppDbContext db)
+  {
+    var name = db.ChangeTracker.Entries<BookSeries>().Single().Property(series => series.Name);
+    return new("Series", name.IsModified ? name.OriginalValue : null, name.CurrentValue);
+  }
 
   /// <summary>Saving the tax settings replaces the address, also with an equal one.</summary>
   private static bool HasNewAddress(AppDbContext db)

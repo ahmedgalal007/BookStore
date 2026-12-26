@@ -1,4 +1,5 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.PublisherAggregate;
 
 namespace BookStore.UseCases.Books;
@@ -14,4 +15,6 @@ public interface IBookQueryService
 /// <param name="PublisherId">Only this publisher's books.</param>
 /// <param name="OnlyActive">Leave out books that are no longer sold.</param>
 /// <param name="SeriesId">Only the books of this series, by their number in it.</param>
-public record BookFilter(string? Search, PublisherId? PublisherId, bool OnlyActive, BookSeriesId? SeriesId = null);
+/// <param name="CategoryId">Only the books that are in this category, themselves or through their series.</param>
+public record BookFilter(string? Search, PublisherId? PublisherId, bool OnlyActive, BookSeriesId? SeriesId = null,
+  CategoryId? CategoryId = null);

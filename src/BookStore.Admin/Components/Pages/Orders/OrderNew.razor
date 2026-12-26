@@ -98,7 +98,7 @@
     }
 
     private async Task<IEnumerable<Book>> SearchBooksAsync(string? text, CancellationToken ct) =>
-        (await LoadAsync(() => Api.ListBooksAsync(text, true, 1, 20, ct)))?.Items ?? [];
+        (await LoadAsync(() => Api.ListBooksAsync(text, null, true, 1, 20, ct)))?.Items ?? [];
 
     private async Task<IEnumerable<Customer>> SearchCustomersAsync(string? text, CancellationToken ct) =>
         (await LoadAsync(() => Api.ListCustomersAsync(text, 1, 20, ct)))?.Items ?? [];

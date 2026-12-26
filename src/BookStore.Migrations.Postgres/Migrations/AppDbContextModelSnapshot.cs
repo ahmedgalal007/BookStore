@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225165530_AddBookDescriptionsAndCovers";
+    public override string LastMigrationId => "20261226110508_AddCategories";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -115,6 +115,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("BookCovers");
+            });
+
+        modelBuilder.Entity("BookStore.Core.CategoryAggregate.Category", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique();
+
+                b.ToTable("Categories");
             });
 
         modelBuilder.Entity("BookStore.Core.ContributorAggregate.Contributor", b =>
@@ -1335,6 +1356,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("SeriesId")
                     .OnDelete(DeleteBehavior.Restrict);
+
+                b.OwnsMany("BookStore.Core.CategoryAggregate.CategoryLink", "Categories", b1 =>
+                    {
+                        b1.Property<int>("BookId")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("CategoryId")
+                            .HasColumnType("integer");
+
+                        b1.HasKey("BookId", "CategoryId");
+
+                        b1.HasIndex("CategoryId");
+
+                        b1.ToTable("BookCategories");
+
+                        b1.WithOwner()
+                            .HasForeignKey("BookId");
+
+                        b1.HasOne("BookStore.Core.CategoryAggregate.Category", null)
+                            .WithMany()
+                            .HasForeignKey("CategoryId")
+                            .OnDelete(DeleteBehavior.Cascade)
+                            .IsRequired();
+                    });
+
+                b.Navigation("Categories");
             });
 
         modelBuilder.Entity("BookStore.Core.ContributorAggregate.Contributor", b =>
@@ -1751,6 +1798,32 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("PublisherId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
+
+                b.OwnsMany("BookStore.Core.CategoryAggregate.CategoryLink", "Categories", b1 =>
+                    {
+                        b1.Property<int>("SeriesId")
+                            .HasColumnType("integer");
+
+                        b1.Property<int>("CategoryId")
+                            .HasColumnType("integer");
+
+                        b1.HasKey("SeriesId", "CategoryId");
+
+                        b1.HasIndex("CategoryId");
+
+                        b1.ToTable("BookSeriesCategories");
+
+                        b1.HasOne("BookStore.Core.CategoryAggregate.Category", null)
+                            .WithMany()
+                            .HasForeignKey("CategoryId")
+                            .OnDelete(DeleteBehavior.Cascade)
+                            .IsRequired();
+
+                        b1.WithOwner()
+                            .HasForeignKey("SeriesId");
+                    });
+
+                b.Navigation("Categories");
             });
 
         modelBuilder.Entity("BookStore.Core.ShipmentAggregate.Shipment", b =>

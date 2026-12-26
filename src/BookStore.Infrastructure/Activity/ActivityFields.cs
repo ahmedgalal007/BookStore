@@ -1,5 +1,6 @@
 using System.Globalization;
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
 using BookStore.Core.PublisherAggregate;
@@ -40,6 +41,7 @@ internal static class ActivityFields
       new("ShareBasis", Of(nameof(Publisher.ShareBasis))),
       new("PaymentDays", Of(nameof(Publisher.PaymentDays)))
     ]),
+    [ActivitySubjects.Category] = (typeof(Category), [new("Name", Of(nameof(Category.Name)), IsShownWhenAdded: false)]),
     [ActivitySubjects.Customer] = (typeof(Customer),
     [
       new("Name", Of(nameof(Customer.Name)), IsShownWhenAdded: false),

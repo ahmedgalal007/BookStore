@@ -1,0 +1,10 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => Input">
+    <MudTextField @bind-Value="Input.Name" Label="@L["Name"]" Required="true" RequiredError="@L["Required"]" MaxLength="200" AutoFocus="true" />
+    <CategorySelect @bind-Value="Input.CategoryIds" HelperText="@L["SeriesCategoriesHelp"]" />
+</FormDialog>
+
+@code {
+    [Parameter] public SeriesInput Input { get; set; } = new();
+}
