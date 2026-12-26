@@ -93,6 +93,19 @@ In Development, the database starts with a few made-up publishers, books and cus
 - The fonts, Rakkas for headings and IBM Plex Sans Arabic for the rest, are served by the storefront itself.
 - A book without a picture gets one of six drawn covers. It keeps the same one on every page.
 
+### Search engines
+
+Every storefront page except the error page describes itself to search engines with [schema.org](https://schema.org) data, as JSON-LD in the page's head. `StructuredData.cs` writes it.
+
+- A book is a `Product` and a `Book` with its title, author, publisher, series, categories, description, picture, ISBN, price and stock. A book without a price is only a `Book`, because Google reports a product without a price as an error.
+- An ISBN is only sent when its check digit is right. It can be entered with or without hyphens, and an old 10-digit one is sent as 13 digits.
+- Lists of books send their books in order, and books and filtered lists send the path that leads to them. The other pages send only their name and address.
+- Every book is described as new.
+- Set the storefront's `Shop:StorefrontUrl` to its public address, such as `https://shop.example.com`. Without it, the addresses in the data are those of the request, which can be wrong behind a proxy.
+- Search engines see the Arabic pages with prices in EGP, because language and currency are cookies.
+
+Check a public page with Google's [Rich Results Test](https://search.google.com/test/rich-results).
+
 ## Ordering on the storefront
 
 Visitors browse the books and fill a cart without an account. To order, they register with an email and password, then give a phone and an address. The order arrives in Admin as Pending, and staff confirm it like any other.

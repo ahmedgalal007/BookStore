@@ -18,17 +18,20 @@ public partial class DetailsModel(ShopApi api, CurrencyChoice currency) : PageMo
   /// <summary>The series or category that <see cref="Related"/> comes from.</summary>
   public string? RelatedName { get; private set; }
 
+  /// <summary>The description without its formatting.</summary>
+  public string? PlainDescription => Book.Description is null ? null
+    : Spaces.Replace(WebUtility.HtmlDecode(Tags.Replace(Blocks.Replace(Book.Description, " "), "")), " ").Trim();
+
   /// <summary>What search engines may show below the link: the start of the description, or else who made the book.</summary>
   public string Summary
   {
     get
     {
-      if (Book.Description is null)
+      if (PlainDescription is not { } text)
       {
         return string.Join(" - ", new[] { Book.Title, Book.Author, Book.PublisherName }.OfType<string>());
       }
 
-      var text = Spaces.Replace(WebUtility.HtmlDecode(Tags.Replace(Blocks.Replace(Book.Description, " "), "")), " ").Trim();
       if (text.Length <= SummaryLength) return text;
 
       var lastSpace = text.LastIndexOf(' ', SummaryLength);

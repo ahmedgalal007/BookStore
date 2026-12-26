@@ -2,6 +2,7 @@
 @model CheckoutModel
 @{
     ViewData["Title"] = L["Checkout"];
+    ViewData["StructuredData"] = StructuredData.ForPage(L["Checkout"], HttpContext.Request.Path, "CheckoutPage");
     var quote = Model.Quote;
 }
 

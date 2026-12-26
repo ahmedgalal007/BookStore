@@ -4,6 +4,7 @@
     var book = Model.Book;
     ViewData["Title"] = book.Title;
     ViewData["Description"] = Model.Summary;
+    ViewData["StructuredData"] = StructuredData.ForBook(book, Model.PlainDescription);
 }
 
 <article>
