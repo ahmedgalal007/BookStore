@@ -1,4 +1,5 @@
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.PurchaseOrderAggregate;
 
 namespace BookStore.Core.BookAggregate;
 
@@ -18,13 +19,16 @@ public class StockMovement
   public DateTime OccurredAtUtc { get; private set; }
   public OrderId? OrderId { get; private set; }
 
+  /// <summary>The order that the copies were delivered for, if there was one.</summary>
+  public PurchaseOrderId? PurchaseOrderId { get; private set; }
+
   /// <summary>Such as the number of the publisher's delivery note.</summary>
   public string? Note { get; private set; }
 
   private StockMovement() { }
 
   internal StockMovement(StockPlace place, StockReason reason, int change, int balance, DateTime nowUtc,
-    OrderId? orderId, string? note)
+    OrderId? orderId, PurchaseOrderId? purchaseOrderId, string? note)
   {
     Place = place;
     Reason = reason;
@@ -32,6 +36,7 @@ public class StockMovement
     Balance = balance;
     OccurredAtUtc = nowUtc;
     OrderId = orderId;
+    PurchaseOrderId = purchaseOrderId;
     Note = string.IsNullOrWhiteSpace(note) ? null : Guard.Against.StringTooLong(note.Trim(), NoteMaxLength);
   }
 }

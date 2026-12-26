@@ -1,9 +1,12 @@
+using BookStore.Core.PurchaseOrderAggregate;
+
 namespace BookStore.UseCases.Inventory;
 
 /// <param name="Available">Copies in the warehouse that can still be sold.</param>
 /// <param name="Reserved">Copies in the warehouse that confirmed orders wait for.</param>
 /// <param name="AtPublisher">Copies that the publisher still has, or null if it never told.</param>
 /// <param name="PublisherReportedAtUtc">When it told.</param>
+/// <param name="OnOrder">Copies that the publisher was asked for and that haven't arrived. Drafts don't count.</param>
 /// <param name="IsLow">The book is sold, and no more copies than its low stock level are available.</param>
 public record InventoryItemDto(
   int BookId,
@@ -17,8 +20,12 @@ public record InventoryItemDto(
   int? AtPublisher,
   DateTime? PublisherReportedAtUtc,
   int? LowStockLevel,
+  int OnOrder,
   bool IsLow)
 {
+  /// <summary>Copies worth ordering from the publisher now. Zero when the book isn't low, or enough are on order.</summary>
+  public int SuggestedOrder => IsLow ? PurchaseOrder.SuggestQuantity(LowStockLevel, Available, OnOrder) : 0;
+
   /// <summary>What a count of the shelf should find.</summary>
   public int OnHand => Available + Reserved;
 }
@@ -51,4 +58,6 @@ public record StockMovementDto(
   int Balance,
   int? OrderId,
   string? OrderNumber,
+  int? PurchaseOrderId,
+  string? PurchaseOrderNumber,
   string? Note);

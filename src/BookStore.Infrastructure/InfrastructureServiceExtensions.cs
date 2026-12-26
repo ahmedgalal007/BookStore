@@ -18,6 +18,7 @@ using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
 using BookStore.UseCases.Payouts;
 using BookStore.UseCases.Publishers;
+using BookStore.UseCases.PurchaseOrders;
 using BookStore.UseCases.Returns;
 using BookStore.UseCases.Sales;
 using BookStore.UseCases.Shipments;
@@ -67,6 +68,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped<ISalesReportQueryService, SalesReportQueryService>()
            .AddScoped<IVatReportQueryService, VatReportQueryService>()
            .AddScoped<IPayoutQueryService, PayoutQueryService>()
+           .AddScoped<IPurchaseOrderQueryService, PurchaseOrderQueryService>()
            .AddScoped<IActivityQueryService, ActivityQueryService>()
            .AddSingleton<IHtmlCleaner, HtmlCleaner>()
            .AddSingleton<ICoverPictureMaker, CoverPictureMaker>()

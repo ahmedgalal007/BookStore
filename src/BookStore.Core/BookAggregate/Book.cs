@@ -2,6 +2,7 @@ using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.Core.PublisherAggregate;
+using BookStore.Core.PurchaseOrderAggregate;
 using BookStore.Core.TaxAggregate;
 
 namespace BookStore.Core.BookAggregate;
@@ -129,7 +130,8 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
   public void SetCategories(IEnumerable<Category> categories) => CategoryLink.Replace(_categories, categories);
 
   /// <summary>Adds copies to the warehouse, or removes them when the change is negative.</summary>
-  public Result MoveStock(int change, StockReason reason, DateTime nowUtc, OrderId? orderId = null, string? note = null)
+  public Result MoveStock(int change, StockReason reason, DateTime nowUtc, OrderId? orderId = null, string? note = null,
+    PurchaseOrderId? purchaseOrderId = null)
   {
     if (change == 0) return Result.Success();
 
@@ -143,7 +145,8 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
     if (newQuantity > int.MaxValue) return StockTooLarge();
 
     StockQuantity = (int)newQuantity;
-    _newMovements.Add(new(StockPlace.Warehouse, reason, change, StockQuantity, nowUtc, orderId, note));
+    _newMovements.Add(new(StockPlace.Warehouse, reason, change, StockQuantity, nowUtc, orderId, purchaseOrderId,
+      note));
     return Result.Success();
   }
 
@@ -165,16 +168,19 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
   }
 
   /// <summary>Copies arrived from the publisher, so it has fewer of them now.</summary>
-  public Result ReceiveFromPublisher(int quantity, DateTime nowUtc, string? note)
+  public Result ReceiveFromPublisher(int quantity, DateTime nowUtc, string? note,
+    PurchaseOrderId? purchaseOrderId = null)
   {
     Guard.Against.NegativeOrZero(quantity);
-    var moved = MoveStock(quantity, StockReason.ReceivedFromPublisher, nowUtc, note: note);
+    var moved = MoveStock(quantity, StockReason.ReceivedFromPublisher, nowUtc, note: note,
+      purchaseOrderId: purchaseOrderId);
     if (!moved.IsSuccess) return moved;
 
     // The publisher's own number can be old, so it may deliver more than it said it had.
     if (PublisherStock is { } atPublisher)
     {
-      ChangePublisherStock(Math.Max(0, atPublisher - quantity), StockReason.ReceivedFromPublisher, nowUtc, note);
+      ChangePublisherStock(Math.Max(0, atPublisher - quantity), StockReason.ReceivedFromPublisher, nowUtc, note,
+        purchaseOrderId);
     }
 
     return Result.Success();
@@ -207,11 +213,14 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
   public void SetLowStockLevel(int? level) =>
     LowStockLevel = level is { } number ? Guard.Against.Negative(number) : null;
 
-  private void ChangePublisherStock(int quantity, StockReason reason, DateTime nowUtc, string? note)
+  private void ChangePublisherStock(int quantity, StockReason reason, DateTime nowUtc, string? note,
+    PurchaseOrderId? purchaseOrderId = null)
   {
     var change = quantity - (PublisherStock ?? 0);
     PublisherStock = quantity;
-    if (change != 0) _newMovements.Add(new(StockPlace.Publisher, reason, change, quantity, nowUtc, null, note));
+    if (change == 0) return;
+
+    _newMovements.Add(new(StockPlace.Publisher, reason, change, quantity, nowUtc, null, purchaseOrderId, note));
   }
 
   private static Result StockTooLarge() =>

@@ -1,0 +1,34 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="GetResult" Validate="Validate" SaveText="@L["ReceiveDelivery"]">
+    <MudText Typo="Typo.body2">@L["ReceiveDeliveryText"]</MudText>
+    @foreach (var copies in _copies)
+    {
+        <MudNumericField T="int" @bind-Value="copies.Quantity" Label="@copies.Line.Title" Min="0" Max="copies.Line.QuantityToReceive"
+                         HelperText="@L["ReceiveDeliveryRemaining", copies.Line.QuantityToReceive]" />
+    }
+    <MudTextField @bind-Value="_note" Label="@L["StockNote"]" MaxLength="200" />
+</FormDialog>
+
+@code {
+    private List<Copies> _copies = [];
+    private string? _note;
+
+    [Parameter] public IReadOnlyList<PurchaseOrderLine> Lines { get; set; } = [];
+
+    protected override void OnInitialized() =>
+        _copies = Lines.Where(line => line.QuantityToReceive > 0)
+            .Select(line => new Copies { Line = line, Quantity = line.QuantityToReceive }).ToList();
+
+    private string? Validate() => _copies.All(copies => copies.Quantity == 0) ? L["Error_stock.no_books"].Value : null;
+
+    private PublisherStockInput GetResult() =>
+        new(_copies.Where(copies => copies.Quantity > 0)
+            .Select(copies => new BookQuantity(copies.Line.BookId, copies.Quantity)).ToList(), _note);
+
+    private class Copies
+    {
+        public required PurchaseOrderLine Line { get; init; }
+        public int Quantity { get; set; }
+    }
+}

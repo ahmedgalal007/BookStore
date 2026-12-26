@@ -8,6 +8,7 @@ using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.Core.PayoutAggregate;
 using BookStore.Core.PublisherAggregate;
+using BookStore.Core.PurchaseOrderAggregate;
 using BookStore.Core.ShipmentAggregate;
 using BookStore.Core.TaxAggregate;
 using BookStore.Infrastructure.Data;
@@ -23,6 +24,7 @@ using BookStore.UseCases.Invoices;
 using BookStore.UseCases.Orders;
 using BookStore.UseCases.Payouts;
 using BookStore.UseCases.Publishers;
+using BookStore.UseCases.PurchaseOrders;
 using BookStore.UseCases.Returns;
 using BookStore.UseCases.Shipments;
 using BookStore.UseCases.Staff;
@@ -104,6 +106,21 @@ internal record StaffAction(string Name, string Subject, Func<object, AppDbConte
       c => c.PublisherId.Value, (c, _) => [Number("Copies", c.Items.Sum(item => item.Quantity)), .. Note(c.Note)]),
     [typeof(ReportPublisherStockCommand)] = On<ReportPublisherStockCommand>("stock.publisher_reported",
       ActivitySubjects.Publisher, c => c.PublisherId.Value, (c, _) => [Number("Books", c.Items.Count), .. Note(c.Note)]),
+
+    [typeof(CreatePurchaseOrderCommand)] = Creates<CreatePurchaseOrderCommand, PurchaseOrderId>(
+      "purchase_order.created", ActivitySubjects.PurchaseOrder, id => id.Value,
+      (c, _) => [Number("Copies", c.Items.Sum(item => item.Quantity))]),
+    [typeof(ChangePurchaseOrderCommand)] = On<ChangePurchaseOrderCommand>("purchase_order.changed",
+      ActivitySubjects.PurchaseOrder, c => c.PurchaseOrderId.Value,
+      (c, _) => [Number("Copies", c.Items.Sum(item => item.Quantity))]),
+    [typeof(MarkPurchaseOrderSentCommand)] = On<MarkPurchaseOrderSentCommand>("purchase_order.sent",
+      ActivitySubjects.PurchaseOrder, c => c.PurchaseOrderId.Value,
+      (c, _) => c.ExpectedOn is { } day ? [Text("ExpectedOn", day.ToString("O"))] : []),
+    [typeof(ReceivePurchaseOrderCommand)] = On<ReceivePurchaseOrderCommand>("purchase_order.received",
+      ActivitySubjects.PurchaseOrder, c => c.PurchaseOrderId.Value,
+      (c, _) => [Number("Copies", c.Items.Sum(item => item.Quantity)), .. Note(c.Note)]),
+    [typeof(CancelPurchaseOrderCommand)] = On<CancelPurchaseOrderCommand>("purchase_order.cancelled",
+      ActivitySubjects.PurchaseOrder, c => c.PurchaseOrderId.Value),
 
     [typeof(CreatePublisherCommand)] = Creates<CreatePublisherCommand, PublisherId>("publisher.added",
       ActivitySubjects.Publisher, id => id.Value),

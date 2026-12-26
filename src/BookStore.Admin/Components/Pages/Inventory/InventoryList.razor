@@ -1,5 +1,6 @@
 @page "/inventory"
 @attribute [Authorize(Policy = Permission.StoreView)]
+@using BookStore.Admin.Components.Pages.PurchaseOrders
 @inherits StorePage
 
 <PageTitle>@L["Inventory"]</PageTitle>
@@ -8,6 +9,7 @@
     <MudText Typo="Typo.h5" HtmlTag="h1">@L["Inventory"]</MudText>
     <Can Do="@Permission.StockAdjust">
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.MoveToInbox" Href="@StockEntry.UrlOf("receive", PublisherId)">@L["ReceiveFromPublisher"]</MudButton>
+        <MudButton Variant="Variant.Outlined" Href="@PurchaseOrderEdit.UrlOfNew(PublisherId)">@L["OrderLowStock"]</MudButton>
         <MudButton Variant="Variant.Outlined" Href="@StockEntry.UrlOf("send-back", PublisherId)">@L["ReturnToPublisher"]</MudButton>
         <MudButton Variant="Variant.Outlined" Href="@StockEntry.UrlOf("publisher-stock", PublisherId)">@L["ReportPublisherStock"]</MudButton>
     </Can>
@@ -27,6 +29,7 @@
         <MudTh>@L["StockAvailable"]</MudTh>
         <MudTh>@L["StockReserved"]</MudTh>
         <MudTh>@L["StockOnHand"]</MudTh>
+        <MudTh>@L["OnOrder"]</MudTh>
         <MudTh>@L["AtPublisher"]</MudTh>
         <MudTh></MudTh>
     </HeaderContent>
@@ -50,6 +53,7 @@
         </MudTd>
         <MudTd DataLabel="@L["StockReserved"]">@Display.Number(context.Reserved)</MudTd>
         <MudTd DataLabel="@L["StockOnHand"]">@Display.Number(context.OnHand)</MudTd>
+        <MudTd DataLabel="@L["OnOrder"]">@Display.Number(context.OnOrder)</MudTd>
         <MudTd DataLabel="@L["AtPublisher"]">
             @if (context.AtPublisher is { } atPublisher)
             {
@@ -68,6 +72,10 @@
         </MudTd>
         <MudTd>
             <Can Do="@Permission.StockAdjust">
+                @if (context.SuggestedOrder > 0)
+                {
+                    <MudButton Size="Size.Small" Color="Color.Primary" Href="@PurchaseOrderEdit.UrlOfNew(context.PublisherId)">@L["OrderFromPublisher"]</MudButton>
+                }
                 <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => CountAsync(context)">@L["CountStock"]</MudButton>
                 <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => AdjustAsync(context)">@L["AdjustStock"]</MudButton>
                 <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => SetLowLevelAsync(context)">@L["SetLowStockLevel"]</MudButton>

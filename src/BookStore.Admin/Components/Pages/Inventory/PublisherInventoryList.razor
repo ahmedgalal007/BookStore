@@ -1,5 +1,6 @@
 @page "/inventory/publishers"
 @attribute [Authorize(Policy = Permission.StoreView)]
+@using BookStore.Admin.Components.Pages.PurchaseOrders
 @inherits StorePage
 
 <PageTitle>@L["InventoryPublishers"]</PageTitle>
@@ -41,6 +42,10 @@
         </MudTd>
         <MudTd>
             <Can Do="@Permission.StockAdjust">
+                @if (context.LowTitles > 0)
+                {
+                    <MudButton Size="Size.Small" Color="Color.Primary" Href="@PurchaseOrderEdit.UrlOfNew(context.PublisherId)">@L["OrderFromPublisher"]</MudButton>
+                }
                 <MudButton Size="Size.Small" Href="@StockEntry.UrlOf("receive", context.PublisherId)">@L["ReceiveFromPublisher"]</MudButton>
                 <MudButton Size="Size.Small" Href="@StockEntry.UrlOf("publisher-stock", context.PublisherId)">@L["ReportPublisherStock"]</MudButton>
             </Can>

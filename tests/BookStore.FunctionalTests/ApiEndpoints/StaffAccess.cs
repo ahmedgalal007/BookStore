@@ -62,12 +62,12 @@ public abstract class StaffAccess(DatabaseFixture fixture) : IAsyncLifetime
   [InlineData("Manager", "/Orders /Invoices /Sales/Report /Publishers/Balances", "/Books /Customers /Orders /Invoices/1/Payments", "/Staff")]
   [InlineData("CatalogEditor", "/Orders /Books", "/Books /Publishers", "/Invoices /Sales/Report /Publishers/Balances /Staff")]
   [InlineData("Sales", "/Orders /Invoices /Returns", "/Customers /Orders /Orders/1/Returns", "/Sales/Report /Publishers/Balances /Staff")]
-  [InlineData("Warehouse", "/Orders /Shipments /Returns", "/Books/1/StockAdjustments /Shipments/1/Ship /Returns/1/Receive", "/Invoices /Sales/Report /Publishers/Balances /Staff")]
+  [InlineData("Warehouse", "/Orders /Shipments /Returns /PurchaseOrders", "/Books/1/StockAdjustments /PurchaseOrders /PurchaseOrders/1/Deliveries /Shipments/1/Ship /Returns/1/Receive", "/Invoices /Sales/Report /Publishers/Balances /Staff")]
   [InlineData("Accountant", "/Orders /Invoices /Sales/Report /Publishers/Balances", "/Invoices/1/Payments /Invoices/1/Refunds /Publishers/1/Payouts", "/Staff")]
   public async Task EachRoleReachesOnlyItsOwnWork(string role, string canRead, string canPost, string cannotRead)
   {
     using var client = await CreateSignedInAsync(role);
-    string[] posts = ["/Books", "/Publishers", "/Books/1/StockAdjustments", "/Customers", "/Orders",
+    string[] posts = ["/Books", "/Publishers", "/Books/1/StockAdjustments", "/PurchaseOrders", "/PurchaseOrders/1/Deliveries", "/Customers", "/Orders",
       "/Shipments/1/Ship", "/Orders/1/Returns", "/Returns/1/Receive", "/Invoices/1/Payments", "/Invoices/1/Refunds",
       "/Publishers/1/Payouts", "/Staff"];
 

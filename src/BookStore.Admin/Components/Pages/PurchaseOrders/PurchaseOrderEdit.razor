@@ -1,0 +1,197 @@
+@page "/purchase-orders/new"
+@page "/purchase-orders/{Id:int}/edit"
+@attribute [Authorize(Policy = Permission.StockAdjust)]
+@inherits StorePage
+
+<PageTitle>@Title</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@Title</MudText>
+</div>
+
+<MudPaper Class="pa-4">
+    @if (Id is null)
+    {
+        <MudText Typo="Typo.body2" Class="mb-3">@L["PurchaseOrderText"]</MudText>
+    }
+    <PublisherSelect Value="PublisherId" ValueChanged="SetPublisherAsync" Width="100%" Disabled="Id is not null || _items.Count > 0" />
+    @if (_otherOrders.Count > 0)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mt-3">
+            @L["OpenPurchaseOrders"]
+            @foreach (var order in _otherOrders)
+            {
+                <span class="ms-2">
+                    <MudLink Href="@($"/purchase-orders/{order.Id}")" Class="ltr">@order.Number</MudLink>
+                    (@L[$"PurchaseOrderStatus_{order.Status}"])
+                </span>
+            }
+        </MudAlert>
+    }
+    @if (PublisherId is not null)
+    {
+        <div class="d-flex flex-wrap align-center gap-3 mt-3">
+            <div class="flex-grow-1" style="min-width: 16rem">
+                <MudAutocomplete @ref="_bookSearch" T="InventoryItem" Value="_bookToAdd" ValueChanged="AddBookAsync" Label="@L["AddBook"]"
+                                 SearchFunc="SearchBooksAsync" ToStringFunc="@(book => book?.Title ?? "")" Clearable="true"
+                                 AdornmentIcon="@Icons.Material.Filled.Search" />
+            </div>
+            <MudButton Variant="Variant.Outlined" Disabled="Busy" OnClick="AddLowStockAsync">@L["AddLowStockBooks"]</MudButton>
+        </div>
+    }
+
+    <MudTable Items="_items" Breakpoint="Breakpoint.Sm" Elevation="0" Class="mt-3">
+        <HeaderContent>
+            <MudTh>@L["Book"]</MudTh>
+            <MudTh>@L["StockAvailable"]</MudTh>
+            <MudTh>@L["LowStockLevel"]</MudTh>
+            <MudTh>@L["OnOrder"]</MudTh>
+            <MudTh>@L["AtPublisher"]</MudTh>
+            <MudTh>@L["CopiesToOrder"]</MudTh>
+            <MudTh></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["Book"]"><bdi>@context.Book.Title</bdi></MudTd>
+            <MudTd DataLabel="@L["StockAvailable"]">@Display.Number(context.Book.Available)</MudTd>
+            <MudTd DataLabel="@L["LowStockLevel"]">@(context.Book.LowStockLevel is { } level ? Display.Number(level) : "")</MudTd>
+            <MudTd DataLabel="@L["OnOrder"]">@Display.Number(context.Book.OnOrder)</MudTd>
+            <MudTd DataLabel="@L["AtPublisher"]">@(context.Book.AtPublisher is { } copies ? Display.Number(copies) : L["StockUnknown"])</MudTd>
+            <MudTd DataLabel="@L["CopiesToOrder"]">
+                <MudNumericField T="int?" @bind-Value="context.Quantity" Min="1" Max="1_000_000" Margin="Margin.Dense"
+                                 Style="max-width: 8rem" aria-label="@L["CopiesToOrder"]" />
+            </MudTd>
+            <MudTd><MudIconButton Icon="@Icons.Material.Filled.Delete" aria-label="@L["Remove"]" OnClick="() => _items.Remove(context)" /></MudTd>
+        </RowTemplate>
+        <NoRecordsContent>@L[PublisherId is null ? "ChoosePublisherFirst" : "NoBooksYet"]</NoRecordsContent>
+    </MudTable>
+
+    <MudTextField @bind-Value="_notes" Label="@L["PurchaseOrderNotes"]" MaxLength="1000" Lines="2" Class="mt-3" />
+
+    <div class="d-flex gap-2 mt-4">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy || Filled.Count == 0" OnClick="SaveAsync">@L["Save"]</MudButton>
+        <MudButton Href="@(Id is null ? "/purchase-orders" : $"/purchase-orders/{Id}")">@L["Back"]</MudButton>
+    </div>
+</MudPaper>
+
+@code {
+    private const int PageSize = 100;
+
+    private readonly List<Item> _items = [];
+    private IReadOnlyList<PurchaseOrderSummary> _otherOrders = [];
+    private MudAutocomplete<InventoryItem> _bookSearch = null!;
+    private InventoryItem? _bookToAdd;
+    private string? _notes;
+
+    /// <summary>The draft to change, or null for a new one.</summary>
+    [Parameter] public int? Id { get; set; }
+    [SupplyParameterFromQuery] private int? PublisherId { get; set; }
+
+    public static string UrlOfNew(int? publisherId) =>
+        $"/purchase-orders/new{(publisherId is null ? "" : $"?publisherId={publisherId}")}";
+
+    private string Title => L[Id is null ? "NewPurchaseOrder" : "EditPurchaseOrder"];
+
+    private List<BookQuantity> Filled => _items.Where(item => item.Quantity > 0)
+        .Select(item => new BookQuantity(item.Book.BookId, item.Quantity!.Value)).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id is { } id) await LoadDraftAsync(id);
+        else if (PublisherId is { } publisherId) await StartAsync(publisherId);
+    }
+
+    private async Task LoadDraftAsync(int id)
+    {
+        var order = await LoadAsync(() => Api.GetPurchaseOrderAsync(id));
+        if (order is null) return;
+
+        if (order.Status != "Draft")
+        {
+            Navigation.NavigateTo($"/purchase-orders/{id}");
+            return;
+        }
+
+        PublisherId = order.PublisherId;
+        _notes = order.Notes;
+        var quantities = order.Lines.ToDictionary(line => line.BookId, line => line.Quantity);
+        foreach (var book in await ListBooksAsync(order.PublisherId, onlyLow: false))
+        {
+            if (quantities.TryGetValue(book.BookId, out var quantity)) Add(book, quantity);
+        }
+    }
+
+    private async Task StartAsync(int publisherId)
+    {
+        var open = await LoadAsync(() => Api.ListPurchaseOrdersAsync(null, publisherId, true, 1, PageSize));
+        _otherOrders = open?.Items ?? [];
+        await AddSuggestedAsync(publisherId);
+    }
+
+    private async Task SetPublisherAsync(int? publisherId)
+    {
+        PublisherId = publisherId;
+        _otherOrders = [];
+        if (publisherId is { } id) await StartAsync(id);
+    }
+
+    private async Task AddLowStockAsync()
+    {
+        if (!await AddSuggestedAsync(PublisherId!.Value)) Snackbar.Add(L["NoLowStockToOrder"], Severity.Info);
+    }
+
+    /// <summary>Adds the low books that aren't on order yet, and says whether there are any.</summary>
+    private async Task<bool> AddSuggestedAsync(int publisherId)
+    {
+        var suggested = (await ListBooksAsync(publisherId, onlyLow: true)).Where(book => book.SuggestedOrder > 0).ToList();
+        foreach (var book in suggested) Add(book, book.SuggestedOrder);
+        return suggested.Count > 0;
+    }
+
+    private async Task<List<InventoryItem>> ListBooksAsync(int publisherId, bool onlyLow)
+    {
+        var all = new List<InventoryItem>();
+        for (var page = 1; ; page++)
+        {
+            var books = await LoadAsync(() => Api.ListInventoryAsync(null, publisherId, onlyLow, page, PageSize));
+            if (books is null) return all;
+
+            all.AddRange(books.Items);
+            if (page * PageSize >= books.TotalCount) return all;
+        }
+    }
+
+    private async Task<IEnumerable<InventoryItem>> SearchBooksAsync(string? text, CancellationToken ct) =>
+        (await LoadAsync(() => Api.ListInventoryAsync(text, PublisherId, false, 1, 20, ct)))?.Items ?? [];
+
+    private async Task AddBookAsync(InventoryItem? book)
+    {
+        if (book is null) return;
+
+        Add(book, book.SuggestedOrder > 0 ? book.SuggestedOrder : null);
+        _bookToAdd = null;
+        await _bookSearch.ClearAsync();
+    }
+
+    private void Add(InventoryItem book, int? quantity)
+    {
+        if (_items.All(item => item.Book.BookId != book.BookId)) _items.Add(new Item(book) { Quantity = quantity });
+    }
+
+    private async Task SaveAsync()
+    {
+        var order = new PurchaseOrderInput(Filled, _notes);
+        var id = Id;
+        var saved = await RunAsync(async () =>
+        {
+            if (id is { } draftId) await Api.ChangePurchaseOrderAsync(draftId, order);
+            else id = await Api.CreatePurchaseOrderAsync(PublisherId!.Value, order);
+        }, "PurchaseOrderCreated");
+        if (saved) Navigation.NavigateTo($"/purchase-orders/{id}");
+    }
+
+    private class Item(InventoryItem book)
+    {
+        public InventoryItem Book { get; } = book;
+        public int? Quantity { get; set; }
+    }
+}

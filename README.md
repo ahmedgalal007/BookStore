@@ -106,6 +106,17 @@ Admin's Inventory pages show the copies of every book in the warehouse and at it
 
 Receiving and returning books doesn't change what a publisher is owed: that follows from sales. There is one warehouse.
 
+## Purchase orders
+
+A purchase order asks one publisher for books. Start it with "Order low stock" on the Inventory page, or under Purchase orders.
+
+1. A **draft** is filled with the publisher's low books. Each gets enough copies to reach twice its low stock level, counting those for sale and those already on order. Change the books and numbers as you like.
+2. Print it or save it as PDF, send it to the publisher yourself, and **mark it as sent**, with the expected day if there is one. It can't be changed after that, and its copies show as "On order" in the inventory. The system doesn't contact the publisher. The printed order has your company's name from the tax settings.
+3. **Receive** each delivery on the order's page. The copies are added to the warehouse and taken off the publisher's own stock, as with "Receive from publisher". An order takes no more copies than were ordered; enter extra ones with "Receive from publisher".
+4. When the rest isn't coming, stop waiting for it. What arrived stays in the warehouse.
+
+A sent order is late from the day after its expected day until everything arrived. Orders have no prices, because a publisher is paid a share of the sales. Staff who can change the inventory (`stock.adjust`) can also create, send, receive and cancel purchase orders.
+
 ## Look of the storefront
 
 - The colours, fonts and corners are variables at the top of `src/BookStore.Storefront/wwwroot/css/site.css`. The shop's name is `AppName` in the storefront's resource files.
@@ -243,7 +254,7 @@ Not covered: debit notes, and VAT on purchases.
 
 Admin and the API need a staff account. In Development, sign in to Admin as `admin@bookstore.local` with the password `first-sign-in`, and choose your own password. Then add the others on the Staff page. Each gets a temporary password that they must replace when they first sign in.
 
-A person can have several roles. Everyone can read the catalogue, customers, orders, shipments, returns, inventory and exchange rates.
+A person can have several roles. Everyone can read the catalogue, customers, orders, shipments, returns, inventory, purchase orders and exchange rates.
 
 | Role | Can also |
 | --- | --- |
@@ -251,7 +262,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 | Manager | Do everything except manage staff accounts |
 | CatalogEditor | Change books, categories, publishers and series |
 | Sales | Change customers and orders, open and cancel returns, see invoices |
-| Warehouse | Change the inventory, prepare and send shipments, receive returns |
+| Warehouse | Change the inventory, order from publishers, prepare and send shipments, receive returns |
 | Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, set publishers' terms and record payouts, change the tax settings, send e-invoices and e-receipts |
 
 - To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.

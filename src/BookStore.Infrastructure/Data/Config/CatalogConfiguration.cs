@@ -3,6 +3,7 @@ using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.Core.PublisherAggregate;
+using BookStore.Core.PurchaseOrderAggregate;
 using BookStore.Core.TaxAggregate;
 
 namespace BookStore.Infrastructure.Data.Config;
@@ -95,6 +96,8 @@ public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement
   {
     builder.Property(movement => movement.Note).HasMaxLength(StockMovement.NoteMaxLength);
     builder.HasOne<Order>().WithMany().HasForeignKey(movement => movement.OrderId).OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne<PurchaseOrder>().WithMany().HasForeignKey(movement => movement.PurchaseOrderId)
+      .OnDelete(DeleteBehavior.Restrict);
   }
 }
 
