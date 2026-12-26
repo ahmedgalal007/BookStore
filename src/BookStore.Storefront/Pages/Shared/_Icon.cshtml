@@ -1,0 +1,25 @@
+@model string
+@* Drawn for this site. An icon is always next to a text, so screen readers skip it. *@
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    @switch (Model)
+    {
+        case "book":
+            <path d="M12 6.5C9.5 4.7 6.5 4.3 3 5v13.5c3.5-.7 6.5-.3 9 1.5 2.5-1.8 5.5-2.2 9-1.5V5c-3.5-.7-6.5-.3-9 1.5ZM12 6.5V20" />
+            break;
+        case "cart":
+            <path d="M5.5 8h13l1 12h-15l1-12ZM8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5" />
+            break;
+        case "person":
+            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c.7-4 3.5-6 7.5-6s6.8 2 7.5 6" />
+            break;
+        case "parcel":
+            <path d="M12 3.5l8 4v9l-8 4-8-4v-9l8-4ZM4 7.5l8 4 8-4M12 11.5v9M8 5.5l8 4" />
+            break;
+        case "send":
+            <path d="M6 3.5h12v17H6zM9 8h6M9 12h6M9 16h3" />
+            break;
+        case "search":
+            <path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20.5 20.5" />
+            break;
+    }
+</svg>

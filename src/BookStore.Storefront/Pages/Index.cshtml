@@ -1,24 +1,33 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = Model.FilterName ?? L["Books"];
+    var search = string.IsNullOrWhiteSpace(Model.Search) ? null : Model.Search.Trim();
+    var heading = Model.FilterName ?? (search is null ? L["AllBooks"].Value : L["SearchResults", search].Value);
+    ViewData["Title"] = Model.IsHome ? L["Books"] : heading;
     ViewData["Description"] = L["WelcomeText"];
+    ViewData["HasSearch"] = true;
 }
 
-<h1>@(Model.FilterName ?? L["Welcome"])</h1>
-@if (Model.FilterName is null)
+@if (Model.IsHome)
 {
-    <p class="text-secondary">@L["WelcomeText"]</p>
+    <section class="hero bleed">
+        <div class="hero-text">
+            <h1>@L["HomeTitle"]</h1>
+            <p>@L["WelcomeText"]</p>
+            @{ await SearchAsync(); }
+        </div>
+        <img class="hero-picture" src="~/img/shelf.svg" width="680" height="500" alt="" />
+    </section>
+}
+else
+{
+    <section class="page-top bleed">
+        <a asp-page="/Index" asp-route-search="" asp-route-categoryId="" asp-route-publisherId="" asp-route-seriesId="">@L["ShowAllBooks"]</a>
+        <h1><bdi>@heading</bdi></h1>
+        @{ await SearchAsync(); }
+    </section>
 }
 
-<form method="get" role="search" class="search">
-    <input type="hidden" name="categoryId" value="@Model.CategoryId" />
-    <input type="hidden" name="publisherId" value="@Model.PublisherId" />
-    <input type="hidden" name="seriesId" value="@Model.SeriesId" />
-    <input class="form-control" type="search" name="search" value="@Model.Search" maxlength="100"
-           placeholder="@L["SearchPlaceholder"]" aria-label="@L["SearchPlaceholder"]" />
-    <button class="btn btn-primary">@L["Search"]</button>
-</form>
 @if (Model.Categories.Count > 0)
 {
     <nav class="categories" aria-label="@L["Categories"]">
@@ -29,38 +38,51 @@
         }
     </nav>
 }
-@if (Model.IsFiltered)
-{
-    <p><a asp-page="/Index" asp-route-search="" asp-route-categoryId="" asp-route-publisherId="" asp-route-seriesId="">@L["ShowAllBooks"]</a></p>
-}
 
 @if (Model.Books.Items.Count == 0)
 {
-    <p class="empty">@L["NoBooksFound"]</p>
+    <div class="empty">
+        <partial name="_Icon" model="@("book")" />
+        <p>@L["NoBooksFound"]</p>
+    </div>
 }
 else
 {
-    <ul class="books">
-        @foreach (var book in Model.Books.Items)
+    <div class="section-top">
+        @if (Model.IsHome)
         {
-            <li class="book">
-                <a class="book-link" asp-page="/Books/Details" asp-route-id="@book.Id">
-                    <partial name="_Cover" model="(book, true)" />
-                    <bdi class="book-title">@book.Title</bdi>
-                </a>
-                @if (book.Author is not null)
-                {
-                    <bdi class="text-secondary small">@book.Author</bdi>
-                }
-                <div class="book-buy">
-                    @if (book.Price is { } price)
-                    {
-                        <span class="price">@Display.Money(price, book.Currency)</span>
-                    }
-                    <partial name="_AddToCart" model="book" />
-                </div>
-            </li>
+            <h2>@L["AllBooks"]</h2>
         }
-    </ul>
+        <span class="muted">@L["BookCount", Model.Books.TotalCount]</span>
+    </div>
+    <partial name="_BookList" model="Model.Books.Items" />
     <partial name="_Pager" model="(Model.Books.Page, Model.Books.TotalPages)" />
+}
+
+@if (Model.IsHome)
+{
+    <section class="steps bleed">
+        <h2>@L["HowToOrder"]</h2>
+        <ol>
+            <li><partial name="_Icon" model="@("book")" /><h3>@L["StepChoose"]</h3><p>@L["StepChooseText"]</p></li>
+            <li><partial name="_Icon" model="@("send")" /><h3>@L["StepSend"]</h3><p>@L["StepSendText"]</p></li>
+            <li><partial name="_Icon" model="@("parcel")" /><h3>@L["StepReceive"]</h3><p>@L["StepReceiveText"]</p></li>
+        </ol>
+    </section>
+}
+
+@functions {
+    // Searches within the category, publisher or series that is open.
+    private async Task SearchAsync()
+    {
+        <form method="get" role="search" class="search">
+            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+            <input type="hidden" name="publisherId" value="@Model.PublisherId" />
+            <input type="hidden" name="seriesId" value="@Model.SeriesId" />
+            <input class="form-control" type="search" name="search" value="@Model.Search" maxlength="100"
+                   placeholder="@L["SearchPlaceholder"]" aria-label="@L["SearchPlaceholder"]" />
+            <button class="btn btn-buy">@L["Search"]</button>
+        </form>
+        await Task.CompletedTask;
+    }
 }

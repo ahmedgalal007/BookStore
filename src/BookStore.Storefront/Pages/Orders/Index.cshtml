@@ -9,6 +9,7 @@
 @if (Model.Orders.Items.Count == 0)
 {
     <div class="empty">
+        <partial name="_Icon" model="@("parcel")" />
         <p>@L["NoOrders"]</p>
         <a class="btn btn-primary" asp-page="/Index">@L["BackToBooks"]</a>
     </div>

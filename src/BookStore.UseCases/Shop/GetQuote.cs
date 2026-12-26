@@ -29,7 +29,7 @@ public record QuoteDto(
 /// <param name="Problem">Why the line can't be ordered, as the code of a broken business rule.</param>
 /// <param name="AvailableQuantity">Only given when it is less than the customer wants.</param>
 public record QuoteLineDto(int BookId, string? Title, int Quantity, decimal? UnitPrice, decimal? Total,
-  string? Problem, int? AvailableQuantity);
+  string? Problem, int? AvailableQuantity, Guid? CoverId);
 
 public class GetQuoteHandler(
   IReadRepository<Book> books,
@@ -78,9 +78,9 @@ public class GetQuoteHandler(
     return new QuoteLineDto(item.BookId.Value, book.Title, item.Quantity, price.Value,
       Order.GetLineTotal(currency, price.Value, item.Quantity, discount),
       isShort ? "book.insufficient_stock" : null,
-      isShort ? book.StockQuantity : null);
+      isShort ? book.StockQuantity : null, book.CoverId?.Value);
 
     QuoteLineDto Unavailable(string problem) =>
-      new(item.BookId.Value, book?.Title, item.Quantity, null, null, problem, null);
+      new(item.BookId.Value, book?.Title, item.Quantity, null, null, problem, null, book?.CoverId?.Value);
   }
 }

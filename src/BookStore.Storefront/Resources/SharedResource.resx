@@ -15,9 +15,6 @@
   <data name="AppName" xml:space="preserve">
     <value>BookStore</value>
   </data>
-  <data name="Welcome" xml:space="preserve">
-    <value>Welcome to BookStore</value>
-  </data>
   <data name="WelcomeText" xml:space="preserve">
     <value>Books and series from many publishers, in one place.</value>
   </data>
@@ -407,5 +404,44 @@
   </data>
   <data name="Categories" xml:space="preserve">
     <value>Categories</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Your next book is on the shelf</value>
+  </data>
+  <data name="AllBooks" xml:space="preserve">
+    <value>All books</value>
+  </data>
+  <data name="SearchResults" xml:space="preserve">
+    <value>Results for “{0}”</value>
+  </data>
+  <data name="BookCount" xml:space="preserve">
+    <value>Books: {0}</value>
+  </data>
+  <data name="MoreFrom" xml:space="preserve">
+    <value>More from {0}</value>
+  </data>
+  <data name="HowToOrder" xml:space="preserve">
+    <value>How to order</value>
+  </data>
+  <data name="StepChoose" xml:space="preserve">
+    <value>Choose your books</value>
+  </data>
+  <data name="StepChooseText" xml:space="preserve">
+    <value>Add the ones you like to the cart and set how many copies.</value>
+  </data>
+  <data name="StepSend" xml:space="preserve">
+    <value>Send your order</value>
+  </data>
+  <data name="StepSendText" xml:space="preserve">
+    <value>Give your address and phone number. You pay nothing now.</value>
+  </data>
+  <data name="StepReceive" xml:space="preserve">
+    <value>Receive the books</value>
+  </data>
+  <data name="StepReceiveText" xml:space="preserve">
+    <value>We confirm and ship your order, and you follow it from your account.</value>
+  </data>
+  <data name="SkipToContent" xml:space="preserve">
+    <value>Skip to content</value>
   </data>
 </root>

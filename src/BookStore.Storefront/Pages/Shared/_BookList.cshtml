@@ -1,0 +1,23 @@
+@model IReadOnlyList<Book>
+<ul class="books">
+    @foreach (var book in Model)
+    {
+        <li class="book">
+            <a class="book-link" asp-page="/Books/Details" asp-route-id="@book.Id">
+                <span class="cover-stand"><partial name="_Cover" model="new Cover(book.Id, book.Title, book.Author, book.CoverId, true)" /></span>
+                <bdi class="book-title">@book.Title</bdi>
+            </a>
+            @if (book.Author is not null)
+            {
+                <bdi class="book-author">@book.Author</bdi>
+            }
+            <div class="book-buy">
+                @if (book.Price is { } price)
+                {
+                    <span class="price">@Display.Money(price, book.Currency)</span>
+                }
+                <partial name="_AddToCart" model="book" />
+            </div>
+        </li>
+    }
+</ul>

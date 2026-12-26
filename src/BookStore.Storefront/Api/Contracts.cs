@@ -21,7 +21,7 @@ public record Quote(string Currency, decimal DiscountPercent, IReadOnlyList<Quot
 
 /// <param name="Problem">Why the line can't be ordered. It is translated like the code of an ApiException.</param>
 public record QuoteLine(int BookId, string? Title, int Quantity, decimal? UnitPrice, decimal? Total, string? Problem,
-  int? AvailableQuantity);
+  int? AvailableQuantity, Guid? CoverId);
 
 public record NewOrder(Guid CheckoutId, string Currency, string Phone, string ShippingAddress, string? Notes,
   decimal ExpectedTotal, IReadOnlyList<CartItem> Items);

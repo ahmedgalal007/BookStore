@@ -9,6 +9,7 @@
 @if (Model.Quote is not { } quote)
 {
     <div class="empty">
+        <partial name="_Icon" model="@("cart")" />
         <p>@L["CartIsEmpty"]</p>
         <a class="btn btn-primary" asp-page="/Index">@L["BackToBooks"]</a>
     </div>
@@ -20,6 +21,7 @@ else
             @foreach (var line in quote.Lines)
             {
                 <li>
+                    <partial name="_Cover" model="new Cover(line.BookId, line.Title, null, line.CoverId, true)" />
                     <div class="line-title">
                         @if (line.Title is null)
                         {
@@ -61,7 +63,7 @@ else
             <partial name="_Totals" model="(quote.DiscountPercent, quote.Subtotal, quote.ShippingFee, quote.Vat, quote.Total, quote.Currency)" />
             @if (quote.CanBeOrdered)
             {
-                <a class="btn btn-primary w-100" asp-page="/Checkout">@L["Checkout"]</a>
+                <a class="btn btn-buy w-100" asp-page="/Checkout">@L["Checkout"]</a>
             }
             else
             {

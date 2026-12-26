@@ -6,6 +6,7 @@
 }
 
 <div class="empty">
+    <partial name="_Icon" model="@("book")" />
     <h1>@ViewData["Title"]</h1>
     <p>@(isMissing ? L["NotFoundText"] : L["Error_unavailable"])</p>
     <a class="btn btn-primary" asp-page="/Index">@L["BackToBooks"]</a>

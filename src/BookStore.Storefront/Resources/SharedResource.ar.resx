@@ -15,9 +15,6 @@
   <data name="AppName" xml:space="preserve">
     <value>متجر الكتب</value>
   </data>
-  <data name="Welcome" xml:space="preserve">
-    <value>أهلًا بك في متجر الكتب</value>
-  </data>
   <data name="WelcomeText" xml:space="preserve">
     <value>كتب وسلاسل من ناشرين متعددين في مكان واحد.</value>
   </data>
@@ -407,5 +404,44 @@
   </data>
   <data name="Categories" xml:space="preserve">
     <value>التصنيفات</value>
+  </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>كتاب جديد ينتظرك على الرف</value>
+  </data>
+  <data name="AllBooks" xml:space="preserve">
+    <value>كل الكتب</value>
+  </data>
+  <data name="SearchResults" xml:space="preserve">
+    <value>نتائج البحث عن «{0}»</value>
+  </data>
+  <data name="BookCount" xml:space="preserve">
+    <value>عدد الكتب: {0}</value>
+  </data>
+  <data name="MoreFrom" xml:space="preserve">
+    <value>المزيد من {0}</value>
+  </data>
+  <data name="HowToOrder" xml:space="preserve">
+    <value>كيف تطلب؟</value>
+  </data>
+  <data name="StepChoose" xml:space="preserve">
+    <value>اختر كتبك</value>
+  </data>
+  <data name="StepChooseText" xml:space="preserve">
+    <value>أضف ما يعجبك إلى السلة وحدد عدد النسخ.</value>
+  </data>
+  <data name="StepSend" xml:space="preserve">
+    <value>أرسل طلبك</value>
+  </data>
+  <data name="StepSendText" xml:space="preserve">
+    <value>اكتب عنوانك ورقم هاتفك، ولن تدفع شيئًا الآن.</value>
+  </data>
+  <data name="StepReceive" xml:space="preserve">
+    <value>استلم الكتب</value>
+  </data>
+  <data name="StepReceiveText" xml:space="preserve">
+    <value>نؤكد طلبك ثم نشحنه، وتتابع حالته من حسابك.</value>
+  </data>
+  <data name="SkipToContent" xml:space="preserve">
+    <value>انتقل إلى المحتوى</value>
   </data>
 </root>
