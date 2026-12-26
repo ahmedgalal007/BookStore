@@ -25,13 +25,14 @@ public record Book(int Id, string Title, string? Author, string? Isbn, int Publi
 /// <summary>OnHand is all that a count of the shelf should find: what can be sold and what confirmed orders wait for.</summary>
 public record InventoryItem(int BookId, string Title, string? Isbn, int PublisherId, string PublisherName, bool IsActive,
   int Available, int Reserved, int OnHand, int? AtPublisher, DateTime? PublisherReportedAtUtc, int? LowStockLevel,
-  bool IsLow);
+  int OnOrder, bool IsLow, int SuggestedOrder);
 
 public record PublisherInventory(int PublisherId, string PublisherName, int Titles, int LowTitles, int Available,
   int Reserved, int OnHand, int AtPublisher);
 
 public record StockMovement(long Id, DateTime OccurredAtUtc, int BookId, string Title, string PublisherName,
-  string Place, string Reason, int Change, int Balance, int? OrderId, string? OrderNumber, string? Note);
+  string Place, string Reason, int Change, int Balance, int? OrderId, string? OrderNumber,
+  int? PurchaseOrderId, string? PurchaseOrderNumber, string? Note);
 
 public record StockAdjustment(int Change, string Reason, string? Note);
 
@@ -40,6 +41,23 @@ public record StockCount(int Counted, int Expected, string? Note);
 public record LowStockLevel(int? Level);
 
 public record PublisherStockInput(IReadOnlyList<BookQuantity> Items, string? Note);
+
+public record PurchaseOrderSummary(int Id, string Number, int PublisherId, string PublisherName, string Status,
+  DateTime CreatedAtUtc, DateTime? SentAtUtc, DateOnly? ExpectedOn, bool IsLate, int Titles, int Copies,
+  int ReceivedCopies);
+
+public record PurchaseOrder(int Id, string Number, int PublisherId, string PublisherName, string Status,
+  DateTime CreatedAtUtc, DateTime? SentAtUtc, DateOnly? ExpectedOn, bool IsLate, string? Notes, string? CompanyName,
+  IReadOnlyList<PurchaseOrderLine> Lines);
+
+public record PurchaseOrderLine(int BookId, string Title, string? Isbn, int Quantity, int ReceivedQuantity)
+{
+  public int QuantityToReceive => Quantity - ReceivedQuantity;
+}
+
+public record PurchaseOrderInput(IReadOnlyList<BookQuantity> Items, string? Notes);
+
+public record PurchaseOrderDispatch(DateOnly? ExpectedOn);
 
 public record Customer(int Id, string Name, string Type, string? Phone, string? Email, string? Address,
   decimal DiscountPercent, CustomerTaxDetails? TaxDetails);
@@ -241,11 +259,13 @@ public static class Names
   public static readonly string[] StaffRoles =
     ["Administrator", "Manager", "CatalogEditor", "Sales", "Warehouse", "Accountant"];
   public static readonly string[] ActivitySubjects =
-    ["Order", "Invoice", "Book", "Publisher", "Category", "Customer", "ExchangeRate", "TaxSettings", "Staff"];
+    ["Order", "Invoice", "Book", "Publisher", "PurchaseOrder", "Category", "Customer", "ExchangeRate", "TaxSettings", "Staff"];
   public static readonly string[] OrderStatuses =
     ["Pending", "Confirmed", "PartiallyShipped", "Shipped", "Delivered", "Cancelled"];
   public static readonly string[] ShipmentStatuses = ["Preparing", "Shipped", "Delivered", "Cancelled"];
   public static readonly string[] ReturnStatuses = ["Requested", "Received", "Cancelled"];
+  public static readonly string[] PurchaseOrderStatuses =
+    ["Draft", "Sent", "PartiallyReceived", "Received", "Closed", "Cancelled"];
   public static readonly string[] ReturnReasons = ["Unsold", "Damaged", "WrongBook", "ChangedMind", "Other"];
   public const string StockCorrection = "Correction";
   public static readonly string[] StockAdjustmentReasons = ["Damaged", "Lost", StockCorrection];

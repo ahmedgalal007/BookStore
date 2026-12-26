@@ -1,5 +1,6 @@
 using BookStore.Core.BookAggregate;
 using BookStore.Core.OrderAggregate;
+using BookStore.Core.PurchaseOrderAggregate;
 using BookStore.UseCases;
 using BookStore.UseCases.Inventory;
 
@@ -34,6 +35,7 @@ public class InventoryQueryService(AppDbContext db) : IInventoryQueryService
         b.PublisherStock,
         b.PublisherStockReportedAtUtc,
         b.LowStockLevel,
+        LinesOnOrder.Where(line => line.BookId == b.Id).Sum(line => line.Quantity - line.ReceivedQuantity),
         b.IsActive && b.LowStockLevel != null && b.StockQuantity <= b.LowStockLevel))
       .ToPagedResultAsync(page, perPage, ct);
   }
@@ -110,6 +112,8 @@ public class InventoryQueryService(AppDbContext db) : IInventoryQueryService
       x.Movement.Balance,
       x.Movement.OrderId?.Value,
       x.Movement.OrderId is { } orderId ? DocumentNumber.ForOrder(orderId.Value) : null,
+      x.Movement.PurchaseOrderId?.Value,
+      x.Movement.PurchaseOrderId is { } purchaseOrderId ? DocumentNumber.ForPurchaseOrder(purchaseOrderId.Value) : null,
       x.Movement.Note)).ToList();
     return new(items, result.Page, result.PerPage, result.TotalCount, result.TotalPages);
   }
@@ -121,5 +125,11 @@ public class InventoryQueryService(AppDbContext db) : IInventoryQueryService
   private IQueryable<OrderLine> ReservedLines =>
     db.Orders.AsNoTracking()
       .Where(o => o.Status == OrderStatus.Confirmed || o.Status == OrderStatus.PartiallyShipped)
+      .SelectMany(o => o.Lines);
+
+  /// <summary>Lines of orders that publishers have and haven't delivered in full.</summary>
+  private IQueryable<PurchaseOrderLine> LinesOnOrder =>
+    db.PurchaseOrders.AsNoTracking()
+      .Where(o => o.Status == PurchaseOrderStatus.Sent || o.Status == PurchaseOrderStatus.PartiallyReceived)
       .SelectMany(o => o.Lines);
 }

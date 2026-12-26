@@ -94,6 +94,7 @@ public class ActivityRecorder(TimeProvider clock) : SaveChangesInterceptor
     {
       ActivitySubjects.Order => DocumentNumber.ForOrder(key),
       ActivitySubjects.Invoice => DocumentNumber.ForInvoice(key),
+      ActivitySubjects.PurchaseOrder => DocumentNumber.ForPurchaseOrder(key),
       ActivitySubjects.Book => (await db.Books.FindAsync([BookId.From(key)], ct))?.Title,
       ActivitySubjects.Publisher => (await db.Publishers.FindAsync([PublisherId.From(key)], ct))?.Name,
       ActivitySubjects.Category => (await db.Categories.FindAsync([CategoryId.From(key)], ct))?.Name,

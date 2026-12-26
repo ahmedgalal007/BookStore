@@ -1,0 +1,86 @@
+@page "/purchase-orders"
+@attribute [Authorize(Policy = Permission.StoreView)]
+@inherits StorePage
+
+<PageTitle>@L["PurchaseOrders"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["PurchaseOrders"]</MudText>
+    <Can Do="@Permission.StockAdjust">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Href="@PurchaseOrderEdit.UrlOfNew(_publisherId)">@L["NewPurchaseOrder"]</MudButton>
+    </Can>
+</div>
+
+<div class="page-header">
+    <PublisherSelect Value="_publisherId" ValueChanged="FilterByPublisherAsync" />
+    <StatusFilter Kind="PurchaseOrder" Statuses="Names.PurchaseOrderStatuses" Value="@_status" ValueChanged="FilterByStatusAsync" />
+    <MudCheckBox T="bool" Value="_onlyOpen" ValueChanged="FilterOpenAsync" Label="@L["OnlyOpenPurchaseOrders"]" Color="Color.Primary" />
+</div>
+
+<MudTable @ref="_table" T="PurchaseOrderSummary" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Number"]</MudTh>
+        <MudTh>@L["Publisher"]</MudTh>
+        <MudTh>@L["Books"]</MudTh>
+        <MudTh>@L["Copies"]</MudTh>
+        <MudTh>@L["CopiesReceived"]</MudTh>
+        <MudTh>@L["ExpectedOn"]</MudTh>
+        <MudTh>@L["Status"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Number"]">
+            <div>
+                <MudLink Href="@($"/purchase-orders/{context.Id}")" Class="ltr">@context.Number</MudLink>
+                <MudText Typo="Typo.caption" Class="d-block"><span class="ltr">@Display.Date(context.CreatedAtUtc)</span></MudText>
+            </div>
+        </MudTd>
+        <MudTd DataLabel="@L["Publisher"]"><bdi>@context.PublisherName</bdi></MudTd>
+        <MudTd DataLabel="@L["Books"]">@Display.Number(context.Titles)</MudTd>
+        <MudTd DataLabel="@L["Copies"]">@Display.Number(context.Copies)</MudTd>
+        <MudTd DataLabel="@L["CopiesReceived"]">@Display.Number(context.ReceivedCopies)</MudTd>
+        <MudTd DataLabel="@L["ExpectedOn"]">
+            <span class="ltr">@context.ExpectedOn?.ToString("O")</span>
+            @if (context.IsLate)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined">@L["Late"]</MudChip>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["Status"]"><StatusChip Kind="PurchaseOrder" Status="@context.Status" /></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<PurchaseOrderSummary> _table = null!;
+    private int? _publisherId;
+    private string? _status;
+    private bool _onlyOpen;
+
+    private Task<TableData<PurchaseOrderSummary>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListPurchaseOrdersAsync(_status, _publisherId, _onlyOpen, page, perPage, ct));
+
+    private Task FilterByPublisherAsync(int? publisherId)
+    {
+        _publisherId = publisherId;
+        return ReloadFromStartAsync();
+    }
+
+    private Task FilterByStatusAsync(string? status)
+    {
+        _status = status;
+        return ReloadFromStartAsync();
+    }
+
+    private Task FilterOpenAsync(bool onlyOpen)
+    {
+        _onlyOpen = onlyOpen;
+        return ReloadFromStartAsync();
+    }
+
+    private async Task ReloadFromStartAsync()
+    {
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+}
