@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226132812_AddInventory";
+    public override string LastMigrationId => "20261226145749_AddPurchaseOrders";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -158,6 +158,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Place")
                     .HasColumnType("int");
 
+                b.Property<int?>("PurchaseOrderId")
+                    .HasColumnType("int");
+
                 b.Property<int>("Reason")
                     .HasColumnType("int");
 
@@ -166,6 +169,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("BookId");
 
                 b.HasIndex("OrderId");
+
+                b.HasIndex("PurchaseOrderId");
 
                 b.ToTable("StockMovements");
             });
@@ -836,6 +841,46 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Publishers");
             });
 
+        modelBuilder.Entity("BookStore.Core.PurchaseOrderAggregate.PurchaseOrder", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateOnly?>("ExpectedOn")
+                    .HasColumnType("date");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<int>("PublisherId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("SentAtUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.Property<int>("Version")
+                    .IsConcurrencyToken()
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PublisherId");
+
+                b.HasIndex("Status");
+
+                b.ToTable("PurchaseOrders");
+            });
+
         modelBuilder.Entity("BookStore.Core.ShipmentAggregate.Shipment", b =>
             {
                 var id = b.Property<int>("Id")
@@ -1454,6 +1499,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("OrderId")
                     .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("BookStore.Core.PurchaseOrderAggregate.PurchaseOrder", null)
+                    .WithMany()
+                    .HasForeignKey("PurchaseOrderId")
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
         modelBuilder.Entity("BookStore.Core.ContributorAggregate.Contributor", b =>
@@ -1896,6 +1946,47 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.Navigation("Categories");
+            });
+
+        modelBuilder.Entity("BookStore.Core.PurchaseOrderAggregate.PurchaseOrder", b =>
+            {
+                b.HasOne("BookStore.Core.PublisherAggregate.Publisher", null)
+                    .WithMany()
+                    .HasForeignKey("PublisherId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.OwnsMany("BookStore.Core.PurchaseOrderAggregate.PurchaseOrderLine", "Lines", b1 =>
+                    {
+                        b1.Property<int>("PurchaseOrderId")
+                            .HasColumnType("int");
+
+                        b1.Property<int>("BookId")
+                            .HasColumnType("int");
+
+                        b1.Property<int>("Quantity")
+                            .HasColumnType("int");
+
+                        b1.Property<int>("ReceivedQuantity")
+                            .HasColumnType("int");
+
+                        b1.HasKey("PurchaseOrderId", "BookId");
+
+                        b1.HasIndex("BookId");
+
+                        b1.ToTable("PurchaseOrderLines");
+
+                        b1.HasOne("BookStore.Core.BookAggregate.Book", null)
+                            .WithMany()
+                            .HasForeignKey("BookId")
+                            .OnDelete(DeleteBehavior.Restrict)
+                            .IsRequired();
+
+                        b1.WithOwner()
+                            .HasForeignKey("PurchaseOrderId");
+                    });
+
+                b.Navigation("Lines");
             });
 
         modelBuilder.Entity("BookStore.Core.ShipmentAggregate.Shipment", b =>

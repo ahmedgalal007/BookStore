@@ -1686,4 +1686,151 @@
   <data name="Activity_stock.publisher_reported" xml:space="preserve">
     <value>Updated the own stock of</value>
   </data>
+  <data name="PurchaseOrders" xml:space="preserve">
+    <value>Purchase orders</value>
+  </data>
+  <data name="PurchaseOrder" xml:space="preserve">
+    <value>Purchase order</value>
+  </data>
+  <data name="NewPurchaseOrder" xml:space="preserve">
+    <value>New purchase order</value>
+  </data>
+  <data name="EditPurchaseOrder" xml:space="preserve">
+    <value>Edit purchase order</value>
+  </data>
+  <data name="OrderLowStock" xml:space="preserve">
+    <value>Order low stock</value>
+  </data>
+  <data name="OrderFromPublisher" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="OnOrder" xml:space="preserve">
+    <value>On order</value>
+  </data>
+  <data name="OnlyOpenPurchaseOrders" xml:space="preserve">
+    <value>Only open ones</value>
+  </data>
+  <data name="CopiesReceived" xml:space="preserve">
+    <value>Arrived</value>
+  </data>
+  <data name="CopiesToOrder" xml:space="preserve">
+    <value>Copies to order</value>
+  </data>
+  <data name="ExpectedOn" xml:space="preserve">
+    <value>Expected on</value>
+  </data>
+  <data name="SentOn" xml:space="preserve">
+    <value>Sent on</value>
+  </data>
+  <data name="Late" xml:space="preserve">
+    <value>Late</value>
+  </data>
+  <data name="OrderedBy" xml:space="preserve">
+    <value>Ordered by</value>
+  </data>
+  <data name="PurchaseOrderNotes" xml:space="preserve">
+    <value>Notes for the publisher</value>
+  </data>
+  <data name="PurchaseOrderText" xml:space="preserve">
+    <value>Low books of the publisher are added for you, with enough copies to reach twice their low stock level. Books that are already on order are left out. Change the numbers as you like.</value>
+  </data>
+  <data name="AddLowStockBooks" xml:space="preserve">
+    <value>Add low stock books</value>
+  </data>
+  <data name="NoLowStockToOrder" xml:space="preserve">
+    <value>This publisher has no low books that still need ordering.</value>
+  </data>
+  <data name="OpenPurchaseOrders" xml:space="preserve">
+    <value>This publisher already has open purchase orders:</value>
+  </data>
+  <data name="ReceiveOnPurchaseOrder" xml:space="preserve">
+    <value>Copies for a purchase order are received on its own page:</value>
+  </data>
+  <data name="MarkSent" xml:space="preserve">
+    <value>Mark as sent</value>
+  </data>
+  <data name="MarkSentText" xml:space="preserve">
+    <value>Print the order or save it as PDF, and send it to the publisher yourself. After this it can't be changed.</value>
+  </data>
+  <data name="ExpectedOnHelp" xml:space="preserve">
+    <value>Leave it empty if no day was agreed.</value>
+  </data>
+  <data name="ReceiveDelivery" xml:space="preserve">
+    <value>Receive delivery</value>
+  </data>
+  <data name="ReceiveDeliveryText" xml:space="preserve">
+    <value>Enter the copies that arrived. They are added to the warehouse. What is still missing can arrive later.</value>
+  </data>
+  <data name="ReceiveDeliveryRemaining" xml:space="preserve">
+    <value>Up to {0} copies are still to arrive</value>
+  </data>
+  <data name="CancelPurchaseOrder" xml:space="preserve">
+    <value>Cancel order</value>
+  </data>
+  <data name="CancelRemaining" xml:space="preserve">
+    <value>Stop waiting for the rest</value>
+  </data>
+  <data name="CancelPurchaseOrderQuestion" xml:space="preserve">
+    <value>Cancel this purchase order? This can't be undone. If the publisher has it, tell them too.</value>
+  </data>
+  <data name="CancelRemainingQuestion" xml:space="preserve">
+    <value>Stop waiting for the copies that haven't arrived? This can't be undone. The copies that arrived stay in the warehouse.</value>
+  </data>
+  <data name="PurchaseOrderCreated" xml:space="preserve">
+    <value>Draft saved</value>
+  </data>
+  <data name="PurchaseOrderSent" xml:space="preserve">
+    <value>Purchase order marked as sent</value>
+  </data>
+  <data name="DeliveryReceived" xml:space="preserve">
+    <value>Copies added to the warehouse</value>
+  </data>
+  <data name="PurchaseOrderCancelled" xml:space="preserve">
+    <value>Purchase order cancelled</value>
+  </data>
+  <data name="RemainingCancelled" xml:space="preserve">
+    <value>The rest is no longer expected</value>
+  </data>
+  <data name="PurchaseOrderStatus_Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="PurchaseOrderStatus_Sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="PurchaseOrderStatus_PartiallyReceived" xml:space="preserve">
+    <value>Partly arrived</value>
+  </data>
+  <data name="PurchaseOrderStatus_Received" xml:space="preserve">
+    <value>Arrived</value>
+  </data>
+  <data name="PurchaseOrderStatus_Closed" xml:space="preserve">
+    <value>Closed, not all arrived</value>
+  </data>
+  <data name="PurchaseOrderStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Error_purchase_order.wrong_status" xml:space="preserve">
+    <value>The purchase order has changed, so this isn't possible anymore. Reload the page.</value>
+  </data>
+  <data name="Error_purchase_order.too_many_copies" xml:space="preserve">
+    <value>More copies than the order still waits for. Enter extra copies under Inventory, Receive from publisher.</value>
+  </data>
+  <data name="ActivitySubject_PurchaseOrder" xml:space="preserve">
+    <value>Purchase orders</value>
+  </data>
+  <data name="Activity_purchase_order.created" xml:space="preserve">
+    <value>Drafted purchase order</value>
+  </data>
+  <data name="Activity_purchase_order.changed" xml:space="preserve">
+    <value>Changed purchase order</value>
+  </data>
+  <data name="Activity_purchase_order.sent" xml:space="preserve">
+    <value>Marked as sent purchase order</value>
+  </data>
+  <data name="Activity_purchase_order.received" xml:space="preserve">
+    <value>Received a delivery for purchase order</value>
+  </data>
+  <data name="Activity_purchase_order.cancelled" xml:space="preserve">
+    <value>Cancelled what hadn't arrived of purchase order</value>
+  </data>
 </root>

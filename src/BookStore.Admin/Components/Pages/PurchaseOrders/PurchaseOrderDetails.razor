@@ -1,0 +1,160 @@
+@page "/purchase-orders/{Id:int}"
+@attribute [Authorize(Policy = Permission.StoreView)]
+@inherits StorePage
+@inject IJSRuntime JS
+
+<PageTitle>@(_order?.Number ?? L["PurchaseOrder"])</PageTitle>
+
+@if (_order is null)
+{
+    <MudText>@(_loaded ? L["NothingFound"] : L["Loading"])</MudText>
+}
+else
+{
+    <div class="page-header">
+        <MudText Typo="Typo.h5" HtmlTag="h1">@L["PurchaseOrder"] <span class="ltr">@_order.Number</span></MudText>
+        <div class="no-print d-flex flex-wrap align-center gap-2">
+            <StatusChip Kind="PurchaseOrder" Status="@_order.Status" />
+            @if (_order.IsLate)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined" Class="ma-0">@L["Late"]</MudChip>
+            }
+            <Can Do="@Permission.StockAdjust">
+                @if (IsDraft)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="MarkSentAsync">@L["MarkSent"]</MudButton>
+                    <MudButton Variant="Variant.Outlined" Href="@($"/purchase-orders/{Id}/edit")">@L["Edit"]</MudButton>
+                }
+                @if (IsOnItsWay)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" OnClick="ReceiveAsync">@L["ReceiveDelivery"]</MudButton>
+                }
+            </Can>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Print" OnClick="PrintAsync">@L["Print"]</MudButton>
+            <Can Do="@Permission.ActivityView">
+                <MudButton Variant="Variant.Outlined" Href="@($"/activity?search={_order.Number}")">@L["Activity"]</MudButton>
+            </Can>
+            @if (IsDraft || IsOnItsWay)
+            {
+                <Can Do="@Permission.StockAdjust">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" Disabled="Busy" OnClick="CancelAsync">@L[HasArrivals ? "CancelRemaining" : "CancelPurchaseOrder"]</MudButton>
+                </Can>
+            }
+        </div>
+    </div>
+
+    <MudPaper Class="pa-4 mb-4">
+        <dl class="details">
+            @if (_order.CompanyName is not null)
+            {
+                <dt>@L["OrderedBy"]</dt><dd><bdi>@_order.CompanyName</bdi></dd>
+            }
+            <dt>@L["Publisher"]</dt><dd><bdi>@_order.PublisherName</bdi></dd>
+            <dt>@L["Date"]</dt><dd><span class="ltr">@Display.Date(_order.CreatedAtUtc)</span></dd>
+            @if (_order.SentAtUtc is { } sentAt)
+            {
+                <dt>@L["SentOn"]</dt><dd><span class="ltr">@Display.Date(sentAt)</span></dd>
+            }
+            @if (_order.ExpectedOn is { } expectedOn)
+            {
+                <dt>@L["ExpectedOn"]</dt><dd><span class="ltr">@expectedOn.ToString("O")</span></dd>
+            }
+            @if (_order.Notes is not null)
+            {
+                <dt>@L["Notes"]</dt><dd style="white-space: pre-line"><bdi>@_order.Notes</bdi></dd>
+            }
+        </dl>
+    </MudPaper>
+
+    @* A sheet of paper is narrower than the usual breakpoint, and the publisher should get a table. *@
+    <MudTable Items="_order.Lines" Breakpoint="Breakpoint.Xs">
+        <HeaderContent>
+            <MudTh>@L["Book"]</MudTh>
+            <MudTh>@L["Isbn"]</MudTh>
+            <MudTh>@L["Quantity"]</MudTh>
+            @if (HasArrivals)
+            {
+                <MudTh>@L["CopiesReceived"]</MudTh>
+            }
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="@L["Book"]"><bdi>@context.Title</bdi></MudTd>
+            <MudTd DataLabel="@L["Isbn"]"><span class="ltr">@context.Isbn</span></MudTd>
+            <MudTd DataLabel="@L["Quantity"]">@Display.Number(context.Quantity)</MudTd>
+            @if (HasArrivals)
+            {
+                <MudTd DataLabel="@L["CopiesReceived"]">@Display.Number(context.ReceivedQuantity)</MudTd>
+            }
+        </RowTemplate>
+        <FooterContent>
+            <MudTd><strong>@L["Total"]</strong></MudTd>
+            <MudTd></MudTd>
+            <MudTd><strong>@Display.Number(_order.Lines.Sum(line => line.Quantity))</strong></MudTd>
+            @if (HasArrivals)
+            {
+                <MudTd><strong>@Display.Number(_order.Lines.Sum(line => line.ReceivedQuantity))</strong></MudTd>
+            }
+        </FooterContent>
+    </MudTable>
+}
+
+@code {
+    private PurchaseOrder? _order;
+    private bool _loaded;
+
+    [Parameter] public int Id { get; set; }
+
+    private bool IsDraft => _order!.Status == "Draft";
+    private bool IsOnItsWay => _order!.Status is "Sent" or "PartiallyReceived";
+    private bool HasArrivals => _order!.Lines.Any(line => line.ReceivedQuantity > 0);
+
+    protected override Task OnParametersSetAsync() => ReloadAsync();
+
+    private async Task ReloadAsync()
+    {
+        _order = await LoadAsync(() => Api.GetPurchaseOrderAsync(Id));
+        _loaded = true;
+    }
+
+    private async Task PrintAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("print");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The user left the page, so there is nothing to print.
+        }
+    }
+
+    private async Task MarkSentAsync()
+    {
+        var dispatch = await AskAsync<SendPurchaseOrderDialog, PurchaseOrderDispatch>($"{L["MarkSent"]}: {_order!.Number}");
+        if (dispatch is null) return;
+
+        await RunAsync(() => Api.MarkPurchaseOrderSentAsync(Id, dispatch), "PurchaseOrderSent");
+        await ReloadAsync();
+    }
+
+    private async Task ReceiveAsync()
+    {
+        var delivery = await AskAsync<ReceivePurchaseOrderDialog, PublisherStockInput>($"{L["ReceiveDelivery"]}: {_order!.Number}",
+            new() { { d => d.Lines, _order.Lines } });
+        if (delivery is null) return;
+
+        await RunAsync(() => Api.ReceivePurchaseOrderAsync(Id, delivery), "DeliveryReceived");
+        await ReloadAsync();
+    }
+
+    private async Task CancelAsync()
+    {
+        var (question, action, done) = HasArrivals
+            ? ("CancelRemainingQuestion", "CancelRemaining", "RemainingCancelled")
+            : ("CancelPurchaseOrderQuestion", "CancelPurchaseOrder", "PurchaseOrderCancelled");
+        if (!await ConfirmAsync(question, action)) return;
+
+        await RunAsync(() => Api.CancelPurchaseOrderAsync(Id), done);
+        await ReloadAsync();
+    }
+}

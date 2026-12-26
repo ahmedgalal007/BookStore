@@ -35,6 +35,7 @@ public static class ActivitySubjects
 
   /// <summary>With its series, terms and payouts.</summary>
   public const string Publisher = "Publisher";
+  public const string PurchaseOrder = "PurchaseOrder";
   public const string Category = "Category";
   public const string Customer = "Customer";
   public const string ExchangeRate = "ExchangeRate";
@@ -42,5 +43,5 @@ public static class ActivitySubjects
   public const string Staff = "Staff";
 
   public static readonly IReadOnlyList<string> All =
-    [Order, Invoice, Book, Publisher, Category, Customer, ExchangeRate, TaxSettings, Staff];
+    [Order, Invoice, Book, Publisher, PurchaseOrder, Category, Customer, ExchangeRate, TaxSettings, Staff];
 }

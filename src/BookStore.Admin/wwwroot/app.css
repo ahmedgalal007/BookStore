@@ -105,7 +105,7 @@ h1:focus {
 }
 
 @media print {
-    .mud-appbar, .mud-drawer, .no-print {
+    .mud-appbar, .mud-drawer, #mud-snackbar-container, .no-print {
         display: none !important;
     }
 

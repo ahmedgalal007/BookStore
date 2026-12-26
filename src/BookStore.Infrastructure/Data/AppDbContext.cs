@@ -9,6 +9,7 @@ using BookStore.Core.InvoiceAggregate;
 using BookStore.Core.OrderAggregate;
 using BookStore.Core.PayoutAggregate;
 using BookStore.Core.PublisherAggregate;
+using BookStore.Core.PurchaseOrderAggregate;
 using BookStore.Core.ShipmentAggregate;
 using BookStore.Core.TaxAggregate;
 using BookStore.Infrastructure.Activity;
@@ -41,6 +42,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<CustomerReturn> CustomerReturns => Set<CustomerReturn>();
   public DbSet<PublisherEarning> PublisherEarnings => Set<PublisherEarning>();
   public DbSet<Payout> Payouts => Set<Payout>();
+  public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
   public DbSet<ActivityEntry> ActivityEntries => Set<ActivityEntry>();
   public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
   public DbSet<CustomerAccount> CustomerAccounts => Set<CustomerAccount>();
@@ -63,6 +65,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
       .HaveConversion<SmartEnumConverter<ElectronicInvoiceStatus>>();
     configurationBuilder.Properties<ReturnStatus>().HaveConversion<SmartEnumConverter<ReturnStatus>>();
     configurationBuilder.Properties<ReturnReason>().HaveConversion<SmartEnumConverter<ReturnReason>>();
+    configurationBuilder.Properties<PurchaseOrderStatus>().HaveConversion<SmartEnumConverter<PurchaseOrderStatus>>();
     configurationBuilder.Properties<StockPlace>().HaveConversion<SmartEnumConverter<StockPlace>>();
     configurationBuilder.Properties<StockReason>().HaveConversion<SmartEnumConverter<StockReason>>();
     configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();

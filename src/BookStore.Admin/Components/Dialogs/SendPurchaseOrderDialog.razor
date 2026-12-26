@@ -1,0 +1,13 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="GetResult" SaveText="@L["MarkSent"]">
+    <MudText Typo="Typo.body2">@L["MarkSentText"]</MudText>
+    <MudDatePicker @bind-Date="_expectedOn" Label="@L["ExpectedOn"]" HelperText="@L["ExpectedOnHelp"]" DateFormat="yyyy-MM-dd"
+                   MinDate="Display.Today" AutoClose="true" Clearable="true" />
+</FormDialog>
+
+@code {
+    private DateTime? _expectedOn;
+
+    private PurchaseOrderDispatch GetResult() => new(_expectedOn is { } day ? DateOnly.FromDateTime(day) : null);
+}

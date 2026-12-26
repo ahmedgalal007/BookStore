@@ -95,6 +95,28 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
   public Task ReportPublisherStockAsync(int publisherId, PublisherStockInput books) =>
     SendAsync(HttpMethod.Put, $"/Publishers/{publisherId}/Stock", books);
 
+  public Task<PagedList<PurchaseOrderSummary>> ListPurchaseOrdersAsync(string? status, int? publisherId, bool onlyOpen,
+    int page, int perPage, CancellationToken ct = default) =>
+    GetAsync<PagedList<PurchaseOrderSummary>>(Url("/PurchaseOrders", page, perPage, ("status", status),
+      ("publisherId", publisherId?.ToString()), ("only_open", onlyOpen ? "true" : null)), ct);
+
+  public Task<PurchaseOrder> GetPurchaseOrderAsync(int id, CancellationToken ct = default) =>
+    GetAsync<PurchaseOrder>($"/PurchaseOrders/{id}", ct);
+
+  public Task<int> CreatePurchaseOrderAsync(int publisherId, PurchaseOrderInput order) =>
+    CreateAsync("/PurchaseOrders", new { publisherId, order.Items, order.Notes });
+
+  public Task ChangePurchaseOrderAsync(int id, PurchaseOrderInput order) =>
+    SendAsync(HttpMethod.Put, $"/PurchaseOrders/{id}", order);
+
+  public Task MarkPurchaseOrderSentAsync(int id, PurchaseOrderDispatch dispatch) =>
+    SendAsync(HttpMethod.Post, $"/PurchaseOrders/{id}/Send", dispatch);
+
+  public Task ReceivePurchaseOrderAsync(int id, PublisherStockInput delivery) =>
+    SendAsync(HttpMethod.Post, $"/PurchaseOrders/{id}/Deliveries", delivery);
+
+  public Task CancelPurchaseOrderAsync(int id) => SendAsync(HttpMethod.Post, $"/PurchaseOrders/{id}/Cancel");
+
   public Task<PagedList<Customer>> ListCustomersAsync(string? search, int page, int perPage, CancellationToken ct = default) =>
     GetAsync<PagedList<Customer>>(Url("/Customers", page, perPage, ("search", search)), ct);
 

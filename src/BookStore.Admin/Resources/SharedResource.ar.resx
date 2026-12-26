@@ -1734,4 +1734,151 @@
   <data name="Activity_stock.publisher_reported" xml:space="preserve">
     <value>حدّث مخزون الناشر</value>
   </data>
+  <data name="PurchaseOrders" xml:space="preserve">
+    <value>أوامر الشراء</value>
+  </data>
+  <data name="PurchaseOrder" xml:space="preserve">
+    <value>أمر شراء</value>
+  </data>
+  <data name="NewPurchaseOrder" xml:space="preserve">
+    <value>أمر شراء جديد</value>
+  </data>
+  <data name="EditPurchaseOrder" xml:space="preserve">
+    <value>تعديل أمر الشراء</value>
+  </data>
+  <data name="OrderLowStock" xml:space="preserve">
+    <value>طلب المخزون المنخفض</value>
+  </data>
+  <data name="OrderFromPublisher" xml:space="preserve">
+    <value>طلب من الناشر</value>
+  </data>
+  <data name="OnOrder" xml:space="preserve">
+    <value>مطلوب من الناشر</value>
+  </data>
+  <data name="OnlyOpenPurchaseOrders" xml:space="preserve">
+    <value>المفتوحة فقط</value>
+  </data>
+  <data name="CopiesReceived" xml:space="preserve">
+    <value>وصل</value>
+  </data>
+  <data name="CopiesToOrder" xml:space="preserve">
+    <value>النسخ المطلوبة</value>
+  </data>
+  <data name="ExpectedOn" xml:space="preserve">
+    <value>موعد التسليم</value>
+  </data>
+  <data name="SentOn" xml:space="preserve">
+    <value>تاريخ الإرسال</value>
+  </data>
+  <data name="Late" xml:space="preserve">
+    <value>متأخر</value>
+  </data>
+  <data name="OrderedBy" xml:space="preserve">
+    <value>الجهة الطالبة</value>
+  </data>
+  <data name="PurchaseOrderNotes" xml:space="preserve">
+    <value>ملاحظات للناشر</value>
+  </data>
+  <data name="PurchaseOrderText" xml:space="preserve">
+    <value>تُضاف كتب الناشر ذات المخزون المنخفض تلقائيًا، بكمية توصل كل كتاب إلى ضعف حد التنبيه، دون الكتب المطلوبة بالفعل. يمكنك تعديل الكميات كما تشاء.</value>
+  </data>
+  <data name="AddLowStockBooks" xml:space="preserve">
+    <value>إضافة الكتب المنخفضة</value>
+  </data>
+  <data name="NoLowStockToOrder" xml:space="preserve">
+    <value>لا توجد لهذا الناشر كتب منخفضة تحتاج إلى طلب.</value>
+  </data>
+  <data name="OpenPurchaseOrders" xml:space="preserve">
+    <value>لهذا الناشر أوامر شراء مفتوحة بالفعل:</value>
+  </data>
+  <data name="ReceiveOnPurchaseOrder" xml:space="preserve">
+    <value>النسخ الواردة على أمر شراء تُستلم من صفحته:</value>
+  </data>
+  <data name="MarkSent" xml:space="preserve">
+    <value>تم الإرسال للناشر</value>
+  </data>
+  <data name="MarkSentText" xml:space="preserve">
+    <value>اطبع الأمر أو احفظه بصيغة PDF وأرسله إلى الناشر بنفسك. لا يمكن تعديله بعد ذلك.</value>
+  </data>
+  <data name="ExpectedOnHelp" xml:space="preserve">
+    <value>اتركه فارغًا إذا لم يُتفق على موعد.</value>
+  </data>
+  <data name="ReceiveDelivery" xml:space="preserve">
+    <value>استلام توريد</value>
+  </data>
+  <data name="ReceiveDeliveryText" xml:space="preserve">
+    <value>أدخل النسخ التي وصلت، وستُضاف إلى المخزن. يمكن استلام الباقي لاحقًا.</value>
+  </data>
+  <data name="ReceiveDeliveryRemaining" xml:space="preserve">
+    <value>نسخ لم تصل بعد: {0}</value>
+  </data>
+  <data name="CancelPurchaseOrder" xml:space="preserve">
+    <value>إلغاء أمر الشراء</value>
+  </data>
+  <data name="CancelRemaining" xml:space="preserve">
+    <value>إلغاء الباقي</value>
+  </data>
+  <data name="CancelPurchaseOrderQuestion" xml:space="preserve">
+    <value>هل تريد إلغاء أمر الشراء؟ لا يمكن التراجع عن ذلك. إذا كان قد وصل إلى الناشر فأبلغه أيضًا.</value>
+  </data>
+  <data name="CancelRemainingQuestion" xml:space="preserve">
+    <value>هل تريد إلغاء النسخ التي لم تصل؟ لا يمكن التراجع عن ذلك. تبقى النسخ التي وصلت في المخزن.</value>
+  </data>
+  <data name="PurchaseOrderCreated" xml:space="preserve">
+    <value>تم حفظ المسودة</value>
+  </data>
+  <data name="PurchaseOrderSent" xml:space="preserve">
+    <value>تم تسجيل إرسال أمر الشراء</value>
+  </data>
+  <data name="DeliveryReceived" xml:space="preserve">
+    <value>تمت إضافة النسخ إلى المخزن</value>
+  </data>
+  <data name="PurchaseOrderCancelled" xml:space="preserve">
+    <value>تم إلغاء أمر الشراء</value>
+  </data>
+  <data name="RemainingCancelled" xml:space="preserve">
+    <value>تم إلغاء الباقي</value>
+  </data>
+  <data name="PurchaseOrderStatus_Draft" xml:space="preserve">
+    <value>مسودة</value>
+  </data>
+  <data name="PurchaseOrderStatus_Sent" xml:space="preserve">
+    <value>أُرسل للناشر</value>
+  </data>
+  <data name="PurchaseOrderStatus_PartiallyReceived" xml:space="preserve">
+    <value>وصل جزئيًا</value>
+  </data>
+  <data name="PurchaseOrderStatus_Received" xml:space="preserve">
+    <value>وصل بالكامل</value>
+  </data>
+  <data name="PurchaseOrderStatus_Closed" xml:space="preserve">
+    <value>مغلق دون اكتمال</value>
+  </data>
+  <data name="PurchaseOrderStatus_Cancelled" xml:space="preserve">
+    <value>ملغي</value>
+  </data>
+  <data name="Error_purchase_order.wrong_status" xml:space="preserve">
+    <value>تغيّرت حالة أمر الشراء ولم يعد ذلك ممكنًا. أعد تحميل الصفحة.</value>
+  </data>
+  <data name="Error_purchase_order.too_many_copies" xml:space="preserve">
+    <value>عدد النسخ أكبر من المتبقي في أمر الشراء. سجّل النسخ الزائدة من المخزون ثم «استلام من ناشر».</value>
+  </data>
+  <data name="ActivitySubject_PurchaseOrder" xml:space="preserve">
+    <value>أوامر الشراء</value>
+  </data>
+  <data name="Activity_purchase_order.created" xml:space="preserve">
+    <value>أنشأ مسودة أمر الشراء</value>
+  </data>
+  <data name="Activity_purchase_order.changed" xml:space="preserve">
+    <value>عدّل أمر الشراء</value>
+  </data>
+  <data name="Activity_purchase_order.sent" xml:space="preserve">
+    <value>سجّل إرسال أمر الشراء</value>
+  </data>
+  <data name="Activity_purchase_order.received" xml:space="preserve">
+    <value>استلم توريدًا على أمر الشراء</value>
+  </data>
+  <data name="Activity_purchase_order.cancelled" xml:space="preserve">
+    <value>ألغى ما لم يصل من أمر الشراء</value>
+  </data>
 </root>

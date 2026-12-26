@@ -13,12 +13,22 @@
     <MudText Typo="Typo.body2" Class="mb-3">@L[$"StockEntryText_{Kind}"]</MudText>
     <MudGrid Spacing="3">
         <MudItem xs="12" md="6">
-            <PublisherSelect Value="PublisherId" ValueChanged="SetPublisher" Width="100%" Disabled="_items.Count > 0" />
+            <PublisherSelect Value="PublisherId" ValueChanged="SetPublisherAsync" Width="100%" Disabled="_items.Count > 0" />
         </MudItem>
         <MudItem xs="12" md="6">
             <MudTextField @bind-Value="_note" Label="@L["StockNote"]" MaxLength="200" />
         </MudItem>
     </MudGrid>
+    @if (_awaited.Count > 0)
+    {
+        <MudAlert Severity="Severity.Info" Class="mt-3">
+            @L["ReceiveOnPurchaseOrder"]
+            @foreach (var order in _awaited)
+            {
+                @(" ")<MudLink Href="@($"/purchase-orders/{order.Id}")" Class="ltr">@order.Number</MudLink>
+            }
+        </MudAlert>
+    }
     @if (PublisherId is not null)
     {
         <div class="d-flex flex-wrap align-center gap-3 mt-3">
@@ -65,6 +75,8 @@
     private const int PageSize = 100;
 
     private readonly List<Item> _items = [];
+    private IReadOnlyList<PurchaseOrderSummary> _awaited = [];
+    private int? _awaitedOf;
     private MudAutocomplete<InventoryItem> _bookSearch = null!;
     private InventoryItem? _bookToAdd;
     private string? _note;
@@ -95,14 +107,30 @@
         .Where(item => item.Quantity > 0 || (item.Quantity == 0 && Kind == PublisherStock))
         .Select(item => new BookQuantity(item.Book.BookId, item.Quantity!.Value)).ToList();
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
         if (Kind is not (Receive or SendBack or PublisherStock)) Navigation.NavigateTo("/inventory");
+        await LoadAwaitedAsync();
+    }
+
+    /// <summary>A delivery for a purchase order belongs there. Entered here, the order would wait for it forever.</summary>
+    private async Task LoadAwaitedAsync()
+    {
+        var publisherId = Kind == Receive ? PublisherId : null;
+        if (publisherId == _awaitedOf) return;
+
+        _awaitedOf = publisherId;
+        var open = publisherId is null ? null : await LoadAsync(() => Api.ListPurchaseOrdersAsync(null, publisherId, true, 1, 100));
+        _awaited = open?.Items.Where(order => order.Status != "Draft").ToList() ?? [];
     }
 
     private int MaxOf(InventoryItem book) => Kind == SendBack ? book.Available : 1_000_000;
 
-    private void SetPublisher(int? publisherId) => PublisherId = publisherId;
+    private Task SetPublisherAsync(int? publisherId)
+    {
+        PublisherId = publisherId;
+        return LoadAwaitedAsync();
+    }
 
     private async Task<IEnumerable<InventoryItem>> SearchBooksAsync(string? text, CancellationToken ct) =>
         (await LoadAsync(() => Api.ListInventoryAsync(text, PublisherId, false, 1, 20, ct)))?.Items ?? [];

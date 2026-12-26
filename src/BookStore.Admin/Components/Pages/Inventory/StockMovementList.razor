@@ -69,7 +69,11 @@
             @L[$"StockReason_{context.Reason}"]
             @if (context.OrderId is not null)
             {
-                <MudLink Href="@($"/orders/{context.OrderId}")" Class="ltr">@context.OrderNumber</MudLink>
+                @(" ")<MudLink Href="@($"/orders/{context.OrderId}")" Class="ltr">@context.OrderNumber</MudLink>
+            }
+            @if (context.PurchaseOrderId is not null)
+            {
+                @(" ")<MudLink Href="@($"/purchase-orders/{context.PurchaseOrderId}")" Class="ltr">@context.PurchaseOrderNumber</MudLink>
             }
         </MudTd>
         <MudTd DataLabel="@L["StockMovementChange"]"><span class="ltr">@(context.Change > 0 ? "+" : "")@Display.Number(context.Change)</span></MudTd>
