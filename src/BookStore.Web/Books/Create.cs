@@ -39,7 +39,8 @@ public class Create(IMediator mediator)
       Currency.FromName(request.Currency),
       request.StockQuantity,
       request.IsVatable,
-      request.ItemCode), ct);
+      request.ItemCode,
+      request.Description), ct);
     return result.ToCreated("/Books", bookId => bookId.Value);
   }
 }
@@ -61,6 +62,9 @@ public class CreateBookRequest
 
   /// <summary>The tax authority's code for it. Leave empty to use the company's code for books</summary>
   public string? ItemCode { get; set; }
+
+  /// <summary>HTML for the book's page: paragraphs, h3 and h4, lists, quotes, links, bold, italic and underlined text. Everything else is removed</summary>
+  public string? Description { get; set; }
 }
 
 public class CreateBookValidator : Validator<CreateBookRequest>

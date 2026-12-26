@@ -14,6 +14,7 @@ builder.Services.AddBookStoreLocalization();
 builder.Services.AddHttpClient<ContributorsClient>(client => client.BaseAddress = new Uri("https+http://web"));
 builder.Services.AddHttpClient<AuthApi>(client => client.BaseAddress = new Uri("https+http://web"));
 builder.Services.AddHttpClient<StoreApi>(client => client.BaseAddress = new Uri("https+http://web"));
+builder.Services.AddHttpClient<CoverApi>(client => client.BaseAddress = new Uri("https+http://web"));
 
 builder.Services.AddStaffSignIn();
 
@@ -46,6 +47,7 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapSignOut();
+app.MapCovers();
 app.MapCultureSwitch();
 app.MapDefaultEndpoints();
 

@@ -23,13 +23,19 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="@L["Title"]">
-            <div>
-                <bdi>@context.Title</bdi>
-                @if (!context.IsActive)
+            <div class="book-cell">
+                @if (context.CoverId is { } coverId)
                 {
-                    <MudChip T="string" Size="Size.Small">@L["NotSold"]</MudChip>
+                    <img src="@Display.CoverUrl(coverId, isSmall: true)" alt="" loading="lazy" />
                 }
-                <MudText Typo="Typo.caption" Class="d-block"><bdi>@context.Author</bdi></MudText>
+                <div>
+                    <bdi>@context.Title</bdi>
+                    @if (!context.IsActive)
+                    {
+                        <MudChip T="string" Size="Size.Small">@L["NotSold"]</MudChip>
+                    }
+                    <MudText Typo="Typo.caption" Class="d-block"><bdi>@context.Author</bdi></MudText>
+                </div>
             </div>
         </MudTd>
         <MudTd DataLabel="@L["Publisher"]"><bdi>@context.PublisherName</bdi></MudTd>
@@ -63,40 +69,19 @@
         await _table.ReloadServerData();
     }
 
-    private async Task AddAsync()
-    {
-        var input = await AskAsync<BookDialog, BookInput>(L["NewBook"]);
-        if (input is null) return;
-
-        await RunAsync(() => Api.CreateBookAsync(input), "Saved");
-        await _table.ReloadServerData();
-    }
+    private Task AddAsync() => OpenFormAsync(L["NewBook"], null);
 
     private async Task EditAsync(Book book)
     {
-        var input = await AskAsync<BookDialog, BookInput>(L["Edit"], new()
-        {
-            { d => d.IsNew, false },
-            {
-                d => d.Input, new BookInput
-                {
-                    Title = book.Title,
-                    Author = book.Author,
-                    Isbn = book.Isbn,
-                    PublisherId = book.PublisherId,
-                    SeriesId = book.SeriesId,
-                    NumberInSeries = book.NumberInSeries,
-                    Price = book.Price,
-                    Currency = book.Currency,
-                    IsActive = book.IsActive,
-                    IsVatable = book.IsVatable,
-                    ItemCode = book.ItemCode
-                }
-            }
-        });
-        if (input is null) return;
+        // The list has no descriptions.
+        if (await LoadAsync(() => Api.GetBookAsync(book.Id)) is { } full) await OpenFormAsync(L["Edit"], full);
+    }
 
-        await RunAsync(() => Api.UpdateBookAsync(book.Id, input), "Saved");
+    private async Task OpenFormAsync(string title, Book? book)
+    {
+        // A click beside the dialog or the Escape key would throw away a long text.
+        await AskAsync<BookDialog, bool>(title, new() { { d => d.Book, book } },
+            new() { MaxWidth = MaxWidth.Medium, BackdropClick = false, CloseOnEscapeKey = false });
         await _table.ReloadServerData();
     }
 

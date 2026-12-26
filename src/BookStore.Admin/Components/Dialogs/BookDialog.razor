@@ -1,15 +1,17 @@
 @using System.Globalization
 @inherits StorePage
 
-<FormDialog GetResult="() => Input">
+<FormDialog GetResult="() => true" Save="SaveAsync">
     <MudTextField @bind-Value="Input.Title" Label="@L["Title"]" Required="true" RequiredError="@L["Required"]" MaxLength="300" />
     <MudTextField @bind-Value="Input.Author" Label="@L["Author"]" MaxLength="200" />
     <MudTextField @bind-Value="Input.Isbn" Label="@L["Isbn"]" MaxLength="20" />
-    @if (IsNew)
+    @if (_id is null)
     {
         <MudAutocomplete T="Publisher" Value="_publisher" ValueChanged="SetPublisherAsync" Label="@L["Publisher"]" ResetValueOnEmptyText="true"
                          SearchFunc="SearchPublishersAsync" ToStringFunc="@(p => p?.Name ?? "")" Required="true" RequiredError="@L["Required"]" />
     }
+    <CoverPicker @ref="_cover" CoverId="Book?.CoverId" />
+    <RichTextEditor @ref="_description" Label="@L["Description"]" HelperText="@L["DescriptionHelp"]" InitialHtml="@Book?.Description" />
     <MudSelect T="int?" @bind-Value="Input.SeriesId" Label="@L["Series"]" Clearable="true" Disabled="_series.Count == 0"
                ToStringFunc="@(id => _series.FirstOrDefault(s => s.Id == id)?.Name ?? "")">
         @foreach (var series in _series)
@@ -28,7 +30,7 @@
     </MudStack>
     <MudSwitch @bind-Value="Input.IsVatable" Label="@L["IsVatable"]" Color="Color.Primary" />
     <MudTextField @bind-Value="Input.ItemCode" Label="@L["ItemCode"]" MaxLength="100" HelperText="@L["ItemCodeHelp"]" />
-    @if (IsNew)
+    @if (_id is null)
     {
         <MudNumericField @bind-Value="Input.StockQuantity" Label="@L["Stock"]" Min="0" Max="1_000_000" HideSpinButtons="true" />
     }
@@ -42,13 +44,47 @@
     private Publisher? _publisher;
     private IReadOnlyList<BookSeries> _series = [];
 
-    [Parameter] public BookInput Input { get; set; } = new();
-    [Parameter] public bool IsNew { get; set; } = true;
+    private CoverPicker _cover = null!;
+    private RichTextEditor _description = null!;
+    private BookInput Input { get; set; } = new();
+
+    // The book has an ID once it is saved. If only the picture fails then, saving again must not add the book twice.
+    private int? _id;
+
+    /// <summary>The book to change, or null for a new one.</summary>
+    [Parameter] public Book? Book { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        if (!IsNew) await LoadSeriesAsync();
+        if (Book is null) return;
+
+        _id = Book.Id;
+        Input = new()
+        {
+            Title = Book.Title,
+            Author = Book.Author,
+            Isbn = Book.Isbn,
+            PublisherId = Book.PublisherId,
+            SeriesId = Book.SeriesId,
+            NumberInSeries = Book.NumberInSeries,
+            Price = Book.Price,
+            Currency = Book.Currency,
+            IsActive = Book.IsActive,
+            IsVatable = Book.IsVatable,
+            ItemCode = Book.ItemCode
+        };
+        await LoadSeriesAsync();
     }
+
+    private Task<bool> SaveAsync() => RunAsync(async () =>
+    {
+        Input.Description = await _description.ReadAsync();
+        if (_id is { } id) await Api.UpdateBookAsync(id, Input);
+        else _id = await Api.CreateBookAsync(Input);
+
+        if (_cover.File is { } file) await Api.SetBookCoverAsync(_id.Value, file);
+        else if (_cover.IsRemoved) await Api.RemoveBookCoverAsync(_id.Value);
+    }, "Saved");
 
     private async Task<IEnumerable<Publisher>> SearchPublishersAsync(string? text, CancellationToken ct) =>
         (await LoadAsync(() => Api.ListPublishersAsync(text, 1, 20, ct)))?.Items ?? [];

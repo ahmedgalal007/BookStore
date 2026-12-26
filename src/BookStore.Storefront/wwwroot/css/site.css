@@ -79,12 +79,15 @@ ul.books, ul.lines, ul.orders, .summary-lines { list-style: none; padding: 0; ma
 .price { font-weight: 600; color: var(--accent); }
 .price-large { font-size: 1.4rem; }
 
-/* Books have no pictures yet, so the title stands in for the cover. */
+/* Without a picture, the title stands in for the cover. */
 .cover {
   display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; padding: 1rem; overflow: hidden;
   border-radius: .25rem; border-inline-start: .4rem solid var(--accent);
   background: var(--navy); color: #fff; text-align: center; font-size: 1.05rem; line-height: 1.5;
 }
+
+/* Shows the whole picture, whatever its shape. */
+.cover-picture { width: 100%; padding: 0; border: 0; background: #eceff3; object-fit: contain; }
 
 .book-page { display: grid; gap: 1.5rem; }
 .book-page .cover { width: 12rem; }
@@ -93,8 +96,22 @@ ul.books, ul.lines, ul.orders, .summary-lines { list-style: none; padding: 0; ma
 
 @media (min-width: 768px) {
   .book-page { grid-template-columns: 15rem 1fr; }
-  .book-page .cover { width: auto; }
+  .book-page .cover { width: 100%; align-self: start; }
+  .description { grid-column: 2; }
 }
+
+.description { max-width: 44rem; line-height: 1.8; overflow-wrap: anywhere; }
+.description h3 { font-size: 1.05rem; font-weight: 600; margin-block: 1.25rem .5rem; }
+.description h4 { font-size: 1rem; font-weight: 600; margin-block: 1rem .5rem; }
+
+/* Bullets, numbers and the line of a quote are on the side where the text starts. The "auto" direction of a list or
+   quote can't see the text, because that is in paragraphs with a direction of their own. */
+.description :is(li, blockquote):has(> :first-child:dir(rtl)) { direction: rtl; }
+.description :is(li, blockquote):has(> :first-child:dir(ltr)) { direction: ltr; }
+.description :is(ul, ol) { padding: 0; }
+.description li { margin-inline-start: 1.75rem; }
+.description li > p { margin-bottom: .25rem; }
+.description blockquote { margin: 0 0 1rem; padding-inline-start: 1rem; border-inline-start: .25rem solid var(--accent); color: #5a6675; }
 
 .details { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; }
 .details dt { font-weight: 400; color: #5a6675; }

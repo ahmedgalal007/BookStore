@@ -16,12 +16,14 @@ public record CreateBookCommand(
   Currency Currency,
   int StockQuantity,
   bool IsVatable = false,
-  string? ItemCode = null) : ICommand<Result<BookId>>;
+  string? ItemCode = null,
+  string? Description = null) : ICommand<Result<BookId>>;
 
 public class CreateBookHandler(
   IRepository<Book> books,
   IReadRepository<Publisher> publishers,
-  IReadRepository<BookSeries> series) : ICommandHandler<CreateBookCommand, Result<BookId>>
+  IReadRepository<BookSeries> series,
+  IHtmlCleaner htmlCleaner) : ICommandHandler<CreateBookCommand, Result<BookId>>
 {
   public async ValueTask<Result<BookId>> Handle(CreateBookCommand command, CancellationToken ct)
   {
@@ -38,6 +40,9 @@ public class CreateBookHandler(
 
     var taxResult = book.SetTax(command.IsVatable, command.ItemCode);
     if (!taxResult.IsSuccess) return taxResult;
+
+    var descriptionResult = book.SetDescription(htmlCleaner.Clean(command.Description));
+    if (!descriptionResult.IsSuccess) return descriptionResult;
 
     var stockResult = book.AdjustStock(command.StockQuantity);
     if (!stockResult.IsSuccess) return stockResult;

@@ -43,6 +43,23 @@ Without Docker, `dotnet run --project src/BookStore.Web` runs the API alone on a
 
 Admin and Storefront call the API over HTTP and never use the database directly.
 
+## Descriptions and pictures of books
+
+The book form in Admin has a text editor for the description and one main picture. The storefront shows both on the book's page, and the picture in the list of books. A book without a picture gets a cover with its title.
+
+- The description is saved as HTML of up to 20,000 characters. The API keeps only paragraphs, two levels of headings, lists, quotes, links, bold, italic and underlined text, and removes everything else, whoever sends it. To allow more, change `HtmlCleaner` in `BookStore.Infrastructure/Catalog` and the editor together.
+- Each paragraph takes its direction from its own text, so Arabic and English can be mixed.
+- A picture can be a JPEG, PNG or WebP file of up to 10 MB. The API saves it as WebP in two sizes, without data such as where a photo was taken. The original file isn't kept.
+- Pictures are in the database, so its backups include them. Each has its own address, `/covers/<id>`, that browsers keep for a year. A new picture gets a new address.
+
+The editor is [Tiptap](https://tiptap.dev), which is free for commercial use under the MIT license. Its script `wwwroot/js/rich-text-editor.js` is built from `src/BookStore.Admin/RichTextEditor`. Only after a change there, you need [Node.js](https://nodejs.org) to build it again:
+
+```sh
+cd src/BookStore.Admin/RichTextEditor
+npm ci
+npm run build
+```
+
 ## Orders, sales, shipping and returns
 
 1. An **order** starts as Pending. It copies the book prices, the customer's discount and the exchange rate, so later changes don't affect it.

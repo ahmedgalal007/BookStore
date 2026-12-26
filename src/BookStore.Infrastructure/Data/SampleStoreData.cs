@@ -27,6 +27,11 @@ public static class SampleStoreData
       CreateBook("مدخل إلى الصحافة", "كاتبة تجريبية", publishers[1], 220, 12),
       CreateBook("مطبخ البيت المصري", "كاتبة تجريبية", publishers[1], 95.50m, 60)
     ];
+    books[0].SetDescription("""
+      <p>رحلة مصورة مع النهر من منبعه، يحكيها صياد عجوز لحفيدته.</p>
+      <h3>في هذا الكتاب</h3>
+      <ul><li><p>حكايات قصيرة تناسب القراءة قبل النوم</p></li><li><p>رسوم <strong>ملونة</strong> في كل فصل</p></li></ul>
+      """);
     db.Books.AddRange(books);
 
     var bookstore = new Customer("مكتبة الميدان", CustomerType.Bookstore);

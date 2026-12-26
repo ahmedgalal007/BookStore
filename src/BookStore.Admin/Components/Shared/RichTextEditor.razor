@@ -1,0 +1,123 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+
+@* The editor's script is built from the RichTextEditor folder. It works in the browser, so typing never waits for the server. *@
+<div class="rich-text" @ref="_root">
+    <div class="field-label" aria-hidden="true">@Label</div>
+    <div class="rich-text-box">
+        <div role="toolbar" aria-label="@L["Formatting"]" class="rich-text-toolbar">
+            @foreach (var (command, icon) in _toggles)
+            {
+                <button type="button" data-command="@command" aria-pressed="false" aria-label="@L[$"Format_{command}"]" title="@L[$"Format_{command}"]">
+                    @if (icon is null)
+                    {
+                        <span aria-hidden="true">@(command == "heading" ? "H1" : "H2")</span>
+                    }
+                    else
+                    {
+                        <MudIcon Icon="@icon" Size="Size.Small" />
+                    }
+                </button>
+            }
+            <button type="button" data-link="edit" aria-pressed="false" aria-label="@L["Format_link"]" title="@L["Format_link"]">
+                <MudIcon Icon="@Icons.Material.Filled.Link" Size="Size.Small" />
+            </button>
+            @foreach (var (command, icon) in _actions)
+            {
+                <button type="button" data-command="@command" aria-label="@L[$"Format_{command}"]" title="@L[$"Format_{command}"]">
+                    <MudIcon Icon="@icon" Size="Size.Small" />
+                </button>
+            }
+        </div>
+        <div class="rich-text-link" hidden>
+            <input type="url" dir="ltr" placeholder="https://" aria-label="@L["LinkAddress"]" />
+            <button type="button" data-link="apply">@L["LinkApply"]</button>
+            <button type="button" data-link="remove">@L["LinkRemove"]</button>
+        </div>
+        <div class="rich-text-content"></div>
+    </div>
+    <div class="field-help">@HelperText</div>
+</div>
+
+@code {
+    // Longer than any description that can be saved, so the API still refuses what is too long.
+    private const int MaxLength = 100_000;
+
+    private static readonly (string Command, string? Icon)[] _toggles =
+    [
+        ("bold", Icons.Material.Filled.FormatBold),
+        ("italic", Icons.Material.Filled.FormatItalic),
+        ("underline", Icons.Material.Filled.FormatUnderlined),
+        ("heading", null),
+        ("subheading", null),
+        ("bulletList", Icons.Material.Filled.FormatListBulleted),
+        ("orderedList", Icons.Material.Filled.FormatListNumbered),
+        ("quote", Icons.Material.Filled.FormatQuote)
+    ];
+
+    private static readonly (string Command, string Icon)[] _actions =
+    [
+        ("clear", Icons.Material.Filled.FormatClear),
+        ("undo", Icons.Material.Filled.Undo),
+        ("redo", Icons.Material.Filled.Redo)
+    ];
+
+    private ElementReference _root;
+    private IJSObjectReference? _script;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? HelperText { get; set; }
+
+    /// <summary>The HTML to start with. Later changes of it don't reach the editor.</summary>
+    [Parameter] public string? InitialHtml { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
+        {
+            var script = await JS.InvokeAsync<IJSObjectReference>("import", $"./{Assets["js/rich-text-editor.js"]}");
+            await script.InvokeVoidAsync("start", _root, InitialHtml, Label);
+            _script = script;
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is gone.
+        }
+    }
+
+    /// <summary>Returns the HTML that is in the editor now.</summary>
+    public async Task<string?> ReadAsync()
+    {
+        if (_script is null) return InitialHtml;
+
+        try
+        {
+            await using var html = await _script.InvokeAsync<IJSStreamReference>("read", _root, MaxLength);
+            using var reader = new StreamReader(await html.OpenReadStreamAsync(MaxLength * 4));
+            return await reader.ReadToEndAsync();
+        }
+        catch (JSDisconnectedException ex)
+        {
+            // Stops the caller, which would otherwise save an empty text over the old one.
+            throw new OperationCanceledException("The page was closed before its text was read.", ex);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_script is null) return;
+
+        try
+        {
+            await _script.InvokeVoidAsync("stop", _root);
+            await _script.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is gone, and the editor with it.
+        }
+    }
+}

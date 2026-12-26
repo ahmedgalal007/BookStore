@@ -45,6 +45,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
     builder.Property(book => book.Title).HasMaxLength(Book.TitleMaxLength);
     builder.Property(book => book.Author).HasMaxLength(Book.AuthorMaxLength);
     builder.Property(book => book.Isbn).HasMaxLength(Book.IsbnMaxLength);
+    builder.Property(book => book.Description).HasMaxLength(Book.DescriptionMaxLength);
     builder.Property(book => book.ItemCode).HasMaxLength(ItemCode.MaxLength);
 
     // Two orders confirmed at the same moment can't both take the last copies.
@@ -54,5 +55,13 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
       .OnDelete(DeleteBehavior.Restrict);
     builder.HasOne<BookSeries>().WithMany().HasForeignKey(book => book.SeriesId)
       .OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne<BookCover>().WithOne().HasForeignKey<Book>(book => book.CoverId)
+      .OnDelete(DeleteBehavior.Restrict);
   }
+}
+
+public class BookCoverConfiguration : IEntityTypeConfiguration<BookCover>
+{
+  public void Configure(EntityTypeBuilder<BookCover> builder) =>
+    builder.Property(cover => cover.Id).ValueGeneratedNever();
 }

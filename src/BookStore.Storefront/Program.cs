@@ -12,6 +12,7 @@ builder.Services.AddBookStoreLocalization();
 
 // "web" is the API's name in the Aspire host, resolved by service discovery.
 builder.Services.AddHttpClient<ShopApi>(client => client.BaseAddress = new Uri("https+http://web"));
+builder.Services.AddHttpClient<CoverApi>(client => client.BaseAddress = new Uri("https+http://web"));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<Cart>();
@@ -55,6 +56,7 @@ app.MapRazorPages()
 
 app.MapCultureSwitch();
 CurrencyChoice.MapSwitch(app);
+app.MapCovers();
 app.MapDefaultEndpoints();
 
 app.Run();

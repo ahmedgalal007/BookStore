@@ -26,7 +26,7 @@ public abstract class ApiClient(HttpClient http)
   {
     using var request = new HttpRequestMessage(method, url);
     if (token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-    if (body is not null) request.Content = JsonContent.Create(body, body.GetType());
+    if (body is not null) request.Content = body as HttpContent ?? JsonContent.Create(body, body.GetType());
 
     HttpResponseMessage response;
     try

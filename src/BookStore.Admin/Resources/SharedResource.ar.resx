@@ -1422,4 +1422,88 @@
   <data name="Activity_staff.password_changed" xml:space="preserve">
     <value>غيّر كلمة مروره:</value>
   </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="DescriptionHelp" xml:space="preserve">
+    <value>يظهر في صفحة الكتاب في المتجر.</value>
+  </data>
+  <data name="Formatting" xml:space="preserve">
+    <value>التنسيق</value>
+  </data>
+  <data name="Format_bold" xml:space="preserve">
+    <value>عريض</value>
+  </data>
+  <data name="Format_italic" xml:space="preserve">
+    <value>مائل</value>
+  </data>
+  <data name="Format_underline" xml:space="preserve">
+    <value>تحته خط</value>
+  </data>
+  <data name="Format_heading" xml:space="preserve">
+    <value>عنوان</value>
+  </data>
+  <data name="Format_subheading" xml:space="preserve">
+    <value>عنوان فرعي</value>
+  </data>
+  <data name="Format_bulletList" xml:space="preserve">
+    <value>قائمة نقطية</value>
+  </data>
+  <data name="Format_orderedList" xml:space="preserve">
+    <value>قائمة مرقمة</value>
+  </data>
+  <data name="Format_quote" xml:space="preserve">
+    <value>اقتباس</value>
+  </data>
+  <data name="Format_link" xml:space="preserve">
+    <value>رابط</value>
+  </data>
+  <data name="Format_clear" xml:space="preserve">
+    <value>إزالة التنسيق</value>
+  </data>
+  <data name="Format_undo" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="Format_redo" xml:space="preserve">
+    <value>إعادة</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>عنوان الرابط</value>
+  </data>
+  <data name="LinkApply" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>إزالة الرابط</value>
+  </data>
+  <data name="Cover" xml:space="preserve">
+    <value>الصورة الرئيسية</value>
+  </data>
+  <data name="ChooseCover" xml:space="preserve">
+    <value>اختر صورة</value>
+  </data>
+  <data name="ChangeCover" xml:space="preserve">
+    <value>غيّر الصورة</value>
+  </data>
+  <data name="RemoveCover" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="CoverHelp" xml:space="preserve">
+    <value>صورة JPEG أو PNG أو WebP حتى 10 ميجابايت. يُفضّل الغلاف الأمامي.</value>
+  </data>
+  <data name="Error_book.description_too_long" xml:space="preserve">
+    <value>الوصف طويل جدًا. اختصره ثم احفظ مرة أخرى.</value>
+  </data>
+  <data name="Error_book.cover_not_readable" xml:space="preserve">
+    <value>حُفظ الكتاب دون الصورة، لأن الملف ليس صورة JPEG أو PNG أو WebP.</value>
+  </data>
+  <data name="Error_book.cover_too_large" xml:space="preserve">
+    <value>الصورة أكبر من 10 ميجابايت.</value>
+  </data>
+  <data name="Activity_book.cover_changed" xml:space="preserve">
+    <value>غيّر صورة الكتاب</value>
+  </data>
+  <data name="Activity_book.cover_removed" xml:space="preserve">
+    <value>أزال صورة الكتاب</value>
+  </data>
 </root>

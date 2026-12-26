@@ -85,6 +85,10 @@ internal record StaffAction(string Name, string Subject, Func<object, AppDbConte
     [typeof(CreateBookCommand)] = Creates<CreateBookCommand, BookId>("book.added", ActivitySubjects.Book,
       id => id.Value),
     [typeof(UpdateBookCommand)] = On<UpdateBookCommand>("book.changed", ActivitySubjects.Book, c => c.BookId.Value),
+    [typeof(SetBookCoverCommand)] = On<SetBookCoverCommand>("book.cover_changed", ActivitySubjects.Book,
+      c => c.BookId.Value),
+    [typeof(RemoveBookCoverCommand)] = On<RemoveBookCoverCommand>("book.cover_removed", ActivitySubjects.Book,
+      c => c.BookId.Value),
     [typeof(AdjustStockCommand)] = On<AdjustStockCommand>("stock.adjusted", ActivitySubjects.Book, c => c.BookId.Value),
 
     [typeof(CreatePublisherCommand)] = Creates<CreatePublisherCommand, PublisherId>("publisher.added",

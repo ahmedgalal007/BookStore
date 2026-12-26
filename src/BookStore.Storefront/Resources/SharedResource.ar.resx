@@ -402,4 +402,7 @@
   <data name="OfficialReceipt" xml:space="preserve">
     <value>الإيصال الرسمي على موقع مصلحة الضرائب</value>
   </data>
+  <data name="AboutThisBook" xml:space="preserve">
+    <value>عن الكتاب</value>
+  </data>
 </root>

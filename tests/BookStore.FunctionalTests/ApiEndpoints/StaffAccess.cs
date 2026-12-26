@@ -35,7 +35,7 @@ public abstract class StaffAccess(DatabaseFixture fixture) : IAsyncLifetime
 
   // What visitors of the storefront need. Everything else asks for an account.
   private static readonly string[] _publicRoutes = ["/Auth/SignIn", "/Shop/Currencies", "/Shop/Books",
-    "/Shop/Books/{Id:int:min(1)}", "/Shop/Quote", "/Shop/Auth/Register", "/Shop/Auth/SignIn",
+    "/Shop/Books/{Id:int:min(1)}", "/Shop/Covers/{Id:guid}", "/Shop/Quote", "/Shop/Auth/Register", "/Shop/Auth/SignIn",
     "/Shop/Auth/ForgotPassword", "/Shop/Auth/ResetPassword"];
 
   [Fact]

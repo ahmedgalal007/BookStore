@@ -1,0 +1,15 @@
+{
+  "name": "bookstore-rich-text-editor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild editor.js --bundle --minify --format=esm --target=es2022 --charset=utf8 --legal-comments=eof --outfile=../wwwroot/js/rich-text-editor.js"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

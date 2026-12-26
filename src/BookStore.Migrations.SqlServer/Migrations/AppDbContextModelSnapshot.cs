@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225145939_AddStaffActivity";
+    public override string LastMigrationId => "20261225165534_AddBookDescriptionsAndCovers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -39,10 +39,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(200)
                     .HasColumnType("nvarchar(200)");
 
+                b.Property<Guid?>("CoverId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<string>("Currency")
                     .IsRequired()
                     .HasMaxLength(3)
                     .HasColumnType("nvarchar(3)");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(20000)
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<bool>("IsActive")
                     .HasColumnType("bit");
@@ -82,11 +89,33 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("CoverId")
+                    .IsUnique()
+                    .HasFilter("[CoverId] IS NOT NULL");
+
                 b.HasIndex("PublisherId");
 
                 b.HasIndex("SeriesId");
 
                 b.ToTable("Books");
+            });
+
+        modelBuilder.Entity("BookStore.Core.BookAggregate.BookCover", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<byte[]>("Large")
+                    .IsRequired()
+                    .HasColumnType("varbinary(max)");
+
+                b.Property<byte[]>("Small")
+                    .IsRequired()
+                    .HasColumnType("varbinary(max)");
+
+                b.HasKey("Id");
+
+                b.ToTable("BookCovers");
             });
 
         modelBuilder.Entity("BookStore.Core.ContributorAggregate.Contributor", b =>
@@ -1297,6 +1326,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("BookStore.Core.BookAggregate.Book", b =>
             {
+                b.HasOne("BookStore.Core.BookAggregate.BookCover", null)
+                    .WithOne()
+                    .HasForeignKey("BookStore.Core.BookAggregate.Book", "CoverId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
                 b.HasOne("BookStore.Core.PublisherAggregate.Publisher", null)
                     .WithMany()
                     .HasForeignKey("PublisherId")

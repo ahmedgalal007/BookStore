@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace BookStore.Admin.Api;
@@ -7,6 +8,9 @@ namespace BookStore.Admin.Api;
 public class StoreApi(HttpClient http, AuthenticationStateProvider authentication)
   : StaffApiClient(http, authentication)
 {
+  /// <summary>The largest picture that the API takes: 10 MB.</summary>
+  public const int MaxCoverSize = 10 * 1024 * 1024;
+
   public Task<PagedList<Publisher>> ListPublishersAsync(string? search, int page, int perPage, CancellationToken ct = default) =>
     GetAsync<PagedList<Publisher>>(Url("/Publishers", page, perPage, ("search", search)), ct);
 
@@ -24,9 +28,24 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
     GetAsync<PagedList<Book>>(
       Url("/Books", page, perPage, ("search", search), ("only_active", onlyActive ? "true" : null)), ct);
 
-  public Task CreateBookAsync(BookInput book) => CreateAsync("/Books", book);
+  /// <summary>Unlike the list, it has the description.</summary>
+  public Task<Book> GetBookAsync(int id, CancellationToken ct = default) => GetAsync<Book>($"/Books/{id}", ct);
+
+  public Task<int> CreateBookAsync(BookInput book) => CreateAsync("/Books", book);
 
   public Task UpdateBookAsync(int id, BookInput book) => SendAsync(HttpMethod.Put, $"/Books/{id}", book);
+
+  public async Task SetBookCoverAsync(int bookId, IBrowserFile file)
+  {
+    // Read first: a request that is sent again after a failure needs the file again.
+    using var bytes = new MemoryStream();
+    await using (var stream = file.OpenReadStream(MaxCoverSize)) await stream.CopyToAsync(bytes);
+
+    using var form = new MultipartFormDataContent { { new ByteArrayContent(bytes.ToArray()), "file", "cover" } };
+    await SendAsync(HttpMethod.Put, $"/Books/{bookId}/Cover", form);
+  }
+
+  public Task RemoveBookCoverAsync(int bookId) => SendAsync(HttpMethod.Delete, $"/Books/{bookId}/Cover");
 
   public Task AdjustStockAsync(int bookId, int change) =>
     SendAsync(HttpMethod.Post, $"/Books/{bookId}/StockAdjustments", new { change });

@@ -9,10 +9,18 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
   public const int TitleMaxLength = 300;
   public const int AuthorMaxLength = 200;
   public const int IsbnMaxLength = 20;
+  public const int DescriptionMaxLength = 20_000;
 
   public string Title { get; private set; } = null!;
   public string? Author { get; private set; }
   public string? Isbn { get; private set; }
+
+  /// <summary>HTML for the book's page. Only cleaned HTML may get in here, because the storefront shows it as it is.</summary>
+  public string? Description { get; private set; }
+
+  /// <summary>Every picture has its own ID, so browsers can keep it forever.</summary>
+  public BookCoverId? CoverId { get; private set; }
+
   public PublisherId PublisherId { get; private set; }
   public BookSeriesId? SeriesId { get; private set; }
   public int? NumberInSeries { get; private set; }
@@ -48,6 +56,20 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
     Author = string.IsNullOrWhiteSpace(author) ? null : Guard.Against.StringTooLong(author.Trim(), AuthorMaxLength);
     Isbn = string.IsNullOrWhiteSpace(isbn) ? null : Guard.Against.StringTooLong(isbn.Trim(), IsbnMaxLength);
   }
+
+  public Result SetDescription(string? cleanHtml)
+  {
+    if (cleanHtml?.Length > DescriptionMaxLength)
+    {
+      return BusinessRule.Broken("book.description_too_long",
+        $"The description's HTML is longer than {DescriptionMaxLength} characters.");
+    }
+
+    Description = string.IsNullOrWhiteSpace(cleanHtml) ? null : cleanHtml;
+    return Result.Success();
+  }
+
+  public void SetCover(BookCover? cover) => CoverId = cover?.Id;
 
   public void SetPrice(decimal price, Currency currency)
   {

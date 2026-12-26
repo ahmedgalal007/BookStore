@@ -26,6 +26,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
   public DbSet<Publisher> Publishers => Set<Publisher>();
   public DbSet<BookSeries> BookSeries => Set<BookSeries>();
   public DbSet<Book> Books => Set<Book>();
+  public DbSet<BookCover> BookCovers => Set<BookCover>();
   public DbSet<Customer> Customers => Set<Customer>();
   public DbSet<Order> Orders => Set<Order>();
   public DbSet<Invoice> Invoices => Set<Invoice>();

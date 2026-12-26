@@ -10,6 +10,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The source of wwwroot/js/rich-text-editor.js. The app doesn't need it to run. -->
+    <Content Remove="RichTextEditor\**" />
+    <None Include="RichTextEditor\**" Exclude="RichTextEditor\node_modules\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\BookStore.ServiceDefaults\BookStore.ServiceDefaults.csproj" />
   </ItemGroup>
 
