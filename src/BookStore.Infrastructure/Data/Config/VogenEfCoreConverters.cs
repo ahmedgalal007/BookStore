@@ -1,4 +1,5 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.ContributorAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
@@ -17,6 +18,7 @@ namespace BookStore.Infrastructure.Data.Config;
 [EfCoreConverter<ContributorId>]
 [EfCoreConverter<ContributorName>]
 [EfCoreConverter<ExchangeRateId>]
+[EfCoreConverter<CategoryId>]
 [EfCoreConverter<PublisherId>]
 [EfCoreConverter<BookSeriesId>]
 [EfCoreConverter<BookId>]

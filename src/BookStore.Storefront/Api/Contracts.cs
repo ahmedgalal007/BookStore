@@ -9,7 +9,9 @@ public record CreatedItem(int Id);
 /// <param name="Price">Null when it can't be converted to the chosen currency.</param>
 public record Book(int Id, string Title, string? Author, string? Isbn, int PublisherId, string PublisherName,
   int? SeriesId, string? SeriesName, int? NumberInSeries, decimal? Price, string Currency, bool IsInStock,
-  string? Description, Guid? CoverId);
+  string? Description, Guid? CoverId, IReadOnlyList<Category> Categories);
+
+public record Category(int Id, string Name);
 
 public record Quote(string Currency, decimal DiscountPercent, IReadOnlyList<QuoteLine> Lines, decimal Subtotal,
   decimal ShippingFee, decimal Vat, decimal Total)

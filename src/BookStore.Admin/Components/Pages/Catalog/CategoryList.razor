@@ -1,0 +1,70 @@
+@page "/categories"
+@attribute [Authorize(Policy = Permission.StoreView)]
+@inherits StorePage
+
+<PageTitle>@L["Categories"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Categories"]</MudText>
+    <Can Do="@Permission.CatalogManage">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Busy" StartIcon="@Icons.Material.Filled.Add" OnClick="AddAsync">@L["NewCategory"]</MudButton>
+    </Can>
+</div>
+<MudText Typo="Typo.body2" Class="mb-4">@L["CategoriesText"]</MudText>
+
+<MudTable T="Category" Items="_categories" Loading="_categories is null" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Name"]</MudTh>
+        <MudTh>@L["Books"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Name"]"><bdi>@context.Name</bdi></MudTd>
+        <MudTd DataLabel="@L["Books"]">@Display.Number(context.BookCount)</MudTd>
+        <MudTd>
+            <Can Do="@Permission.CatalogManage">
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => RenameAsync(context)">@L["Edit"]</MudButton>
+                <MudButton Size="Size.Small" Color="Color.Error" Disabled="Busy" OnClick="() => DeleteAsync(context)">@L["Remove"]</MudButton>
+            </Can>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private const int NameMaxLength = 100;
+
+    private IReadOnlyList<Category>? _categories;
+
+    protected override Task OnInitializedAsync() => ReloadAsync();
+
+    private async Task ReloadAsync() => _categories = await LoadAsync(() => Api.ListCategoriesAsync()) ?? _categories ?? [];
+
+    private async Task AddAsync()
+    {
+        var name = await AskAsync<NameDialog, string>(L["NewCategory"], new() { { d => d.MaxLength, NameMaxLength } });
+        if (name is null) return;
+
+        await RunAsync(() => Api.CreateCategoryAsync(name), "Saved");
+        await ReloadAsync();
+    }
+
+    private async Task RenameAsync(Category category)
+    {
+        var name = await AskAsync<NameDialog, string>(L["Edit"],
+            new() { { d => d.Name, category.Name }, { d => d.MaxLength, NameMaxLength } });
+        if (name is null) return;
+
+        await RunAsync(() => Api.RenameCategoryAsync(category.Id, name), "Saved");
+        await ReloadAsync();
+    }
+
+    private async Task DeleteAsync(Category category)
+    {
+        if (!await ConfirmAsync("RemoveCategoryQuestion", "Remove")) return;
+
+        await RunAsync(() => Api.DeleteCategoryAsync(category.Id), "Saved");
+        await ReloadAsync();
+    }
+}

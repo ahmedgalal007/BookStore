@@ -37,10 +37,18 @@
     <HeaderContent>
         <MudTh>@L["Name"]</MudTh>
         <MudTh>@L["Publisher"]</MudTh>
+        <MudTh>@L["Categories"]</MudTh>
+        <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="@L["Name"]"><bdi>@context.Name</bdi></MudTd>
         <MudTd DataLabel="@L["Publisher"]"><bdi>@context.PublisherName</bdi></MudTd>
+        <MudTd DataLabel="@L["Categories"]"><CategoryNames Items="context.Categories" /></MudTd>
+        <MudTd>
+            <Can Do="@Permission.CatalogManage">
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditSeriesAsync(context)">@L["Edit"]</MudButton>
+            </Can>
+        </MudTd>
     </RowTemplate>
     <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
     <PagerContent><TablePager /></PagerContent>
@@ -84,10 +92,22 @@
 
     private async Task AddSeriesAsync(Publisher publisher)
     {
-        var name = await AskAsync<NameDialog, string>($"{L["NewSeries"]}: {publisher.Name}");
-        if (name is null) return;
+        var input = await AskAsync<SeriesDialog, SeriesInput>($"{L["NewSeries"]}: {publisher.Name}");
+        if (input is null) return;
 
-        await RunAsync(() => Api.CreateSeriesAsync(publisher.Id, name), "Saved");
+        await RunAsync(() => Api.CreateSeriesAsync(publisher.Id, input), "Saved");
+        await _series.ReloadServerData();
+    }
+
+    private async Task EditSeriesAsync(BookSeries series)
+    {
+        var input = await AskAsync<SeriesDialog, SeriesInput>(L["Edit"], new()
+        {
+            { d => d.Input, new SeriesInput { Name = series.Name, CategoryIds = [.. series.Categories.Select(c => c.Id)] } }
+        });
+        if (input is null) return;
+
+        await RunAsync(() => Api.UpdateSeriesAsync(series.Id, input), "Saved");
         await _series.ReloadServerData();
     }
 }

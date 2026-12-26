@@ -1,0 +1,32 @@
+@inherits StorePage
+
+@* The categories of a book or a series. The key makes a new field once the names are there, or it shows none for what is chosen. *@
+<MudSelect @key="_isLoaded" T="int" MultiSelection="true" Delimiter="@L["ListSeparator"]" SelectedValues="Value" SelectedValuesChanged="ValueChanged" Label="@L["Categories"]"
+           Clearable="true" Disabled="_categories.Count == 0" HelperText="@(_isLoaded && _categories.Count == 0 ? L["NoCategoriesYet"].Value : HelperText)"
+           Validation="@(new Func<int, string?>(_ => Value.Count > MaxCount ? L["TooManyCategories", MaxCount].Value : null))"
+           ToStringFunc="@(id => _categories.FirstOrDefault(c => c.Id == id)?.Name ?? "")">
+    @foreach (var category in _categories)
+    {
+        <MudSelectItem T="int" Value="category.Id"><bdi>@category.Name</bdi></MudSelectItem>
+    }
+</MudSelect>
+
+@code {
+    /// <summary>The API takes no more than this.</summary>
+    private const int MaxCount = 10;
+
+    private IReadOnlyList<Category> _categories = [];
+    private bool _isLoaded;
+
+    [Parameter] public IReadOnlyCollection<int> Value { get; set; } = [];
+    [Parameter] public EventCallback<IReadOnlyCollection<int>> ValueChanged { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await LoadAsync(() => Api.ListCategoriesAsync()) is not { } categories) return;
+
+        _categories = categories;
+        _isLoaded = true;
+    }
+}

@@ -9,6 +9,7 @@ using BookStore.Infrastructure.Shop;
 using BookStore.Infrastructure.Staff;
 using BookStore.UseCases.Activity;
 using BookStore.UseCases.Books;
+using BookStore.UseCases.Categories;
 using BookStore.UseCases.Contributors.List;
 using BookStore.UseCases.Customers;
 using BookStore.UseCases.ElectronicInvoices;
@@ -54,6 +55,7 @@ public static class InfrastructureServiceExtensions
            .AddScoped(typeof(IReadRepository<>), typeof(EfRepository<>))
            .AddScoped<IListContributorsQueryService, ListContributorsQueryService>()
            .AddScoped<IPublisherQueryService, PublisherQueryService>()
+           .AddScoped<ICategoryQueryService, CategoryQueryService>()
            .AddScoped<IBookQueryService, BookQueryService>()
            .AddScoped<ICustomerQueryService, CustomerQueryService>()
            .AddScoped<IOrderQueryService, OrderQueryService>()

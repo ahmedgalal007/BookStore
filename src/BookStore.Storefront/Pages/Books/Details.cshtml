@@ -28,6 +28,16 @@
                     }
                 </dd>
             }
+            @if (book.Categories.Count > 0)
+            {
+                <dt>@L["Categories"]</dt>
+                <dd class="category-links">
+                    @foreach (var category in book.Categories)
+                    {
+                        <a asp-page="/Index" asp-route-categoryId="@category.Id"><bdi>@category.Name</bdi></a>
+                    }
+                </dd>
+            }
             @if (book.Isbn is not null)
             {
                 <dt>ISBN</dt><dd><span class="ltr">@book.Isbn</span></dd>

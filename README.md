@@ -60,6 +60,15 @@ npm ci
 npm run build
 ```
 
+## Categories
+
+Staff keep the list of categories on Admin's Categories page, and choose them on the forms of books and series. A book or series can be in up to 10.
+
+- **All books of a series are in the categories of the series too**, so a category that fits the whole series is set once.
+- The storefront lists the categories that have books for sale, and each has its own address, `/?categoryId=<id>`.
+- Two categories can't have the same name. There are no categories within categories.
+- Removing a category keeps its books and series.
+
 ## Orders, sales, shipping and returns
 
 1. An **order** starts as Pending. It copies the book prices, the customer's discount and the exchange rate, so later changes don't affect it.
@@ -200,7 +209,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 | --- | --- |
 | Administrator | Do everything, see the activity log, and manage staff accounts |
 | Manager | Do everything except manage staff accounts |
-| CatalogEditor | Change books, publishers and series |
+| CatalogEditor | Change books, categories, publishers and series |
 | Sales | Change customers and orders, open and cancel returns, see invoices |
 | Warehouse | Adjust stock, prepare and send shipments, receive returns |
 | Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, set publishers' terms and record payouts, change the tax settings, send e-invoices and e-receipts |

@@ -21,12 +21,25 @@ public class StoreApi(HttpClient http, AuthenticationStateProvider authenticatio
   public Task<PagedList<BookSeries>> ListSeriesAsync(int? publisherId, int page, int perPage, CancellationToken ct = default) =>
     GetAsync<PagedList<BookSeries>>(Url("/Series", page, perPage, ("publisherId", publisherId?.ToString())), ct);
 
-  public Task CreateSeriesAsync(int publisherId, string name) => CreateAsync("/Series", new { publisherId, name });
+  public Task CreateSeriesAsync(int publisherId, SeriesInput series) =>
+    CreateAsync("/Series", new { publisherId, series.Name, series.CategoryIds });
 
-  public Task<PagedList<Book>> ListBooksAsync(string? search, bool onlyActive, int page, int perPage,
+  public Task UpdateSeriesAsync(int id, SeriesInput series) => SendAsync(HttpMethod.Put, $"/Series/{id}", series);
+
+  public Task<IReadOnlyList<Category>> ListCategoriesAsync(CancellationToken ct = default) =>
+    GetAsync<IReadOnlyList<Category>>("/Categories", ct);
+
+  public Task CreateCategoryAsync(string name) => CreateAsync("/Categories", new { name });
+
+  public Task RenameCategoryAsync(int id, string name) => SendAsync(HttpMethod.Put, $"/Categories/{id}", new { name });
+
+  public Task DeleteCategoryAsync(int id) => SendAsync(HttpMethod.Delete, $"/Categories/{id}");
+
+  public Task<PagedList<Book>> ListBooksAsync(string? search, int? categoryId, bool onlyActive, int page, int perPage,
     CancellationToken ct = default) =>
     GetAsync<PagedList<Book>>(
-      Url("/Books", page, perPage, ("search", search), ("only_active", onlyActive ? "true" : null)), ct);
+      Url("/Books", page, perPage, ("search", search), ("categoryId", categoryId?.ToString()),
+        ("only_active", onlyActive ? "true" : null)), ct);
 
   /// <summary>Unlike the list, it has the description.</summary>
   public Task<Book> GetBookAsync(int id, CancellationToken ct = default) => GetAsync<Book>($"/Books/{id}", ct);

@@ -1,6 +1,10 @@
+using BookStore.UseCases.Categories;
+
 namespace BookStore.UseCases.Books;
 
 /// <param name="Description">HTML. Lists leave it out: it is null there.</param>
+/// <param name="Categories">The book's own.</param>
+/// <param name="SeriesCategories">Those of its series, which the book is in too.</param>
 public record BookDto(
   int Id,
   string Title,
@@ -18,4 +22,6 @@ public record BookDto(
   bool IsVatable,
   string? ItemCode,
   string? Description,
-  Guid? CoverId);
+  Guid? CoverId,
+  IReadOnlyList<CategoryNameDto> Categories,
+  IReadOnlyList<CategoryNameDto> SeriesCategories);

@@ -23,6 +23,7 @@
     {
         <MudNumericField @bind-Value="Input.NumberInSeries" Label="@L["NumberInSeries"]" Min="1" HideSpinButtons="true" />
     }
+    <CategorySelect @bind-Value="Input.CategoryIds" HelperText="@SeriesCategoriesText" />
     <MudStack Row="true">
         <MudNumericField @bind-Value="Input.Price" Label="@L["Price"]" Format="0.###" Min="0" Max="1_000_000_000" HideSpinButtons="true"
                          Culture="CultureInfo.InvariantCulture" />
@@ -54,6 +55,12 @@
     /// <summary>The book to change, or null for a new one.</summary>
     [Parameter] public Book? Book { get; set; }
 
+    /// <summary>Says which categories the book gets from its series, so that nobody adds them again.</summary>
+    private string? SeriesCategoriesText =>
+        _series.FirstOrDefault(series => series.Id == Input.SeriesId) is { Categories.Count: > 0 } series
+            ? L["CategoriesOfSeries", string.Join(L["ListSeparator"], series.Categories.Select(category => category.Name))].Value
+            : null;
+
     protected override async Task OnInitializedAsync()
     {
         if (Book is null) return;
@@ -71,7 +78,8 @@
             Currency = Book.Currency,
             IsActive = Book.IsActive,
             IsVatable = Book.IsVatable,
-            ItemCode = Book.ItemCode
+            ItemCode = Book.ItemCode,
+            CategoryIds = [.. Book.Categories.Select(category => category.Id)]
         };
         await LoadSeriesAsync();
     }

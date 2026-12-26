@@ -1,4 +1,5 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.TaxAggregate;
@@ -26,6 +27,26 @@ public class PublisherConfiguration : IEntityTypeConfiguration<Publisher>
   }
 }
 
+public class CategoryConfiguration : IEntityTypeConfiguration<Category>
+{
+  public void Configure(EntityTypeBuilder<Category> builder)
+  {
+    builder.Property(category => category.Id).ValueGeneratedOnAdd();
+    builder.Property(category => category.Name).HasMaxLength(Category.NameMaxLength);
+    builder.HasIndex(category => category.Name).IsUnique();
+  }
+
+  /// <summary>Deleting a category deletes its links, but not the books and series.</summary>
+  internal static void ConfigureLinks<T>(OwnedNavigationBuilder<T, CategoryLink> link, string table, string ownerId)
+    where T : class
+  {
+    link.ToTable(table);
+    link.WithOwner().HasForeignKey(ownerId);
+    link.HasKey(ownerId, nameof(CategoryLink.CategoryId));
+    link.HasOne<Category>().WithMany().HasForeignKey(l => l.CategoryId).OnDelete(DeleteBehavior.Cascade);
+  }
+}
+
 public class BookSeriesConfiguration : IEntityTypeConfiguration<BookSeries>
 {
   public void Configure(EntityTypeBuilder<BookSeries> builder)
@@ -34,6 +55,8 @@ public class BookSeriesConfiguration : IEntityTypeConfiguration<BookSeries>
     builder.Property(series => series.Name).HasMaxLength(BookSeries.NameMaxLength);
     builder.HasOne<Publisher>().WithMany().HasForeignKey(series => series.PublisherId)
       .OnDelete(DeleteBehavior.Restrict);
+    builder.OwnsMany(series => series.Categories,
+      link => CategoryConfiguration.ConfigureLinks(link, "BookSeriesCategories", "SeriesId"));
   }
 }
 
@@ -57,6 +80,8 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
       .OnDelete(DeleteBehavior.Restrict);
     builder.HasOne<BookCover>().WithOne().HasForeignKey<Book>(book => book.CoverId)
       .OnDelete(DeleteBehavior.Restrict);
+    builder.OwnsMany(book => book.Categories,
+      link => CategoryConfiguration.ConfigureLinks(link, "BookCategories", "BookId"));
   }
 }
 

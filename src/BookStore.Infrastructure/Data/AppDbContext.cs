@@ -1,4 +1,5 @@
 using BookStore.Core.BookAggregate;
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.ContributorAggregate;
 using BookStore.Core.CurrencyAggregate;
 using BookStore.Core.CustomerAggregate;
@@ -23,6 +24,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
 {
   public DbSet<Contributor> Contributors => Set<Contributor>();
   public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
+  public DbSet<Category> Categories => Set<Category>();
   public DbSet<Publisher> Publishers => Set<Publisher>();
   public DbSet<BookSeries> BookSeries => Set<BookSeries>();
   public DbSet<Book> Books => Set<Book>();

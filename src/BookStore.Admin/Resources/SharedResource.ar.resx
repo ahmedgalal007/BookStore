@@ -772,7 +772,7 @@
     <value>كل شيء ما عدا حسابات الموظفين</value>
   </data>
   <data name="StaffRoleHelp_CatalogEditor" xml:space="preserve">
-    <value>الكتب والناشرون والسلاسل</value>
+    <value>الكتب والتصنيفات والناشرون والسلاسل</value>
   </data>
   <data name="StaffRoleHelp_Sales" xml:space="preserve">
     <value>العملاء والطلبات، مع عرض الفواتير</value>
@@ -1505,5 +1505,53 @@
   </data>
   <data name="Activity_book.cover_removed" xml:space="preserve">
     <value>أزال صورة الكتاب</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>التصنيف</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>التصنيفات</value>
+  </data>
+  <data name="NewCategory" xml:space="preserve">
+    <value>تصنيف جديد</value>
+  </data>
+  <data name="CategoriesText" xml:space="preserve">
+    <value>يصل العملاء إلى الكتب في المتجر حسب التصنيف. لا يظهر فيه تصنيف ليست به كتب معروضة للبيع.</value>
+  </data>
+  <data name="SeriesCategoriesHelp" xml:space="preserve">
+    <value>تنتمي كل كتب السلسلة إلى هذه التصنيفات أيضًا.</value>
+  </data>
+  <data name="CategoriesOfSeries" xml:space="preserve">
+    <value>ومن السلسلة أيضًا: {0}</value>
+  </data>
+  <data name="NoCategoriesYet" xml:space="preserve">
+    <value>أضف التصنيفات أولًا من صفحة التصنيفات.</value>
+  </data>
+  <data name="TooManyCategories" xml:space="preserve">
+    <value>اختر {0} تصنيفات على الأكثر.</value>
+  </data>
+  <data name="RemoveCategoryQuestion" xml:space="preserve">
+    <value>هل تريد حذف هذا التصنيف؟ ستبقى كتبه وسلاسله بدونه.</value>
+  </data>
+  <data name="Error_category.not_found" xml:space="preserve">
+    <value>أحد التصنيفات لم يعد موجودًا.</value>
+  </data>
+  <data name="Error_category.name_taken" xml:space="preserve">
+    <value>يوجد تصنيف آخر بهذا الاسم.</value>
+  </data>
+  <data name="ActivitySubject_Category" xml:space="preserve">
+    <value>التصنيفات</value>
+  </data>
+  <data name="Activity_category.added" xml:space="preserve">
+    <value>أضاف التصنيف</value>
+  </data>
+  <data name="Activity_category.renamed" xml:space="preserve">
+    <value>غيّر اسم التصنيف</value>
+  </data>
+  <data name="Activity_category.deleted" xml:space="preserve">
+    <value>حذف التصنيف</value>
+  </data>
+  <data name="Activity_series.changed" xml:space="preserve">
+    <value>عدّل سلسلة للناشر</value>
   </data>
 </root>

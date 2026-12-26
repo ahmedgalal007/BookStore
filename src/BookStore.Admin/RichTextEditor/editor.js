@@ -119,10 +119,13 @@ export function start(root, html, label) {
   editors.set(root, editor);
 }
 
-/** The HTML as bytes, because Blazor's connection takes long texts only as a stream. */
+/**
+ * The HTML as bytes, because Blazor's connection takes long texts only as a stream. Without any text it is a space,
+ * because Blazor refuses an empty stream. The API saves a space as no description.
+ */
 export function read(root, maxLength) {
   const editor = editors.get(root);
-  return new TextEncoder().encode(editor.isEmpty ? '' : editor.getHTML().slice(0, maxLength));
+  return new TextEncoder().encode(editor.isEmpty ? ' ' : editor.getHTML().slice(0, maxLength));
 }
 
 export function stop(root) {

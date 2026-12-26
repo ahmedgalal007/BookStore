@@ -8,11 +8,18 @@ public record CreatedItem(int Id);
 
 public record Publisher(int Id, string Name);
 
-public record BookSeries(int Id, string Name, int PublisherId, string PublisherName);
+public record BookSeries(int Id, string Name, int PublisherId, string PublisherName,
+  IReadOnlyList<CategoryName> Categories);
+
+/// <summary>BookCount includes the books that are in it through their series.</summary>
+public record Category(int Id, string Name, int BookCount);
+
+public record CategoryName(int Id, string Name);
 
 public record Book(int Id, string Title, string? Author, string? Isbn, int PublisherId, string PublisherName,
   int? SeriesId, string? SeriesName, int? NumberInSeries, decimal Price, string Currency, int StockQuantity,
-  bool IsActive, bool IsVatable, string? ItemCode, string? Description, Guid? CoverId);
+  bool IsActive, bool IsVatable, string? ItemCode, string? Description, Guid? CoverId,
+  IReadOnlyList<CategoryName> Categories, IReadOnlyList<CategoryName> SeriesCategories);
 
 public record Customer(int Id, string Name, string Type, string? Phone, string? Email, string? Address,
   decimal DiscountPercent, CustomerTaxDetails? TaxDetails);
@@ -147,6 +154,13 @@ public class BookInput
   public bool IsVatable { get; set; }
   public string? ItemCode { get; set; }
   public string? Description { get; set; }
+  public IReadOnlyCollection<int> CategoryIds { get; set; } = [];
+}
+
+public class SeriesInput
+{
+  public string Name { get; set; } = "";
+  public IReadOnlyCollection<int> CategoryIds { get; set; } = [];
 }
 
 public class CustomerInput
@@ -207,7 +221,7 @@ public static class Names
   public static readonly string[] StaffRoles =
     ["Administrator", "Manager", "CatalogEditor", "Sales", "Warehouse", "Accountant"];
   public static readonly string[] ActivitySubjects =
-    ["Order", "Invoice", "Book", "Publisher", "Customer", "ExchangeRate", "TaxSettings", "Staff"];
+    ["Order", "Invoice", "Book", "Publisher", "Category", "Customer", "ExchangeRate", "TaxSettings", "Staff"];
   public static readonly string[] OrderStatuses =
     ["Pending", "Confirmed", "PartiallyShipped", "Shipped", "Delivered", "Cancelled"];
   public static readonly string[] ShipmentStatuses = ["Preparing", "Shipped", "Delivered", "Cancelled"];

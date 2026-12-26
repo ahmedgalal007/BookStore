@@ -1,3 +1,4 @@
+using BookStore.Core.CategoryAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.UseCases.Publishers;
 using BookStore.UseCases.Staff;
@@ -26,7 +27,8 @@ public class CreateSeries(IMediator mediator)
     ExecuteAsync(CreateBookSeriesRequest request, CancellationToken ct)
   {
     var result = await mediator.Send(
-      new CreateBookSeriesCommand(PublisherId.From(request.PublisherId), request.Name), ct);
+      new CreateBookSeriesCommand(PublisherId.From(request.PublisherId), request.Name,
+        [.. request.CategoryIds.Select(CategoryId.From)]), ct);
     return result.ToCreated("/Series", id => id.Value);
   }
 }
@@ -35,6 +37,9 @@ public class CreateBookSeriesRequest
 {
   public int PublisherId { get; set; }
   public string Name { get; set; } = string.Empty;
+
+  /// <summary>All books of the series are in these categories too</summary>
+  public IReadOnlyList<int> CategoryIds { get; set; } = [];
 }
 
 public class CreateBookSeriesValidator : Validator<CreateBookSeriesRequest>
@@ -43,5 +48,6 @@ public class CreateBookSeriesValidator : Validator<CreateBookSeriesRequest>
   {
     RuleFor(x => x.PublisherId).GreaterThan(0);
     RuleFor(x => x.Name).NotEmpty().MaximumLength(BookSeries.NameMaxLength);
+    RuleFor(x => x.CategoryIds).CategoryIds();
   }
 }
