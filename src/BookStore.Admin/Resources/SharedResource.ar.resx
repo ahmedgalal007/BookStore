@@ -1554,4 +1554,184 @@
   <data name="Activity_series.changed" xml:space="preserve">
     <value>عدّل سلسلة للناشر</value>
   </data>
+  <data name="Inventory" xml:space="preserve">
+    <value>المخزون والجرد</value>
+  </data>
+  <data name="InventoryBooks" xml:space="preserve">
+    <value>الكتب</value>
+  </data>
+  <data name="InventoryPublishers" xml:space="preserve">
+    <value>حسب الناشر</value>
+  </data>
+  <data name="StockMovements" xml:space="preserve">
+    <value>حركات المخزون</value>
+  </data>
+  <data name="StockHistory" xml:space="preserve">
+    <value>حركة المخزون</value>
+  </data>
+  <data name="StockAvailable" xml:space="preserve">
+    <value>المتاح للبيع</value>
+  </data>
+  <data name="StockReserved" xml:space="preserve">
+    <value>محجوز لطلبات</value>
+  </data>
+  <data name="StockOnHand" xml:space="preserve">
+    <value>الموجود في المخزن</value>
+  </data>
+  <data name="AtPublisher" xml:space="preserve">
+    <value>لدى الناشر</value>
+  </data>
+  <data name="PublisherReportedOn" xml:space="preserve">
+    <value>بتاريخ</value>
+  </data>
+  <data name="StockUnknown" xml:space="preserve">
+    <value>غير معروف</value>
+  </data>
+  <data name="LowStock" xml:space="preserve">
+    <value>مخزون منخفض</value>
+  </data>
+  <data name="LowStockLevel" xml:space="preserve">
+    <value>حد المخزون المنخفض</value>
+  </data>
+  <data name="SetLowStockLevel" xml:space="preserve">
+    <value>حد التنبيه</value>
+  </data>
+  <data name="LowStockLevelHelp" xml:space="preserve">
+    <value>يظهر الكتاب في قائمة المخزون المنخفض عندما يصل المتاح للبيع إلى هذا العدد أو أقل. اتركه فارغًا لإيقاف المتابعة.</value>
+  </data>
+  <data name="CountStock" xml:space="preserve">
+    <value>جرد</value>
+  </data>
+  <data name="CountStockText" xml:space="preserve">
+    <value>المفترض وجود {0} نسخة على الرف، منها {1} محجوزة لطلبات مؤكدة. أدخل عدد كل النسخ الموجودة فعلًا.</value>
+  </data>
+  <data name="CountedCopies" xml:space="preserve">
+    <value>النسخ الموجودة على الرف</value>
+  </data>
+  <data name="StockChangeIsZero" xml:space="preserve">
+    <value>أدخل عدد النسخ المضافة أو المخصومة.</value>
+  </data>
+  <data name="StockChangeMustBeNegative" xml:space="preserve">
+    <value>النسخ التالفة والمفقودة تُخصم، فأدخل رقمًا سالبًا.</value>
+  </data>
+  <data name="InventoryNote" xml:space="preserve">
+    <value>تأكيد الطلب ينقل نسخه من «المتاح للبيع» إلى «المحجوز»، وتخرج من المخزن عند إرسال الشحنة. البيع من نسخ المخزن فقط.</value>
+  </data>
+  <data name="StockMovementsNote" xml:space="preserve">
+    <value>الرصيد في المخزن هو المتاح للبيع. تُخصم نسخ الطلب عند تأكيده، لذلك لا يضيف إرسال الشحنة حركة جديدة.</value>
+  </data>
+  <data name="ReceiveFromPublisher" xml:space="preserve">
+    <value>استلام من ناشر</value>
+  </data>
+  <data name="ReturnToPublisher" xml:space="preserve">
+    <value>رد إلى ناشر</value>
+  </data>
+  <data name="ReportPublisherStock" xml:space="preserve">
+    <value>مخزون الناشر</value>
+  </data>
+  <data name="StockEntryText_receive" xml:space="preserve">
+    <value>أدخل النسخ التي وصلت. تُضاف إلى المخزن وتُخصم من مخزون الناشر إن كان معروفًا.</value>
+  </data>
+  <data name="StockEntryText_send-back" xml:space="preserve">
+    <value>أدخل النسخ التي ستعود إلى الناشر. تُخصم من المخزن وتُضاف إلى مخزون الناشر إن كان معروفًا.</value>
+  </data>
+  <data name="StockEntryText_publisher-stock" xml:space="preserve">
+    <value>أدخل عدد النسخ الموجودة لدى الناشر كما أبلغك. الكتب التي تتركها فارغة لا تتغير.</value>
+  </data>
+  <data name="StockNote" xml:space="preserve">
+    <value>ملاحظات، مثل رقم إذن التسليم</value>
+  </data>
+  <data name="AddAllBooks" xml:space="preserve">
+    <value>إضافة كل كتب الناشر</value>
+  </data>
+  <data name="CopiesAtPublisherNow" xml:space="preserve">
+    <value>النسخ لديه الآن</value>
+  </data>
+  <data name="ChoosePublisherFirst" xml:space="preserve">
+    <value>اختر الناشر أولًا.</value>
+  </data>
+  <data name="Titles" xml:space="preserve">
+    <value>العناوين</value>
+  </data>
+  <data name="StockPlace" xml:space="preserve">
+    <value>المكان</value>
+  </data>
+  <data name="StockPlace_Warehouse" xml:space="preserve">
+    <value>مخزننا</value>
+  </data>
+  <data name="StockPlace_Publisher" xml:space="preserve">
+    <value>الناشر</value>
+  </data>
+  <data name="StockReason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="StockMovementChange" xml:space="preserve">
+    <value>التغيير</value>
+  </data>
+  <data name="StockBalance" xml:space="preserve">
+    <value>الرصيد</value>
+  </data>
+  <data name="StockReason_Opening" xml:space="preserve">
+    <value>رصيد افتتاحي</value>
+  </data>
+  <data name="StockReason_OrderConfirmed" xml:space="preserve">
+    <value>تأكيد طلب</value>
+  </data>
+  <data name="StockReason_OrderCancelled" xml:space="preserve">
+    <value>إلغاء طلب</value>
+  </data>
+  <data name="StockReason_CustomerReturn" xml:space="preserve">
+    <value>مرتجع من عميل</value>
+  </data>
+  <data name="StockReason_ReceivedFromPublisher" xml:space="preserve">
+    <value>استلام من الناشر</value>
+  </data>
+  <data name="StockReason_ReturnedToPublisher" xml:space="preserve">
+    <value>رد إلى الناشر</value>
+  </data>
+  <data name="StockReason_Count" xml:space="preserve">
+    <value>جرد</value>
+  </data>
+  <data name="StockReason_Damaged" xml:space="preserve">
+    <value>تالف</value>
+  </data>
+  <data name="StockReason_Lost" xml:space="preserve">
+    <value>مفقود</value>
+  </data>
+  <data name="StockReason_Correction" xml:space="preserve">
+    <value>تصحيح</value>
+  </data>
+  <data name="StockReason_PublisherReport" xml:space="preserve">
+    <value>إبلاغ من الناشر</value>
+  </data>
+  <data name="Error_stock.fewer_than_reserved" xml:space="preserve">
+    <value>الطلبات المؤكدة تحتاج نسخًا أكثر من التي عددتها. ألغِ طلبًا أولًا أو أعد العد.</value>
+  </data>
+  <data name="Error_stock.changed_during_count" xml:space="preserve">
+    <value>دخلت أو خرجت نسخ أثناء الجرد. راجع الأرقام الجديدة وأعد العد.</value>
+  </data>
+  <data name="Error_stock.no_books" xml:space="preserve">
+    <value>أدخل عدد النسخ لكتاب واحد على الأقل.</value>
+  </data>
+  <data name="Error_stock.duplicate_book" xml:space="preserve">
+    <value>أحد الكتب مكرر في القائمة.</value>
+  </data>
+  <data name="Error_stock.book_of_other_publisher" xml:space="preserve">
+    <value>أحد الكتب يخص ناشرًا آخر.</value>
+  </data>
+  <data name="Activity_stock.counted" xml:space="preserve">
+    <value>أجرى جردًا للكتاب</value>
+  </data>
+  <data name="Activity_stock.low_level_set" xml:space="preserve">
+    <value>حدّد حد المخزون المنخفض للكتاب</value>
+  </data>
+  <data name="Activity_stock.received" xml:space="preserve">
+    <value>استلم كتبًا من الناشر</value>
+  </data>
+  <data name="Activity_stock.sent_back" xml:space="preserve">
+    <value>ردّ كتبًا إلى الناشر</value>
+  </data>
+  <data name="Activity_stock.publisher_reported" xml:space="preserve">
+    <value>حدّث مخزون الناشر</value>
+  </data>
 </root>

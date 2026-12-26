@@ -86,6 +86,26 @@ The API answers a broken business rule with a 400 problem that has a `code`, suc
 
 In Development, the database starts with a few made-up publishers, books and customers.
 
+## Inventory
+
+Admin's Inventory pages show the copies of every book in the warehouse and at its publisher, the totals of each publisher, and every movement.
+
+| Number | Meaning |
+| --- | --- |
+| For sale | Copies in the warehouse that can still be sold. This is the book's stock everywhere else |
+| Reserved for orders | Copies of confirmed orders that haven't been shipped |
+| In the warehouse | Both together, so what a count of the shelf should find |
+| At the publisher | What the publisher last said it has, less what it delivered since. "Not known" until staff enter it |
+
+- **Receive from publisher** and **Send back to publisher** take a list of one publisher's books. They change the warehouse and the publisher's own stock together, for the whole list or not at all.
+- **Publisher's own stock** is entered by staff. It is only for information: customers can't order copies that are still at the publisher.
+- **Count** compares the shelf with the system. It is refused when copies came or left during the count, or when confirmed orders need more copies than were found.
+- **Adjust stock** is for damaged and lost copies, and corrections.
+- A book with a **low stock level** is listed as low when that many copies or fewer are for sale. Admin's home page shows how many are.
+- Every change is a `StockMovement` with its reason and the new balance, saved together with the change. Code changes the stock only through the methods of `Book`, so none is missed. The history of older books starts with an opening balance from the day of the update.
+
+Receiving and returning books doesn't change what a publisher is owed: that follows from sales. There is one warehouse.
+
 ## Look of the storefront
 
 - The colours, fonts and corners are variables at the top of `src/BookStore.Storefront/wwwroot/css/site.css`. The shop's name is `AppName` in the storefront's resource files.
@@ -223,7 +243,7 @@ Not covered: debit notes, and VAT on purchases.
 
 Admin and the API need a staff account. In Development, sign in to Admin as `admin@bookstore.local` with the password `first-sign-in`, and choose your own password. Then add the others on the Staff page. Each gets a temporary password that they must replace when they first sign in.
 
-A person can have several roles. Everyone can read the catalogue, customers, orders, shipments, returns and exchange rates.
+A person can have several roles. Everyone can read the catalogue, customers, orders, shipments, returns, inventory and exchange rates.
 
 | Role | Can also |
 | --- | --- |
@@ -231,7 +251,7 @@ A person can have several roles. Everyone can read the catalogue, customers, ord
 | Manager | Do everything except manage staff accounts |
 | CatalogEditor | Change books, categories, publishers and series |
 | Sales | Change customers and orders, open and cancel returns, see invoices |
-| Warehouse | Adjust stock, prepare and send shipments, receive returns |
+| Warehouse | Change the inventory, prepare and send shipments, receive returns |
 | Accountant | See invoices and the sales report, record payments and refunds, set exchange rates, set publishers' terms and record payouts, change the tax settings, send e-invoices and e-receipts |
 
 - To change what a role can do, edit `StaffRole` in `BookStore.UseCases/Staff`. Endpoints and pages ask for a permission, never for a role. A new role also needs a migration, a name in Admin's `Names.StaffRoles` and its texts.

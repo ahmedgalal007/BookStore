@@ -1,0 +1,135 @@
+@page "/inventory/movements"
+@attribute [Authorize(Policy = Permission.StoreView)]
+@inherits StorePage
+
+<PageTitle>@L["StockMovements"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">
+        @L["StockMovements"]@if (_book is not null)
+        {
+            <span>: <bdi>@_book.Title</bdi></span>
+        }
+    </MudText>
+</div>
+
+<InventoryTabs Current="/inventory/movements" />
+
+<div class="page-header">
+    @if (BookId is null)
+    {
+        <PublisherSelect Value="_publisherId" ValueChanged="FilterByPublisherAsync" />
+    }
+    <div style="width: 14rem">
+        <MudSelect T="string" Value="_place" ValueChanged="FilterByPlaceAsync" Label="@L["StockPlace"]" Clearable="true" Dense="true"
+                   ToStringFunc="@(place => place is null ? "" : L[$"StockPlace_{place}"])">
+            @foreach (var place in Names.StockPlaces)
+            {
+                <MudSelectItem Value="@place">@L[$"StockPlace_{place}"]</MudSelectItem>
+            }
+        </MudSelect>
+    </div>
+    <div style="width: 14rem">
+        <MudSelect T="string" Value="_reason" ValueChanged="FilterByReasonAsync" Label="@L["StockReason"]" Clearable="true" Dense="true"
+                   ToStringFunc="@(reason => reason is null ? "" : L[$"StockReason_{reason}"])">
+            @foreach (var reason in Names.StockReasons)
+            {
+                <MudSelectItem Value="@reason">@L[$"StockReason_{reason}"]</MudSelectItem>
+            }
+        </MudSelect>
+    </div>
+</div>
+
+<MudTable @ref="_table" T="StockMovement" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Date"]</MudTh>
+        @if (BookId is null)
+        {
+            <MudTh>@L["Book"]</MudTh>
+        }
+        <MudTh>@L["StockPlace"]</MudTh>
+        <MudTh>@L["StockReason"]</MudTh>
+        <MudTh>@L["StockMovementChange"]</MudTh>
+        <MudTh>@L["StockBalance"]</MudTh>
+        <MudTh>@L["Notes"]</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Date"]"><span class="ltr">@Display.Time(context.OccurredAtUtc)</span></MudTd>
+        @if (BookId is null)
+        {
+            <MudTd DataLabel="@L["Book"]">
+                <div>
+                    <MudLink Href="@($"/inventory?search={Uri.EscapeDataString(Shorten(context.Title))}")"><bdi>@context.Title</bdi></MudLink>
+                    <MudText Typo="Typo.caption" Class="d-block"><bdi>@context.PublisherName</bdi></MudText>
+                </div>
+            </MudTd>
+        }
+        <MudTd DataLabel="@L["StockPlace"]">@L[$"StockPlace_{context.Place}"]</MudTd>
+        <MudTd DataLabel="@L["StockReason"]">
+            @L[$"StockReason_{context.Reason}"]
+            @if (context.OrderId is not null)
+            {
+                <MudLink Href="@($"/orders/{context.OrderId}")" Class="ltr">@context.OrderNumber</MudLink>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["StockMovementChange"]"><span class="ltr">@(context.Change > 0 ? "+" : "")@Display.Number(context.Change)</span></MudTd>
+        <MudTd DataLabel="@L["StockBalance"]"><strong>@Display.Number(context.Balance)</strong></MudTd>
+        <MudTd DataLabel="@L["Notes"]"><bdi>@context.Note</bdi></MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+<MudText Typo="Typo.body2" Class="mud-text-secondary mt-3">@L["StockMovementsNote"]</MudText>
+
+@code {
+    private MudTable<StockMovement>? _table;
+    private Book? _book;
+    private int? _loadedBookId;
+    private int? _publisherId;
+    private string? _place;
+    private string? _reason;
+
+    /// <summary>Shows only this book's history.</summary>
+    [SupplyParameterFromQuery] private int? BookId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (BookId == _loadedBookId) return;
+
+        // The tab leads from one book's history to everyone's on the same page.
+        _loadedBookId = BookId;
+        _book = BookId is { } id ? await LoadAsync(() => Api.GetBookAsync(id)) : null;
+        if (_table is not null) await ReloadFromStartAsync();
+    }
+
+    private Task<TableData<StockMovement>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListStockMovementsAsync(BookId, _publisherId, _place, _reason, page, perPage, ct));
+
+    private Task FilterByPublisherAsync(int? publisherId)
+    {
+        _publisherId = publisherId;
+        return ReloadFromStartAsync();
+    }
+
+    private Task FilterByPlaceAsync(string? place)
+    {
+        _place = place;
+        return ReloadFromStartAsync();
+    }
+
+    private Task FilterByReasonAsync(string? reason)
+    {
+        _reason = reason;
+        return ReloadFromStartAsync();
+    }
+
+    private async Task ReloadFromStartAsync()
+    {
+        _table!.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+
+    // The API takes at most 100 letters to search for.
+    private static string Shorten(string title) => title.Length > 100 ? title[..100] : title;
+}

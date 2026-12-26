@@ -55,6 +55,7 @@ public class BookQueryService(AppDbContext db) : IBookQueryService
       b.Price,
       b.Currency.Name,
       b.StockQuantity,
+      b.PublisherStock,
       b.IsActive,
       b.IsVatable,
       b.ItemCode,

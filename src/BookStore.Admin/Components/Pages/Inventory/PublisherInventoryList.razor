@@ -1,0 +1,66 @@
+@page "/inventory/publishers"
+@attribute [Authorize(Policy = Permission.StoreView)]
+@inherits StorePage
+
+<PageTitle>@L["InventoryPublishers"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Inventory"]</MudText>
+    <SearchField OnSearch="SearchAsync" />
+</div>
+
+<InventoryTabs Current="/inventory/publishers" />
+
+<MudTable @ref="_table" T="PublisherInventory" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Publisher"]</MudTh>
+        <MudTh>@L["Titles"]</MudTh>
+        <MudTh>@L["StockAvailable"]</MudTh>
+        <MudTh>@L["StockReserved"]</MudTh>
+        <MudTh>@L["StockOnHand"]</MudTh>
+        <MudTh>@L["AtPublisher"]</MudTh>
+        <MudTh>@L["LowStock"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Publisher"]"><MudLink Href="@($"/inventory?publisherId={context.PublisherId}")"><bdi>@context.PublisherName</bdi></MudLink></MudTd>
+        <MudTd DataLabel="@L["Titles"]">@Display.Number(context.Titles)</MudTd>
+        <MudTd DataLabel="@L["StockAvailable"]"><strong>@Display.Number(context.Available)</strong></MudTd>
+        <MudTd DataLabel="@L["StockReserved"]">@Display.Number(context.Reserved)</MudTd>
+        <MudTd DataLabel="@L["StockOnHand"]">@Display.Number(context.OnHand)</MudTd>
+        <MudTd DataLabel="@L["AtPublisher"]">@Display.Number(context.AtPublisher)</MudTd>
+        <MudTd DataLabel="@L["LowStock"]">
+            @if (context.LowTitles > 0)
+            {
+                <MudLink Href="@($"/inventory?publisherId={context.PublisherId}&low=true")">@Display.Number(context.LowTitles)</MudLink>
+            }
+            else
+            {
+                <span>0</span>
+            }
+        </MudTd>
+        <MudTd>
+            <Can Do="@Permission.StockAdjust">
+                <MudButton Size="Size.Small" Href="@StockEntry.UrlOf("receive", context.PublisherId)">@L["ReceiveFromPublisher"]</MudButton>
+                <MudButton Size="Size.Small" Href="@StockEntry.UrlOf("publisher-stock", context.PublisherId)">@L["ReportPublisherStock"]</MudButton>
+            </Can>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+@code {
+    private MudTable<PublisherInventory> _table = null!;
+    private string? _search;
+
+    private Task<TableData<PublisherInventory>> LoadAsync(TableState state, CancellationToken ct) =>
+        LoadTableAsync(state, (page, perPage) => Api.ListPublisherInventoryAsync(_search, page, perPage, ct));
+
+    private async Task SearchAsync(string? text)
+    {
+        _search = text;
+        _table.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+}

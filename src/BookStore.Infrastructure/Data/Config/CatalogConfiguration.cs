@@ -1,6 +1,7 @@
 using BookStore.Core.BookAggregate;
 using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
+using BookStore.Core.OrderAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.TaxAggregate;
 
@@ -73,6 +74,9 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
 
     // Two orders confirmed at the same moment can't both take the last copies.
     builder.Property(book => book.StockQuantity).IsConcurrencyToken();
+    builder.Property(book => book.PublisherStock).IsConcurrencyToken();
+    builder.HasMany(book => book.NewMovements).WithOne().HasForeignKey(movement => movement.BookId)
+      .OnDelete(DeleteBehavior.Restrict);
 
     builder.HasOne<Publisher>().WithMany().HasForeignKey(book => book.PublisherId)
       .OnDelete(DeleteBehavior.Restrict);
@@ -82,6 +86,15 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
       .OnDelete(DeleteBehavior.Restrict);
     builder.OwnsMany(book => book.Categories,
       link => CategoryConfiguration.ConfigureLinks(link, "BookCategories", "BookId"));
+  }
+}
+
+public class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement>
+{
+  public void Configure(EntityTypeBuilder<StockMovement> builder)
+  {
+    builder.Property(movement => movement.Note).HasMaxLength(StockMovement.NoteMaxLength);
+    builder.HasOne<Order>().WithMany().HasForeignKey(movement => movement.OrderId).OnDelete(DeleteBehavior.Restrict);
   }
 }
 

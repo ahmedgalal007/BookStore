@@ -28,6 +28,7 @@ internal static class ActivityFields
       new("Price", values =>
         Money(values.GetValue<decimal>(nameof(Book.Price)), values.GetValue<Currency>(nameof(Book.Currency)))),
       new("Stock", Of(nameof(Book.StockQuantity))),
+      new("LowStockLevel", Of(nameof(Book.LowStockLevel))),
       new("Series", Of(nameof(Book.SeriesId)), IsPrivate: true, IsShownWhenAdded: false),
       new("NumberInSeries", Of(nameof(Book.NumberInSeries))),
       new("BookIsSold", Of(nameof(Book.IsActive)), IsShownWhenAdded: false),

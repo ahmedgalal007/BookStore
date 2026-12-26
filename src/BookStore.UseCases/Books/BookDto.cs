@@ -18,6 +18,7 @@ public record BookDto(
   decimal Price,
   string Currency,
   int StockQuantity,
+  int? PublisherStock,
   bool IsActive,
   bool IsVatable,
   string? ItemCode,

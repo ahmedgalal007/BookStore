@@ -20,6 +20,10 @@
                         <bdi>@book.Title</bdi>
                         <MudText Typo="Typo.caption" Class="d-block">
                             <bdi>@book.PublisherName</bdi> · <span class="ltr">@Display.Money(book.Price, book.Currency)</span> · @L["Stock"]: @book.StockQuantity
+                            @if (book.PublisherStock is { } atPublisher)
+                            {
+                                <span>· @L["AtPublisher"]: @atPublisher</span>
+                            }
                         </MudText>
                     </ItemTemplate>
                 </MudAutocomplete>

@@ -1,0 +1,17 @@
+@inject IStringLocalizer<SharedResource> L
+
+@* The links between the inventory's pages. *@
+<div class="d-flex flex-wrap gap-2 mb-4 no-print">
+    @foreach (var (href, text) in _pages)
+    {
+        <MudButton Href="@href" Size="Size.Small" Color="Color.Primary"
+                   Variant="@(href == Current ? Variant.Filled : Variant.Outlined)">@L[text]</MudButton>
+    }
+</div>
+
+@code {
+    private static readonly (string Href, string Text)[] _pages =
+        [("/inventory", "InventoryBooks"), ("/inventory/publishers", "InventoryPublishers"), ("/inventory/movements", "StockMovements")];
+
+    [Parameter, EditorRequired] public string Current { get; set; } = "";
+}

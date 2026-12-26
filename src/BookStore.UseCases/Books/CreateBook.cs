@@ -27,7 +27,8 @@ public class CreateBookHandler(
   IReadRepository<Publisher> publishers,
   IReadRepository<BookSeries> series,
   IReadRepository<Category> categories,
-  IHtmlCleaner htmlCleaner) : ICommandHandler<CreateBookCommand, Result<BookId>>
+  IHtmlCleaner htmlCleaner,
+  TimeProvider clock) : ICommandHandler<CreateBookCommand, Result<BookId>>
 {
   public async ValueTask<Result<BookId>> Handle(CreateBookCommand command, CancellationToken ct)
   {
@@ -53,7 +54,7 @@ public class CreateBookHandler(
     var descriptionResult = book.SetDescription(htmlCleaner.Clean(command.Description));
     if (!descriptionResult.IsSuccess) return descriptionResult;
 
-    var stockResult = book.AdjustStock(command.StockQuantity);
+    var stockResult = book.MoveStock(command.StockQuantity, StockReason.Opening, clock.GetUtcNow().UtcDateTime);
     if (!stockResult.IsSuccess) return stockResult;
 
     await books.AddAsync(book, ct);

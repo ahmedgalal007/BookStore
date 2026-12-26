@@ -40,6 +40,8 @@ public static class SampleStoreData
       """);
     books[2].SetCategories([press]);
     books[3].SetCategories([cookery]);
+    books[1].ReportPublisherStock(300, DateTime.UtcNow, null);
+    books[2].ReportPublisherStock(80, DateTime.UtcNow, null);
     db.Books.AddRange(books);
 
     var bookstore = new Customer("مكتبة الميدان", CustomerType.Bookstore);
@@ -56,7 +58,8 @@ public static class SampleStoreData
     var book = new Book(title, publisher.Id, price, Currency.EGP);
     book.SetDetails(author, null);
     book.SetSeries(series, numberInSeries);
-    book.AdjustStock(stock);
+    book.MoveStock(stock, StockReason.Opening, DateTime.UtcNow);
+    book.SetLowStockLevel(15);
     return book;
   }
 }

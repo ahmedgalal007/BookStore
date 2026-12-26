@@ -22,6 +22,10 @@ public class PublisherQueryService(AppDbContext db) : IPublisherQueryService
       .ToPagedResultAsync(page, perPage, ct);
   }
 
+  public Task<PublisherDto?> GetAsync(PublisherId publisherId, CancellationToken ct) =>
+    db.Publishers.Where(p => p.Id == publisherId).Select(p => new PublisherDto(p.Id.Value, p.Name))
+      .SingleOrDefaultAsync(ct);
+
   public Task<UseCases.PagedResult<BookSeriesDto>> ListSeriesAsync(PublisherId? publisherId, int page, int perPage,
     CancellationToken ct)
   {

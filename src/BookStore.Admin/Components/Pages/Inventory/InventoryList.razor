@@ -1,0 +1,157 @@
+@page "/inventory"
+@attribute [Authorize(Policy = Permission.StoreView)]
+@inherits StorePage
+
+<PageTitle>@L["Inventory"]</PageTitle>
+
+<div class="page-header">
+    <MudText Typo="Typo.h5" HtmlTag="h1">@L["Inventory"]</MudText>
+    <Can Do="@Permission.StockAdjust">
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.MoveToInbox" Href="@StockEntry.UrlOf("receive", PublisherId)">@L["ReceiveFromPublisher"]</MudButton>
+        <MudButton Variant="Variant.Outlined" Href="@StockEntry.UrlOf("send-back", PublisherId)">@L["ReturnToPublisher"]</MudButton>
+        <MudButton Variant="Variant.Outlined" Href="@StockEntry.UrlOf("publisher-stock", PublisherId)">@L["ReportPublisherStock"]</MudButton>
+    </Can>
+</div>
+
+<InventoryTabs Current="/inventory" />
+
+<div class="page-header">
+    <SearchField @key="_visit" OnSearch="SearchAsync" Text="@Search" />
+    <PublisherSelect Value="PublisherId" ValueChanged="FilterByPublisherAsync" />
+    <MudCheckBox T="bool" Value="Low" ValueChanged="FilterLowAsync" Label="@L["LowStock"]" Color="Color.Primary" />
+</div>
+
+<MudTable @ref="_table" T="InventoryItem" ServerData="LoadAsync" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Book"]</MudTh>
+        <MudTh>@L["StockAvailable"]</MudTh>
+        <MudTh>@L["StockReserved"]</MudTh>
+        <MudTh>@L["StockOnHand"]</MudTh>
+        <MudTh>@L["AtPublisher"]</MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Book"]">
+            <div>
+                <bdi>@context.Title</bdi>
+                @if (!context.IsActive)
+                {
+                    <MudChip T="string" Size="Size.Small">@L["NotSold"]</MudChip>
+                }
+                <MudText Typo="Typo.caption" Class="d-block"><bdi>@context.PublisherName</bdi></MudText>
+            </div>
+        </MudTd>
+        <MudTd DataLabel="@L["StockAvailable"]">
+            <strong>@Display.Number(context.Available)</strong>
+            @if (context.IsLow)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">@L["LowStock"]</MudChip>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["StockReserved"]">@Display.Number(context.Reserved)</MudTd>
+        <MudTd DataLabel="@L["StockOnHand"]">@Display.Number(context.OnHand)</MudTd>
+        <MudTd DataLabel="@L["AtPublisher"]">
+            @if (context.AtPublisher is { } atPublisher)
+            {
+                <div>
+                    @Display.Number(atPublisher)
+                    @if (context.PublisherReportedAtUtc is { } reportedAt)
+                    {
+                        <MudText Typo="Typo.caption" Class="d-block">@L["PublisherReportedOn"] <span class="ltr">@Display.Date(reportedAt)</span></MudText>
+                    }
+                </div>
+            }
+            else
+            {
+                <span class="mud-text-secondary">@L["StockUnknown"]</span>
+            }
+        </MudTd>
+        <MudTd>
+            <Can Do="@Permission.StockAdjust">
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => CountAsync(context)">@L["CountStock"]</MudButton>
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => AdjustAsync(context)">@L["AdjustStock"]</MudButton>
+                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => SetLowLevelAsync(context)">@L["SetLowStockLevel"]</MudButton>
+            </Can>
+            <MudButton Size="Size.Small" Href="@($"/inventory/movements?bookId={context.BookId}")">@L["StockHistory"]</MudButton>
+        </MudTd>
+    </RowTemplate>
+    <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
+    <PagerContent><TablePager /></PagerContent>
+</MudTable>
+
+<MudText Typo="Typo.body2" Class="mud-text-secondary mt-3">@L["InventoryNote"]</MudText>
+
+@code {
+    private MudTable<InventoryItem>? _table;
+    private (string?, int?, bool) _shown;
+    private int _visit;
+
+    [SupplyParameterFromQuery] private string? Search { get; set; }
+    [SupplyParameterFromQuery] private int? PublisherId { get; set; }
+    [SupplyParameterFromQuery] private bool Low { get; set; }
+
+    // A link to this page with other filters, such as its own tab, keeps the page and only changes these.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_table is null || _shown == (Search, PublisherId, Low)) return;
+
+        _visit++;
+        await ReloadFromStartAsync();
+    }
+
+    private Task<TableData<InventoryItem>> LoadAsync(TableState state, CancellationToken ct)
+    {
+        _shown = (Search, PublisherId, Low);
+        return LoadTableAsync(state, (page, perPage) => Api.ListInventoryAsync(Search, PublisherId, Low, page, perPage, ct));
+    }
+
+    private Task SearchAsync(string? text)
+    {
+        Search = text;
+        return ReloadFromStartAsync();
+    }
+
+    private Task FilterByPublisherAsync(int? publisherId)
+    {
+        PublisherId = publisherId;
+        return ReloadFromStartAsync();
+    }
+
+    private Task FilterLowAsync(bool low)
+    {
+        Low = low;
+        return ReloadFromStartAsync();
+    }
+
+    private async Task ReloadFromStartAsync()
+    {
+        _table!.NavigateTo(0);
+        await _table.ReloadServerData();
+    }
+
+    private async Task CountAsync(InventoryItem item)
+    {
+        var count = await AskAsync<CountStockDialog, StockCount>($"{L["CountStock"]}: {item.Title}", new() { { d => d.Item, item } });
+        if (count is not null) await SaveAsync(() => Api.CountStockAsync(item.BookId, count));
+    }
+
+    private async Task AdjustAsync(InventoryItem item)
+    {
+        var adjustment = await AskAsync<AdjustStockDialog, StockAdjustment>($"{L["AdjustStock"]}: {item.Title}",
+            new() { { d => d.Available, item.Available } });
+        if (adjustment is not null) await SaveAsync(() => Api.AdjustStockAsync(item.BookId, adjustment));
+    }
+
+    private async Task SetLowLevelAsync(InventoryItem item)
+    {
+        var level = await AskAsync<LowStockLevelDialog, LowStockLevel>($"{L["SetLowStockLevel"]}: {item.Title}",
+            new() { { d => d.Level, item.LowStockLevel } });
+        if (level is not null) await SaveAsync(() => Api.SetLowStockLevelAsync(item.BookId, level));
+    }
+
+    private async Task SaveAsync(Func<Task> action)
+    {
+        await RunAsync(action, "Saved");
+        await _table!.ReloadServerData();
+    }
+}

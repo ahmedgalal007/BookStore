@@ -1,5 +1,6 @@
 using BookStore.Core.CategoryAggregate;
 using BookStore.Core.CurrencyAggregate;
+using BookStore.Core.OrderAggregate;
 using BookStore.Core.PublisherAggregate;
 using BookStore.Core.TaxAggregate;
 
@@ -28,8 +29,26 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
   public decimal Price { get; private set; }
   public Currency Currency { get; private set; } = Currency.Base;
 
-  /// <summary>Copies that can still be sold. Confirming an order takes its copies out.</summary>
+  /// <summary>
+  /// Copies in the distributor's warehouse that can still be sold. Confirming an order takes its copies out, although
+  /// they stay on the shelf until they are shipped.
+  /// </summary>
   public int StockQuantity { get; private set; }
+
+  /// <summary>Copies that the publisher still has for the distributor. Null until the publisher told.</summary>
+  public int? PublisherStock { get; private set; }
+
+  /// <summary>When the publisher last told how many copies it has. Deliveries since then are subtracted.</summary>
+  public DateTime? PublisherStockReportedAtUtc { get; private set; }
+
+  /// <summary>The book is low when no more copies than this can be sold. Null for a book that nobody watches.</summary>
+  public int? LowStockLevel { get; private set; }
+
+  // Only the new ones: reading a book doesn't load its past movements.
+  private readonly List<StockMovement> _newMovements = [];
+
+  /// <summary>What happened to the stock since the book was read, to be saved with it.</summary>
+  public IReadOnlyCollection<StockMovement> NewMovements => _newMovements.AsReadOnly();
 
   /// <summary>Books that are no longer sold are hidden from new orders, never deleted.</summary>
   public bool IsActive { get; private set; } = true;
@@ -109,9 +128,11 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
 
   public void SetCategories(IEnumerable<Category> categories) => CategoryLink.Replace(_categories, categories);
 
-  /// <summary>Adds copies to the stock, or removes them when the change is negative.</summary>
-  public Result AdjustStock(int change)
+  /// <summary>Adds copies to the warehouse, or removes them when the change is negative.</summary>
+  public Result MoveStock(int change, StockReason reason, DateTime nowUtc, OrderId? orderId = null, string? note = null)
   {
+    if (change == 0) return Result.Success();
+
     var newQuantity = (long)StockQuantity + change;
     if (newQuantity < 0)
     {
@@ -119,12 +140,80 @@ public class Book : EntityBase<Book, BookId>, IAggregateRoot
         $"Only {StockQuantity} copies of \"{Title}\" are in stock.");
     }
 
-    if (newQuantity > int.MaxValue)
-    {
-      return BusinessRule.Broken("book.stock_too_large", "The stock quantity is too large.");
-    }
+    if (newQuantity > int.MaxValue) return StockTooLarge();
 
     StockQuantity = (int)newQuantity;
+    _newMovements.Add(new(StockPlace.Warehouse, reason, change, StockQuantity, nowUtc, orderId, note));
     return Result.Success();
   }
+
+  /// <summary>Corrects the stock after someone counted the copies on the shelf.</summary>
+  /// <param name="counted">All copies on the shelf, those of confirmed orders too.</param>
+  /// <param name="reserved">The copies of confirmed orders that haven't been shipped.</param>
+  /// <param name="nowUtc">The current time.</param>
+  /// <param name="note">Why it differs, if known.</param>
+  public Result CountStock(int counted, int reserved, DateTime nowUtc, string? note)
+  {
+    Guard.Against.Negative(counted);
+    if (counted < reserved)
+    {
+      return BusinessRule.Broken("stock.fewer_than_reserved",
+        $"Confirmed orders need {reserved} copies of \"{Title}\", more than were counted.");
+    }
+
+    return MoveStock(counted - reserved - StockQuantity, StockReason.Count, nowUtc, note: note);
+  }
+
+  /// <summary>Copies arrived from the publisher, so it has fewer of them now.</summary>
+  public Result ReceiveFromPublisher(int quantity, DateTime nowUtc, string? note)
+  {
+    Guard.Against.NegativeOrZero(quantity);
+    var moved = MoveStock(quantity, StockReason.ReceivedFromPublisher, nowUtc, note: note);
+    if (!moved.IsSuccess) return moved;
+
+    // The publisher's own number can be old, so it may deliver more than it said it had.
+    if (PublisherStock is { } atPublisher)
+    {
+      ChangePublisherStock(Math.Max(0, atPublisher - quantity), StockReason.ReceivedFromPublisher, nowUtc, note);
+    }
+
+    return Result.Success();
+  }
+
+  /// <summary>Unsold copies went back to the publisher.</summary>
+  public Result ReturnToPublisher(int quantity, DateTime nowUtc, string? note)
+  {
+    Guard.Against.NegativeOrZero(quantity);
+    if (PublisherStock > int.MaxValue - quantity) return StockTooLarge();
+
+    var moved = MoveStock(-quantity, StockReason.ReturnedToPublisher, nowUtc, note: note);
+    if (!moved.IsSuccess) return moved;
+
+    if (PublisherStock is { } atPublisher)
+    {
+      ChangePublisherStock(atPublisher + quantity, StockReason.ReturnedToPublisher, nowUtc, note);
+    }
+
+    return Result.Success();
+  }
+
+  /// <summary>The publisher told how many copies it has.</summary>
+  public void ReportPublisherStock(int quantity, DateTime nowUtc, string? note)
+  {
+    ChangePublisherStock(Guard.Against.Negative(quantity), StockReason.PublisherReport, nowUtc, note);
+    PublisherStockReportedAtUtc = nowUtc;
+  }
+
+  public void SetLowStockLevel(int? level) =>
+    LowStockLevel = level is { } number ? Guard.Against.Negative(number) : null;
+
+  private void ChangePublisherStock(int quantity, StockReason reason, DateTime nowUtc, string? note)
+  {
+    var change = quantity - (PublisherStock ?? 0);
+    PublisherStock = quantity;
+    if (change != 0) _newMovements.Add(new(StockPlace.Publisher, reason, change, quantity, nowUtc, null, note));
+  }
+
+  private static Result StockTooLarge() =>
+    BusinessRule.Broken("book.stock_too_large", "The stock quantity is too large.");
 }

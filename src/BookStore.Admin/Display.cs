@@ -18,6 +18,9 @@ public static class Display
   public static string CoverUrl(Guid coverId, bool isSmall = false) =>
     $"/covers/{coverId}{(isSmall ? "?small=true" : "")}";
 
+  public static string Date(DateTime utc) =>
+    TimeZoneInfo.ConvertTimeFromUtc(utc, _cairo).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
   public static string Time(DateTime utc) =>
     TimeZoneInfo.ConvertTimeFromUtc(utc, _cairo).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 }

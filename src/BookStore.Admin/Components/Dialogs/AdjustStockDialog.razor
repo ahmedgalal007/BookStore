@@ -1,0 +1,27 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => new StockAdjustment(_change!.Value, _reason, _note)" Validate="Validate">
+    <MudSelect @bind-Value="_reason" Label="@L["StockReason"]" ToStringFunc="@(reason => L[$"StockReason_{reason}"])">
+        @foreach (var reason in Names.StockAdjustmentReasons)
+        {
+            <MudSelectItem Value="@reason">@L[$"StockReason_{reason}"]</MudSelectItem>
+        }
+    </MudSelect>
+    <MudNumericField T="int?" @bind-Value="_change" Label="@L["StockChange"]" HelperText="@L["StockChangeHelp"]" Min="-Available" Max="1_000_000"
+                     Required="true" RequiredError="@L["Required"]" HideSpinButtons="true" />
+    <MudTextField @bind-Value="_note" Label="@L["Notes"]" MaxLength="200" />
+</FormDialog>
+
+@code {
+    private string _reason = Names.StockAdjustmentReasons[0];
+    private int? _change;
+    private string? _note;
+
+    /// <summary>The most copies that can be removed.</summary>
+    [Parameter] public int Available { get; set; }
+
+    private string? Validate() =>
+        _change == 0 ? L["StockChangeIsZero"].Value
+        : _change > 0 && _reason != Names.StockCorrection ? L["StockChangeMustBeNegative"].Value
+        : null;
+}

@@ -1,0 +1,10 @@
+@inject IStringLocalizer<SharedResource> L
+
+<FormDialog GetResult="() => new LowStockLevel(Level)">
+    <MudNumericField T="int?" @bind-Value="Level" Label="@L["LowStockLevel"]" HelperText="@L["LowStockLevelHelp"]" Min="0" Max="1_000_000"
+                     HideSpinButtons="true" Clearable="true" AutoFocus="true" />
+</FormDialog>
+
+@code {
+    [Parameter] public int? Level { get; set; }
+}

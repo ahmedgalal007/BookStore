@@ -57,9 +57,7 @@
             <Can Do="@Permission.CatalogManage">
                 <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => EditAsync(context)">@L["Edit"]</MudButton>
             </Can>
-            <Can Do="@Permission.StockAdjust">
-                <MudButton Size="Size.Small" Disabled="Busy" OnClick="() => AdjustStockAsync(context)">@L["AdjustStock"]</MudButton>
-            </Can>
+            <MudButton Size="Size.Small" Href="@($"/inventory/movements?bookId={context.Id}")">@L["StockHistory"]</MudButton>
         </MudTd>
     </RowTemplate>
     <NoRecordsContent>@L["NothingFound"]</NoRecordsContent>
@@ -109,21 +107,6 @@
         // A click beside the dialog or the Escape key would throw away a long text.
         await AskAsync<BookDialog, bool>(title, new() { { d => d.Book, book } },
             new() { MaxWidth = MaxWidth.Medium, BackdropClick = false, CloseOnEscapeKey = false });
-        await _table.ReloadServerData();
-    }
-
-    private async Task AdjustStockAsync(Book book)
-    {
-        var change = await AskAsync<NumberDialog<int>, int>($"{L["AdjustStock"]}: {book.Title}", new()
-        {
-            { d => d.Label, L["StockChange"].Value },
-            { d => d.HelperText, L["StockChangeHelp"].Value },
-            { d => d.Min, -book.StockQuantity },
-            { d => d.Max, 1_000_000 }
-        });
-        if (change == 0) return;
-
-        await RunAsync(() => Api.AdjustStockAsync(book.Id, change), "Saved");
         await _table.ReloadServerData();
     }
 }
